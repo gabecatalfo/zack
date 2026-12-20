@@ -1,0 +1,9 @@
+.venv/
+dist/
+build/
+*.egg-info/
+__pycache__/
+.DS_Store
+
+# CAD models used by the benchmark: large, and not ours to publish
+bench/models/

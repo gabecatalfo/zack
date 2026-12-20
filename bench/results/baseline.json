@@ -1,0 +1,728 @@
+{
+ "details": {
+  "zack": "0.1.0",
+  "python": "3.14.4",
+  "numpy": "2.5.5",
+  "wgpu": "0.33.0",
+  "machine": "Darwin arm64",
+  "when": "2026-12-20 15:29"
+ },
+ "tests": {
+  "start/bell/cold load": {
+   "ms": 240.925,
+   "spread": 1.6372,
+   "runs": 3
+  },
+  "start/bell/import": {
+   "ms": 34.3223,
+   "spread": 2.761,
+   "runs": 16
+  },
+  "start/bell/warm load": {
+   "ms": 3.5039,
+   "spread": 0.5704,
+   "runs": 16
+  },
+  "start/bell/first render": {
+   "ms": 58.9478,
+   "spread": 6.6767,
+   "runs": 16
+  },
+  "start/bell/whole script": {
+   "ms": 96.6277,
+   "spread": 10.8282,
+   "runs": 16
+  },
+  "start/motor/cold load": {
+   "ms": 416.6683,
+   "spread": 55.9175,
+   "runs": 3
+  },
+  "start/motor/import": {
+   "ms": 35.1306,
+   "spread": 4.1139,
+   "runs": 16
+  },
+  "start/motor/warm load": {
+   "ms": 5.1632,
+   "spread": 0.5039,
+   "runs": 16
+  },
+  "start/motor/first render": {
+   "ms": 70.0404,
+   "spread": 10.048,
+   "runs": 16
+  },
+  "start/motor/whole script": {
+   "ms": 110.3075,
+   "spread": 14.1141,
+   "runs": 16
+  },
+  "start/odrive/cold load": {
+   "ms": 3971.2542,
+   "spread": 53.2699,
+   "runs": 3
+  },
+  "start/odrive/import": {
+   "ms": 35.2844,
+   "spread": 13.4107,
+   "runs": 16
+  },
+  "start/odrive/warm load": {
+   "ms": 5.7424,
+   "spread": 2.0487,
+   "runs": 16
+  },
+  "start/odrive/first render": {
+   "ms": 71.3991,
+   "spread": 22.8556,
+   "runs": 16
+  },
+  "start/odrive/whole script": {
+   "ms": 112.2751,
+   "spread": 39.0005,
+   "runs": 16
+  },
+  "start/zeno-iv/cold load": {
+   "ms": 6891.6994,
+   "spread": 167.5357,
+   "runs": 3
+  },
+  "start/zeno-iv/import": {
+   "ms": 34.5959,
+   "spread": 1.026,
+   "runs": 16
+  },
+  "start/zeno-iv/warm load": {
+   "ms": 4.3063,
+   "spread": 0.251,
+   "runs": 16
+  },
+  "start/zeno-iv/first render": {
+   "ms": 66.2655,
+   "spread": 1.7431,
+   "runs": 16
+  },
+  "start/zeno-iv/whole script": {
+   "ms": 105.0757,
+   "spread": 2.8051,
+   "runs": 16
+  },
+  "render/bell/plain": {
+   "ms": 1.8581,
+   "spread": 0.0625,
+   "runs": 240,
+   "pixels": 3818291421
+  },
+  "render/bell/fixed camera": {
+   "ms": 1.8432,
+   "spread": 0.0492,
+   "runs": 240,
+   "pixels": 3818291421
+  },
+  "render/bell/small 700x550": {
+   "ms": 1.7956,
+   "spread": 0.0375,
+   "runs": 240,
+   "pixels": 2059458018
+  },
+  "render/bell/large 2800x2200": {
+   "ms": 7.1106,
+   "spread": 0.2555,
+   "runs": 195,
+   "pixels": 3039028931
+  },
+  "render/bell/some hidden": {
+   "ms": 3.9594,
+   "spread": 0.266,
+   "runs": 240,
+   "pixels": 2736535057
+  },
+  "render/bell/some translucent": {
+   "ms": 5.6233,
+   "spread": 0.1109,
+   "runs": 236,
+   "pixels": 1415057135
+  },
+  "render/bell/recolored": {
+   "ms": 3.834,
+   "spread": 0.4171,
+   "runs": 240,
+   "pixels": 4006923876
+  },
+  "render/bell/exploded": {
+   "ms": 4.1482,
+   "spread": 0.121,
+   "runs": 240,
+   "pixels": 2287347173
+  },
+  "render/bell/transparent background": {
+   "ms": 5.119,
+   "spread": 0.2067,
+   "runs": 240,
+   "pixels": 1630462195
+  },
+  "render/bell/one cut": {
+   "ms": 8.8558,
+   "spread": 5.8625,
+   "runs": 111,
+   "pixels": 2365747943
+  },
+  "render/bell/two cuts, keep all": {
+   "ms": 11.5332,
+   "spread": 1.312,
+   "runs": 112,
+   "pixels": 656766872
+  },
+  "render/bell/two cuts, keep any": {
+   "ms": 7.5197,
+   "spread": 4.6756,
+   "runs": 148,
+   "pixels": 3759920157
+  },
+  "render/bell/cut, some parts whole": {
+   "ms": 6.1603,
+   "spread": 1.4238,
+   "runs": 214,
+   "pixels": 3762419249
+  },
+  "render/bell/cut, some translucent": {
+   "ms": 7.5539,
+   "spread": 0.3911,
+   "runs": 181,
+   "pixels": 3747122753
+  },
+  "render/bell/focus on one part": {
+   "ms": 1.9967,
+   "spread": 0.3219,
+   "runs": 240,
+   "pixels": 3818291421
+  },
+  "render/motor/plain": {
+   "ms": 3.2964,
+   "spread": 0.3513,
+   "runs": 240,
+   "pixels": 2852818455
+  },
+  "render/motor/fixed camera": {
+   "ms": 6.7029,
+   "spread": 1.3229,
+   "runs": 188,
+   "pixels": 2852818455
+  },
+  "render/motor/small 700x550": {
+   "ms": 5.8393,
+   "spread": 2.2986,
+   "runs": 201,
+   "pixels": 566515385
+  },
+  "render/motor/large 2800x2200": {
+   "ms": 8.3037,
+   "spread": 4.8461,
+   "runs": 125,
+   "pixels": 2780360915
+  },
+  "render/motor/some hidden": {
+   "ms": 6.598,
+   "spread": 2.5155,
+   "runs": 171,
+   "pixels": 3311943233
+  },
+  "render/motor/some translucent": {
+   "ms": 8.7607,
+   "spread": 1.4567,
+   "runs": 149,
+   "pixels": 3309907153
+  },
+  "render/motor/recolored": {
+   "ms": 7.1681,
+   "spread": 1.2238,
+   "runs": 177,
+   "pixels": 3357113041
+  },
+  "render/motor/exploded": {
+   "ms": 7.5981,
+   "spread": 0.3551,
+   "runs": 180,
+   "pixels": 841096176
+  },
+  "render/motor/transparent background": {
+   "ms": 7.8192,
+   "spread": 0.6895,
+   "runs": 161,
+   "pixels": 3094188150
+  },
+  "render/motor/one cut": {
+   "ms": 12.0479,
+   "spread": 4.9124,
+   "runs": 96,
+   "pixels": 1979885573
+  },
+  "render/motor/two cuts, keep all": {
+   "ms": 20.2789,
+   "spread": 0.6535,
+   "runs": 66,
+   "pixels": 2357683174
+  },
+  "render/motor/two cuts, keep any": {
+   "ms": 16.0948,
+   "spread": 0.4997,
+   "runs": 86,
+   "pixels": 56209175
+  },
+  "render/motor/cut, some parts whole": {
+   "ms": 9.7506,
+   "spread": 1.1998,
+   "runs": 135,
+   "pixels": 3106491028
+  },
+  "render/motor/cut, some translucent": {
+   "ms": 11.4616,
+   "spread": 1.7026,
+   "runs": 114,
+   "pixels": 845912010
+  },
+  "render/motor/focus on one part": {
+   "ms": 3.1523,
+   "spread": 0.1729,
+   "runs": 240,
+   "pixels": 2549197706
+  },
+  "render/odrive/plain": {
+   "ms": 5.2226,
+   "spread": 0.4402,
+   "runs": 239,
+   "pixels": 2132745240
+  },
+  "render/odrive/fixed camera": {
+   "ms": 4.5337,
+   "spread": 1.8716,
+   "runs": 214,
+   "pixels": 2132745240
+  },
+  "render/odrive/small 700x550": {
+   "ms": 6.5011,
+   "spread": 1.3443,
+   "runs": 187,
+   "pixels": 3622651735
+  },
+  "render/odrive/large 2800x2200": {
+   "ms": 9.1974,
+   "spread": 3.0414,
+   "runs": 128,
+   "pixels": 306242537
+  },
+  "render/odrive/some hidden": {
+   "ms": 5.1135,
+   "spread": 1.8826,
+   "runs": 216,
+   "pixels": 3843282529
+  },
+  "render/odrive/some translucent": {
+   "ms": 6.9712,
+   "spread": 1.5664,
+   "runs": 169,
+   "pixels": 4025501905
+  },
+  "render/odrive/recolored": {
+   "ms": 6.6272,
+   "spread": 1.6867,
+   "runs": 186,
+   "pixels": 289021829
+  },
+  "render/odrive/exploded": {
+   "ms": 6.7308,
+   "spread": 0.992,
+   "runs": 184,
+   "pixels": 4077749489
+  },
+  "render/odrive/transparent background": {
+   "ms": 6.6644,
+   "spread": 1.8004,
+   "runs": 178,
+   "pixels": 747095136
+  },
+  "render/odrive/one cut": {
+   "ms": 12.6939,
+   "spread": 3.6938,
+   "runs": 93,
+   "pixels": 3027408928
+  },
+  "render/odrive/two cuts, keep all": {
+   "ms": 15.9193,
+   "spread": 0.8294,
+   "runs": 86,
+   "pixels": 468255747
+  },
+  "render/odrive/two cuts, keep any": {
+   "ms": 13.4687,
+   "spread": 0.9612,
+   "runs": 104,
+   "pixels": 1768581031
+  },
+  "render/odrive/cut, some parts whole": {
+   "ms": 10.0823,
+   "spread": 0.9504,
+   "runs": 134,
+   "pixels": 625942872
+  },
+  "render/odrive/cut, some translucent": {
+   "ms": 12.6768,
+   "spread": 0.982,
+   "runs": 107,
+   "pixels": 3667657557
+  },
+  "render/odrive/focus on one part": {
+   "ms": 4.372,
+   "spread": 0.8757,
+   "runs": 240,
+   "pixels": 2112315672
+  },
+  "render/zeno-iv/plain": {
+   "ms": 4.3443,
+   "spread": 0.1167,
+   "runs": 240,
+   "pixels": 449769894
+  },
+  "render/zeno-iv/fixed camera": {
+   "ms": 4.2036,
+   "spread": 0.7932,
+   "runs": 240,
+   "pixels": 449769894
+  },
+  "render/zeno-iv/small 700x550": {
+   "ms": 6.1955,
+   "spread": 0.204,
+   "runs": 237,
+   "pixels": 4032284160
+  },
+  "render/zeno-iv/large 2800x2200": {
+   "ms": 12.5546,
+   "spread": 0.3011,
+   "runs": 117,
+   "pixels": 953183337
+  },
+  "render/zeno-iv/some hidden": {
+   "ms": 4.843,
+   "spread": 1.6917,
+   "runs": 229,
+   "pixels": 3166082881
+  },
+  "render/zeno-iv/some translucent": {
+   "ms": 6.8915,
+   "spread": 0.814,
+   "runs": 191,
+   "pixels": 3143073100
+  },
+  "render/zeno-iv/recolored": {
+   "ms": 4.9215,
+   "spread": 0.2137,
+   "runs": 240,
+   "pixels": 417756427
+  },
+  "render/zeno-iv/exploded": {
+   "ms": 5.0559,
+   "spread": 1.3073,
+   "runs": 237,
+   "pixels": 1725531817
+  },
+  "render/zeno-iv/transparent background": {
+   "ms": 5.6294,
+   "spread": 1.4458,
+   "runs": 222,
+   "pixels": 2394567426
+  },
+  "render/zeno-iv/one cut": {
+   "ms": 13.9533,
+   "spread": 4.7976,
+   "runs": 86,
+   "pixels": 2079564118
+  },
+  "render/zeno-iv/two cuts, keep all": {
+   "ms": 18.1654,
+   "spread": 0.3244,
+   "runs": 77,
+   "pixels": 1641196279
+  },
+  "render/zeno-iv/two cuts, keep any": {
+   "ms": 14.334,
+   "spread": 0.2017,
+   "runs": 99,
+   "pixels": 1409297631
+  },
+  "render/zeno-iv/cut, some parts whole": {
+   "ms": 10.4482,
+   "spread": 0.0879,
+   "runs": 135,
+   "pixels": 484340685
+  },
+  "render/zeno-iv/cut, some translucent": {
+   "ms": 14.3228,
+   "spread": 1.3927,
+   "runs": 96,
+   "pixels": 2435712296
+  },
+  "render/zeno-iv/focus on one part": {
+   "ms": 3.8601,
+   "spread": 0.8377,
+   "runs": 240,
+   "pixels": 1903166334
+  },
+  "scene/bell/load again": {
+   "ms": 0.02,
+   "spread": 0.006,
+   "runs": 240
+  },
+  "scene/bell/copy": {
+   "ms": 0.0013,
+   "spread": 0.0004,
+   "runs": 240
+  },
+  "scene/bell/find by pattern": {
+   "ms": 0.0026,
+   "spread": 0.0008,
+   "runs": 240
+  },
+  "scene/bell/box of everything": {
+   "ms": 0.0203,
+   "spread": 0.0062,
+   "runs": 240
+  },
+  "scene/bell/box after a turn": {
+   "ms": 0.142,
+   "spread": 0.0438,
+   "runs": 240
+  },
+  "scene/bell/fit a camera": {
+   "ms": 0.059,
+   "spread": 0.0187,
+   "runs": 240
+  },
+  "scene/bell/move every part": {
+   "ms": 0.0695,
+   "spread": 0.0342,
+   "runs": 240
+  },
+  "scene/bell/explode and render": {
+   "ms": 2.0169,
+   "spread": 0.3889,
+   "runs": 240,
+   "pixels": 2287347173
+  },
+  "scene/bell/save png": {
+   "ms": 2.578,
+   "spread": 0.1682,
+   "runs": 240
+  },
+  "scene/bell/locate and label": {
+   "ms": 0.0707,
+   "spread": 0.0017,
+   "runs": 240,
+   "pixels": 2012588501
+  },
+  "scene/bell/join four images": {
+   "ms": 2.8765,
+   "spread": 0.0827,
+   "runs": 240,
+   "pixels": 1872392307
+  },
+  "scene/bell/turntable of 8 views": {
+   "ms": 14.0595,
+   "spread": 0.13,
+   "runs": 98,
+   "pixels": 2285651180
+  },
+  "scene/motor/load again": {
+   "ms": 0.0173,
+   "spread": 0.0246,
+   "runs": 240
+  },
+  "scene/motor/copy": {
+   "ms": 0.0012,
+   "spread": 0.0002,
+   "runs": 240
+  },
+  "scene/motor/find by pattern": {
+   "ms": 0.004,
+   "spread": 0.0008,
+   "runs": 240
+  },
+  "scene/motor/box of everything": {
+   "ms": 0.0422,
+   "spread": 0.0068,
+   "runs": 240
+  },
+  "scene/motor/box after a turn": {
+   "ms": 6.0729,
+   "spread": 0.3317,
+   "runs": 224
+  },
+  "scene/motor/fit a camera": {
+   "ms": 0.0721,
+   "spread": 0.0045,
+   "runs": 240
+  },
+  "scene/motor/move every part": {
+   "ms": 0.1937,
+   "spread": 0.0085,
+   "runs": 240
+  },
+  "scene/motor/explode and render": {
+   "ms": 3.6452,
+   "spread": 0.4239,
+   "runs": 240,
+   "pixels": 841096176
+  },
+  "scene/motor/save png": {
+   "ms": 2.6565,
+   "spread": 0.7506,
+   "runs": 240
+  },
+  "scene/motor/locate and label": {
+   "ms": 0.0724,
+   "spread": 0.0034,
+   "runs": 240,
+   "pixels": 2185246557
+  },
+  "scene/motor/join four images": {
+   "ms": 2.7486,
+   "spread": 0.3401,
+   "runs": 240,
+   "pixels": 56023930
+  },
+  "scene/motor/turntable of 8 views": {
+   "ms": 28.4822,
+   "spread": 11.674,
+   "runs": 41,
+   "pixels": 1779396990
+  },
+  "scene/odrive/load again": {
+   "ms": 0.0184,
+   "spread": 0.0095,
+   "runs": 240
+  },
+  "scene/odrive/copy": {
+   "ms": 0.0018,
+   "spread": 0.001,
+   "runs": 240
+  },
+  "scene/odrive/find by pattern": {
+   "ms": 0.0695,
+   "spread": 0.0375,
+   "runs": 240
+  },
+  "scene/odrive/box of everything": {
+   "ms": 1.0043,
+   "spread": 0.1112,
+   "runs": 240
+  },
+  "scene/odrive/box after a turn": {
+   "ms": 5.3913,
+   "spread": 0.4018,
+   "runs": 240
+  },
+  "scene/odrive/fit a camera": {
+   "ms": 1.0175,
+   "spread": 0.0456,
+   "runs": 240
+  },
+  "scene/odrive/move every part": {
+   "ms": 5.4295,
+   "spread": 0.4301,
+   "runs": 239
+  },
+  "scene/odrive/explode and render": {
+   "ms": 11.5513,
+   "spread": 0.3956,
+   "runs": 113,
+   "pixels": 4077749489
+  },
+  "scene/odrive/save png": {
+   "ms": 3.0458,
+   "spread": 0.8448,
+   "runs": 240
+  },
+  "scene/odrive/locate and label": {
+   "ms": 0.0732,
+   "spread": 0.0088,
+   "runs": 240,
+   "pixels": 644490370
+  },
+  "scene/odrive/join four images": {
+   "ms": 2.4592,
+   "spread": 0.5408,
+   "runs": 240,
+   "pixels": 3614284527
+  },
+  "scene/odrive/turntable of 8 views": {
+   "ms": 29.677,
+   "spread": 17.4234,
+   "runs": 41,
+   "pixels": 3430629128
+  },
+  "scene/zeno-iv/load again": {
+   "ms": 0.0169,
+   "spread": 0.0241,
+   "runs": 240
+  },
+  "scene/zeno-iv/copy": {
+   "ms": 0.0014,
+   "spread": 0.002,
+   "runs": 240
+  },
+  "scene/zeno-iv/find by pattern": {
+   "ms": 0.0356,
+   "spread": 0.047,
+   "runs": 240
+  },
+  "scene/zeno-iv/box of everything": {
+   "ms": 0.5344,
+   "spread": 0.1084,
+   "runs": 240
+  },
+  "scene/zeno-iv/box after a turn": {
+   "ms": 3.3798,
+   "spread": 0.0884,
+   "runs": 240
+  },
+  "scene/zeno-iv/fit a camera": {
+   "ms": 0.5184,
+   "spread": 0.0089,
+   "runs": 240
+  },
+  "scene/zeno-iv/move every part": {
+   "ms": 2.6385,
+   "spread": 0.0603,
+   "runs": 240
+  },
+  "scene/zeno-iv/explode and render": {
+   "ms": 6.7128,
+   "spread": 0.0849,
+   "runs": 206,
+   "pixels": 1725531817
+  },
+  "scene/zeno-iv/save png": {
+   "ms": 2.9769,
+   "spread": 0.0765,
+   "runs": 240
+  },
+  "scene/zeno-iv/locate and label": {
+   "ms": 0.0726,
+   "spread": 0.0025,
+   "runs": 240,
+   "pixels": 1814650670
+  },
+  "scene/zeno-iv/join four images": {
+   "ms": 2.4188,
+   "spread": 0.0442,
+   "runs": 240,
+   "pixels": 1990513232
+  },
+  "scene/zeno-iv/turntable of 8 views": {
+   "ms": 20.0986,
+   "spread": 0.8407,
+   "runs": 71,
+   "pixels": 1643020364
+  }
+ }
+}
