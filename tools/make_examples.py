@@ -679,8 +679,9 @@ def robot():
     j1 = group("j1", [turret, drive1, ring1, cover1, bolts1, j2])
 
     # The cell: a floor, a roller conveyor along Y at x = 520 bringing crates, a pallet
-    # at y = 480, and a second conveyor at x = -520 to take crates away. Each conveyor
-    # runs into a tunnel with a strip curtain, where crates can come and go unseen.
+    # at y = 480, and a belt conveyor at x = -520 to take crates away, with a turntable
+    # in it where a stack can be wrapped. Each conveyor runs into a tunnel with a strip
+    # curtain, where crates can come and go unseen.
     floor = part(Pos(150, 120, -5) * Box(1250, 1250, 10), "floor", (0.86, 0.87, 0.88))
 
     def conveyor(x, label):
@@ -688,6 +689,16 @@ def robot():
         frame = fused([Pos(x + side * 82, -135, 100) * Box(10, 690, 36) for side in (-1, 1)]
                       + [Pos(x + sx * 82, y, 41) * Box(10, 10, 82) for sx in (-1, 1) for y in (-470, -135, 200)])
         return group(label, [part(rollers, "rollers", steel), part(frame, "frame", (0.2, 0.35, 0.6))])
+
+    def belt(x, label):
+        silver, rubber = (0.8, 0.81, 0.83), (0.12, 0.12, 0.13)
+        band = Pos(x, -135, 111) * Box(150, 690, 16) + fused([Pos(x, y, 111) * Rot(0, 90, 0) * Cylinder(8, 150)
+                                                              for y in (-480, 210)])
+        sides = fused([Pos(x + side * 80, -135, 104) * Box(10, 720, 44) for side in (-1, 1)])
+        stands = fused([Pos(x, y, 44) * Box(150, 12, 76) + Pos(x, y, 3) * Box(190, 60, 6) for y in (-420, -60, 170)])
+        table = Pos(x, -205, 119.4) * (Cylinder(64, 1.2) - Cylinder(58, 1.2))
+        return group(label, [part(band, "band", rubber), part(sides, "sides", silver), part(stands, "stands", dark),
+                             part(table, "turntable", yellow)])
 
     def tunnel(x, front, tall, label):
         long = front + 720
@@ -706,13 +717,39 @@ def robot():
     # Crates stand 160 mm apart. The gripper takes one at y = 45, and sets them down at
     # y = -45 in stacks of two. `crate` and `spare crate` are at the origin, to be carried.
     waiting = packages([Pos(520, 45 - 160 * k, 154) for k in (1, 2, 3)], "waiting crates")
-    leaving = packages([Pos(-520, -45 - 160 * k, 154 + 71 * level) * Rot(0, 0, 180) for k in (1, 2, 3)
+    leaving = packages([Pos(-520, -45 - 160 * k, 154 + 71 * level) * Rot(0, 0, 180) for k in (2, 3)
                         for level in (0, 1)], "leaving crates")
+    # A stack two places along is wrapped already; `film` is the wrap for one stack,
+    # standing on the origin, and `pair` is a stack of two crates to stand in it.
+    wrap = Pos(0, 0, 71) * (Box(73.4, 73.4, 142) - Box(72.2, 72.2, 142))
+    clear = (0.8, 0.9, 0.97)
+    wrapped = part(fused([Pos(-520, -45 - 160 * k, 119) * wrap for k in (2, 3)]), "leaving film", clear)
+    film = part(wrap, "film", clear)
+    pair = packages([Pos(0, 0, 35 + 71 * level) for level in (0, 1)], "pair")
     crate, spare = packages([Pos(0, 0, 0)], "crate"), packages([Pos(0, 0, 0)], "spare crate")
+
+    # A second, smaller arm beside the turntable, holding a roll of wrap. Its three
+    # joints all turn about X: `a1` at the shoulder, `a2` at the elbow, `tool` at the wrist.
+    white, wblue = (0.93, 0.93, 0.92), (0.15, 0.4, 0.75)
+    stand = Pos(-205, 790, 0)
+    across = Rot(0, 90, 0)
+    tool = group("tool", [
+        part(stand * (Pos(0, -190, 322) * Box(14, 14, 36) + Pos(0, -190, 308) * Box(60, 16, 8)), "hanger", dark),
+        part(stand * Pos(0, -190, 270) * Cylinder(24, 66), "roll", (0.86, 0.93, 0.98)),
+        part(stand * Pos(0, -190, 270) * Cylinder(7, 76), "roll core", (0.35, 0.3, 0.25))])
+    a2 = group("a2", [part(stand * (Pos(0, -95, 340) * Box(40, 190, 34) + Pos(0, -190, 340) * across * Cylinder(24, 46)),
+                            "forearm", wblue), tool])
+    a1 = group("a1", [part(stand * (Pos(0, 0, 230) * Box(48, 40, 220) + Pos(0, 0, 340) * across * Cylinder(34, 60)),
+                            "upper arm", white),
+                      part(stand * Pos(0, 0, 340) * across * Cylinder(22, 66), "elbow cap", wblue), a2])
+    wrapper = group("wrapper", [
+        part(stand * (Pos(0, 0, 8) * Cylinder(58, 16) + Pos(0, 0, 50) * Cylinder(36, 70)), "base", dark),
+        part(stand * Pos(0, 0, 120) * across * Cylinder(42, 84), "shoulder", white),
+        part(stand * Pos(0, 0, 120) * across * Cylinder(26, 92), "shoulder cap", wblue), a1])
     cell = group("cell", [floor, conveyor(520, "conveyor"), pallet, stack, waiting,
-                          conveyor(-520, "outfeed"), leaving, tunnel(520, -395, 216, "infeed tunnel"),
+                          belt(-520, "outfeed"), leaving, wrapped, tunnel(520, -395, 216, "infeed tunnel"),
                           tunnel(-520, -440, 290, "outfeed tunnel")])
-    return group("robot", [base, j1, cell, crate, spare])
+    return group("robot", [base, j1, cell, crate, spare, pair, film, wrapper])
 
 
 def drone():

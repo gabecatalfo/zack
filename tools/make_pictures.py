@@ -48,7 +48,7 @@ def cell(*kept):
     """The robot in its cell, with the conveyors turned to stand at its sides.
     `kept` names what stays of the cell; the rest is left out."""
     parts = load("robot")
-    lines = parts.find("cell/conveyor", "cell/waiting crates", "cell/outfeed", "cell/leaving crates", "cell/*tunnel")
+    lines = parts.find("cell/conveyor", "cell/waiting crates", "cell/outfeed", "cell/leaving *", "cell/*tunnel")
     lines.matrix = zack.rotate("z", -90) @ lines.matrix
     return parts.find("base", "j1", "crate", *(name[3:] if name.startswith("../") else "cell/" + name for name in kept))
 
@@ -125,13 +125,30 @@ def pick_and_place():
     return trail(scenes, camera, (1600, 860))
 
 
+def wrapping(scene, height, back=0.0):
+    """Pose the small arm in `scene` with its roll of wrap `height` mm up the
+    stack on the turntable, and `back` mm away from it. Its arms are 220 and
+    190 long, the roll hangs 70 under the wrist, and every joint turns about X."""
+    r, z = 190 + back, 119 + height + 70 - 120                 # out and up from the shoulder to the wrist
+    far = np.hypot(r, z)
+    a1 = np.arctan2(r, z) - np.arccos((220 ** 2 + far ** 2 - 190 ** 2) / (2 * 220 * far))
+    both = np.arctan2(220 * np.cos(a1) - z, r - 220 * np.sin(a1))
+    turns = (("wrapper/a1/a2/tool", -both, (-205, 600, 340)), ("wrapper/a1/a2", both - a1, (-205, 790, 340)),
+             ("wrapper/a1", a1, (-205, 790, 120)))
+    for name, angle, origin in turns:
+        joint = scene.find(name)
+        joint.matrix = zack.rotate("x", np.degrees(angle), origin=origin) @ joint.matrix
+
+
 def pick_and_place_motion():
     """The same job as an animation that loops without a seam. Crates come
-    down one conveyor, and the robot stacks them in twos on the other. The
-    first belt moves on by one crate after each pick and the second by one
-    stack after every other, so the last frame leads back into the first."""
-    rest = cell("conveyor", "waiting crates", "infeed tunnel", "outfeed", "leaving crates", "outfeed tunnel",
-                "../spare crate")
+    down one conveyor, and the robot stacks them in twos on the other, where
+    a turntable spins each stack while a second arm wraps it. The first belt
+    moves on by one crate after each pick and the second by one stack after
+    every other, so the last frame leads back into the first."""
+    rest = cell("conveyor", "waiting crates", "infeed tunnel", "outfeed", "leaving crates", "leaving film",
+                "outfeed tunnel", "../spare crate", "../pair", "../film", "../wrapper")
+    rest.find("film", "cell/leaving film").opacity = 0.45
     pick, low_place, high_place = reach(45, -520, 154), reach(-45, 520, 154), reach(-45, 520, 225)
 
     def ease(t):  # 0 to 1, slow at both ends
@@ -153,11 +170,10 @@ def pick_and_place_motion():
         which, step = divmod(frame, turn)                        # which crate, and how far into its turn
         gone = step - grip - carry - let_go                      # frames since the arm let go and started back
         reached = ease((step - grip) / carry) if gone < 0 else 1 - ease(gone / back)
-        angles = routes[which][round(reached * 399)]
-        scene = posed(rest, angles, names[which])
+        scene = posed(rest, routes[which][round(reached * 399)], names[which])
         fed = 160 * ease((step - grip - 10) / 40)                # the first belt, once the arm has lifted clear
         taken = 160 * ease((gone - 8) / 20) if which else 0.0    # the second, once a stack of two is let go
-        for name, shift in (("cell/waiting crates", fed), ("cell/leaving crates", -taken)):
+        for name, shift in (("cell/waiting crates", fed), ("cell/leaving crates", -taken), ("cell/leaving film", -taken)):
             scene[name].matrix = zack.translate(shift, 0, 0) @ rest[name].matrix
         for other in range(2):                                   # a crate not in the gripper
             if other == which and gone < 0:
@@ -166,6 +182,15 @@ def pick_and_place_motion():
             scene[names[other]].visible = placed
             if placed:
                 scene[names[other]].matrix = zack.translate(-45 - taken, 520, heights[other]) @ zack.rotate("z", 90)
+
+        # Meanwhile the stack before this one is wrapped: it spins three times as the roll climbs.
+        wound = ease((frame - 6) / 96)
+        spun = zack.translate(-205 - taken, 520, 119) @ zack.rotate("z", 90 + 1080 * wound)
+        scene["pair"].matrix = spun
+        scene["film"].matrix = spun @ np.diag([1, 1, max(wound, 0.001), 1])
+        scene["film"].visible = wound > 0
+        clear = ease((frame - 104) / 8) - ease((frame - 2 * turn + 8) / 8)   # the roll backs off while the belt moves
+        wrapping(scene, 36 + 70 * wound * (1 - ease((frame - 2 * turn + 12) / 12)), 70 * clear)
         scenes.append(scene)
     low = np.min([scene.low for scene in scenes[::8]], axis=0)
     high = np.max([scene.high for scene in scenes[::8]], axis=0)
