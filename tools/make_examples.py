@@ -576,11 +576,11 @@ def packages(places, label):
             - Pos(0, 35, 30) * Box(22, 3, 7) - Pos(0, -35, 30) * Box(22, 3, 7)]      # flap seams and hand holes
     tape = [Pos(0, 0, 35.2) * Box(70.8, 13, 0.4), Pos(35.2, 0, 26) * Box(0.4, 13, 18), Pos(-35.2, 0, 26) * Box(0.4, 13, 18)]
     sticker = Pos(35.2, 12, -8) * Box(0.4, 34, 26)
-    bars, y = [], -1.0
-    for wide in (1.2, 0.6, 1.8, 0.6, 1.2, 2.4, 0.6, 1.2, 0.6, 1.8, 1.2, 0.6, 2.4):
-        bars.append(Pos(35.5, y + wide / 2, -12) * Box(0.3, wide, 11))
-        y += wide + 0.7
-    lines = [Pos(35.5, 9 + 4 * k, 0.5 - 3.2 * k) * Box(0.3, 20 + 8 * k, 1.4) for k in range(2)]
+    bars, y = [], 0.0                          # a few broad bars, which still read as a barcode from far off
+    for wide, gap in ((3.5, 2.2), (1.8, 2.2), (3.5, 3.2), (1.8, 2.2), (3.5, 0)):
+        bars.append(Pos(35.5, y + wide / 2, -13) * Box(0.3, wide, 10))
+        y += wide + gap
+    lines = [Pos(35.5, 6, -1) * Box(0.3, 12, 2.2)]
     head = Rot(90, 0, 0) * extrude(Polygon((-6, 0), (6, 0), (0, 8), align=None), 0.4)
     arrows = [Pos(x, -35, -22) * shape for x in (14, 27) for shape in (Pos(0, -0.2, 6) * Box(4, 0.4, 12), Pos(0, 0, 12) * head)]
     under = [Pos(21, -35.2, -29) * Box(22, 0.4, 1.6)]
