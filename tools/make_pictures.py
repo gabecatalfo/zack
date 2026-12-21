@@ -129,7 +129,7 @@ def wrapping(scene, height, back=0.0):
     """Pose the small arm in `scene` with its roll of wrap `height` mm up the
     stack on the turntable, and `back` mm away from it. Its arms are 220 and
     190 long, the roll hangs 70 under the wrist, and every joint turns about X."""
-    r, z = 190 + back, 119 + height + 70 - 120                 # out and up from the shoulder to the wrist
+    r, z = 190 - back, 119 + height + 70 - 120                 # out and up from the shoulder to the wrist
     far = np.hypot(r, z)
     a1 = np.arctan2(r, z) - np.arccos((220 ** 2 + far ** 2 - 190 ** 2) / (2 * 220 * far))
     both = np.arctan2(220 * np.cos(a1) - z, r - 220 * np.sin(a1))

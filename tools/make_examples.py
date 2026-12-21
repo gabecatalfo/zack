@@ -728,24 +728,53 @@ def robot():
     pair = packages([Pos(0, 0, 35 + 71 * level) for level in (0, 1)], "pair")
     crate, spare = packages([Pos(0, 0, 0)], "crate"), packages([Pos(0, 0, 0)], "spare crate")
 
-    # A second, smaller arm beside the turntable, holding a roll of wrap. Its three
-    # joints all turn about X: `a1` at the shoulder, `a2` at the elbow, `tool` at the wrist.
-    white, wblue = (0.93, 0.93, 0.92), (0.15, 0.4, 0.75)
+    # A second, smaller arm beside the turntable, holding a roll of wrap in a carriage.
+    # Its three joints all turn about X: `a1` at the shoulder, `a2` at the elbow, and
+    # `tool` at the wrist. Each joint is a housing with a bolted cap on either end.
+    white, wblue, navy = (0.93, 0.93, 0.92), (0.15, 0.4, 0.75), (0.1, 0.2, 0.42)
     stand = Pos(-205, 790, 0)
     across = Rot(0, 90, 0)
+
+    def joint(y, z, radius, long, name):     # a housing across the arm at (y, z), with caps and bolts
+        spot = stand * Pos(0, y, z)
+        caps = [spot * Pos(side * (long / 2 + 2), 0, 0) * across * Cylinder(radius - 7, 4) for side in (-1, 1)]
+        bolts = [spot * Pos(side * (long / 2 + 4.5), (radius - 12) * math.cos(a), (radius - 12) * math.sin(a))
+                 * across * Cylinder(1.8, 2) for side in (-1, 1) for a in (math.pi / 3 * k for k in range(6))]
+        return [part(spot * across * Cylinder(radius, long), name, white),
+                part(spot * across * (Cylinder(radius + 1.5, 6) - Cylinder(radius - 1, 6)), name + " band", wblue),
+                part(fused(caps), name + " caps", navy), part(fused(bolts), name + " bolts", steel)]
+
+    carriage = [Pos(0, -190, z) * Box(60, 62, 5) for z in (305.5, 234.5)] + [Pos(0, -160, 270) * Box(60, 5, 76)]
     tool = group("tool", [
-        part(stand * (Pos(0, -190, 322) * Box(14, 14, 36) + Pos(0, -190, 308) * Box(60, 16, 8)), "hanger", dark),
-        part(stand * Pos(0, -190, 270) * Cylinder(24, 66), "roll", (0.86, 0.93, 0.98)),
-        part(stand * Pos(0, -190, 270) * Cylinder(7, 76), "roll core", (0.35, 0.3, 0.25))])
-    a2 = group("a2", [part(stand * (Pos(0, -95, 340) * Box(40, 190, 34) + Pos(0, -190, 340) * across * Cylinder(24, 46)),
-                            "forearm", wblue), tool])
-    a1 = group("a1", [part(stand * (Pos(0, 0, 230) * Box(48, 40, 220) + Pos(0, 0, 340) * across * Cylinder(34, 60)),
-                            "upper arm", white),
-                      part(stand * Pos(0, 0, 340) * across * Cylinder(22, 66), "elbow cap", wblue), a2])
+        part(stand * Pos(0, -190, 311) * Cylinder(18, 8), "flange", steel),
+        part(fused([stand * piece for piece in carriage]), "carriage", dark),
+        part(stand * Pos(0, -190, 270) * Cylinder(24, 64), "roll", (0.86, 0.93, 0.98)),
+        part(stand * Pos(0, -190, 270) * Cylinder(7, 66), "roll core", (0.45, 0.36, 0.26)),
+        part(fused([stand * Pos(side * 24, -214, 270) * Cylinder(4, 66) for side in (-1, 1)]), "guide rollers", steel),
+        part(stand * Pos(0, -157, 270) * Box(34, 2, 16), "tool label", yellow)])
+    forearm = group("forearm", [
+        part(stand * Pos(0, -100, 340) * Rot(90, 0, 0) * Cylinder(19, 136), "forearm tube", wblue),
+        part(fused([stand * Pos(0, y, 340) * Rot(90, 0, 0) * Cylinder(22, 8) for y in (-36, -164)]), "forearm collars", white),
+        part(stand * Pos(0, -100, 361) * Rot(90, 0, 0) * Cylinder(3, 120), "forearm cable", black),
+        part(fused([stand * Pos(0, y, 360) * Box(14, 8, 8) for y in (-60, -140)]), "forearm clips", steel),
+        *joint(-190, 340, 26, 56, "wrist")])
+    upper2 = group("upper arm", [
+        part(stand * Pos(0, 0, 232) * Cylinder(24, 150), "upper tube", wblue),
+        part(fused([stand * Pos(0, 0, z) * Cylinder(27, 8) for z in (160, 304)]), "upper collars", white),
+        part(stand * Pos(0, 28, 232) * Cylinder(3.5, 130), "upper cable", black),
+        part(fused([stand * Pos(0, 27, z) * Box(16, 9, 8) for z in (190, 274)]), "upper clips", steel),
+        part(stand * Pos(0, -24.5, 240) * Box(20, 1.5, 70), "stripe", white),
+        *joint(0, 340, 34, 76, "elbow")])
+    a1 = group("a1", [upper2, group("a2", [forearm, tool])])
+    foot = [stand * Pos(0, 0, 5) * Cylinder(64, 10), stand * Pos(0, 0, 14) * Cylinder(48, 8)]
+    anchors = [stand * Rot(0, 0, 60 * k + 30) * Pos(55, 0, 11.5) * Cylinder(4, 3) for k in range(6)]
     wrapper = group("wrapper", [
-        part(stand * (Pos(0, 0, 8) * Cylinder(58, 16) + Pos(0, 0, 50) * Cylinder(36, 70)), "base", dark),
-        part(stand * Pos(0, 0, 120) * across * Cylinder(42, 84), "shoulder", white),
-        part(stand * Pos(0, 0, 120) * across * Cylinder(26, 92), "shoulder cap", wblue), a1])
+        group("base", [part(fused(foot), "foot", dark), part(fused(anchors), "anchor bolts", steel),
+                       part(stand * Pos(0, 0, 46) * Cylinder(36, 56), "column", white),
+                       part(stand * Pos(0, 0, 76) * Cylinder(39, 6), "column band", wblue),
+                       part(stand * Pos(0, 38, 44) * Box(26, 8, 30), "socket", (0.3, 0.33, 0.38)),
+                       *joint(0, 120, 42, 88, "shoulder")]),
+        a1])
     cell = group("cell", [floor, conveyor(520, "conveyor"), pallet, stack, waiting,
                           belt(-520, "outfeed"), leaving, wrapped, tunnel(520, -395, 216, "infeed tunnel"),
                           tunnel(-520, -440, 290, "outfeed tunnel")])

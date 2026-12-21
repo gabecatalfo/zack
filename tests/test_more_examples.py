@@ -376,6 +376,6 @@ def test_the_robot_has_its_name_on_the_arm():
 def test_the_wrapping_arm_holds_its_roll_beside_the_turntable():
     parts = load("robot")
     roll = parts["wrapper/a1/a2/tool"]
-    assert np.allclose(roll.center[:2], (-205, 600), atol=0.5)
-    assert len(parts.find("wrapper/a1")) == 4 and len(parts.find("wrapper")) == 7   # each joint carries the rest
+    assert np.allclose(roll.center[:2], (-205, 601.5), atol=0.5)
+    assert len(parts.find("wrapper/a1")) == 3 and len(parts.find("wrapper")) == 4   # each joint carries the rest
     assert np.allclose(parts["film"].low, (-36.7, -36.7, 0), atol=0.01)             # the wrap stands on the origin

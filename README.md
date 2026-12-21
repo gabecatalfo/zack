@@ -268,7 +268,7 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `far.step` | 28 KB | A small assembly two thousand kilometers from the origin |
 | `instances.step` | 43 KB | One shape used twelve times over, as CAD systems write it |
 | `loose.step` | 34 KB | Things that are not solids: a lone face, a wire, an open shell |
-| `robot.step` | 20.4 MB | A six-axis arm in a work cell with two conveyors, a pallet and a small wrapping arm: joints nested for posing, and three actuators with every piece a part |
+| `robot.step` | 20.9 MB | A six-axis arm in a work cell with two conveyors, a pallet and a small wrapping arm: joints nested for posing, and three actuators with every piece a part |
 | `turbofan.step` | 1.3 MB | A jet engine: twisted blades, twelve bladed stages, a nacelle to cut away |
 | `radial.step` | 380 KB | A seven-cylinder radial engine with cooling fins and a propeller |
 | `drone.step` | 900 KB | A quadcopter: frame, motors, propellers, battery, camera |
