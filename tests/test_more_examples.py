@@ -364,3 +364,10 @@ def test_the_watch_wheels_stand_where_their_teeth_meet():
     assert np.allclose(parts.find("plate").size, (30, 30, 1.2), atol=0.05)                # a meshed circle falls a little short
     center, third = parts.find("center wheel").center, parts.find("third wheel").center
     assert np.isclose(np.hypot(*(third - center)[:2]), 0.12 * (64 + 8) / 2, atol=0.05)   # the sum of the pitch radii
+
+
+def test_the_robot_has_its_name_on_the_arm():
+    parts = load("robot")
+    label, lettering = parts.find("j1/j2/label"), parts.find("j1/j2/lettering")
+    assert (lettering.low[[0, 2]] > label.low[[0, 2]]).all() and (lettering.high[[0, 2]] < label.high[[0, 2]]).all()
+    assert np.isclose(label.low[1] - lettering.low[1], 0.4, atol=0.01)       # raised 0.4 mm from the label

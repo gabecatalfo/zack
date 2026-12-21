@@ -51,7 +51,7 @@ And four to look at, which make the pictures in the README:
 import math
 from pathlib import Path
 
-from build123d import (Axis, Box, Circle, Color, Compound, Cone, Cylinder, Edge, Ellipse, Face, Helix,
+from build123d import (Axis, Box, FontStyle, Text, Circle, Color, Compound, Cone, Cylinder, Edge, Ellipse, Face, Helix,
                        Plane, Polygon, Polyline, Pos, Rectangle, RegularPolygon, Rot, Sphere, Spline,
                        Torus, Wire, export_step, extrude, fillet, loft, make_face, revolve, sweep)
 
@@ -633,6 +633,10 @@ def robot():
     elbow = actuator(Pos(0, 9, 465) * Rot(90, 0, 0), "elbow actuator", 36, 30, 44)
     loom = part(fused([Pos(dx, -4, 315) * Cylinder(3.5, 180) for dx in (-20, -10, 0, 10, 20)]), "arm wiring", blue)
     label = part(Pos(0, -22.5, 330) * Box(34, 1.5, 110), "label", white)
+    # The name reads up the arm, raised 0.4 mm from the label.
+    face = Plane(origin=(0, -23.25, 330), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
+    word = extrude(face * Text("MINIMIZED", font_size=20, font_style=FontStyle.BOLD), 0.4)
+    lettering = part(fused(word.solids()), "lettering", dark)
     cable1 = part(Pos(-48, 6, 315) * Cylinder(5, 250) + Pos(-48, -6, 315) * Cylinder(4, 250), "arm cable", black)
     clamps1 = part(fused([Pos(-46, 0, z) * Box(14, 30, 10) for z in (215, 315, 415)]), "arm clamps", steel)
     # Forearm: from the elbow along +X to the wrist (335, 0, 465).
@@ -671,7 +675,7 @@ def robot():
     j4 = group("j4", [wrist, j5])
     j3 = group("j3", [fore, bands, stripe, cable2, clamps2, wrist_motors, motor_caps, valves, valve_ports,
                       cover2, bolts2, j4])
-    j2 = group("j2", [upper, shoulder, elbow, loom, label, cable1, clamps1, j3])
+    j2 = group("j2", [upper, shoulder, elbow, loom, label, lettering, cable1, clamps1, j3])
     j1 = group("j1", [turret, drive1, ring1, cover1, bolts1, j2])
 
     # The cell: a floor, a roller conveyor along Y at x = 520, and a pallet at y = 480.
