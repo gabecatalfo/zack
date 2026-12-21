@@ -678,21 +678,39 @@ def robot():
     j2 = group("j2", [upper, shoulder, elbow, loom, label, lettering, cable1, clamps1, j3])
     j1 = group("j1", [turret, drive1, ring1, cover1, bolts1, j2])
 
-    # The cell: a floor, a roller conveyor along Y at x = 520, and a pallet at y = 480.
+    # The cell: a floor, a roller conveyor along Y at x = 520 bringing crates, a pallet
+    # at y = 480, and a second conveyor at x = -520 to take crates away. Each conveyor
+    # runs into a tunnel with a strip curtain, where crates can come and go unseen.
     floor = part(Pos(150, 120, -5) * Box(1250, 1250, 10), "floor", (0.86, 0.87, 0.88))
-    rollers = fused([Pos(520, y, 108) * Rot(0, 90, 0) * Cylinder(11, 150) for y in range(-430, 191, 31)])
-    frame = fused([Pos(520 + side * 82, -120, 100) * Box(10, 660, 36) for side in (-1, 1)]
-                  + [Pos(520 + sx * 82, y, 41) * Box(10, 10, 82) for sx in (-1, 1) for y in (-420, -120, 180)])
-    conveyor = group("conveyor", [part(rollers, "rollers", steel), part(frame, "frame", (0.2, 0.35, 0.6))])
+
+    def conveyor(x, label):
+        rollers = fused([Pos(x, y, 108) * Rot(0, 90, 0) * Cylinder(11, 150) for y in range(-461, 191, 31)])
+        frame = fused([Pos(x + side * 82, -135, 100) * Box(10, 690, 36) for side in (-1, 1)]
+                      + [Pos(x + sx * 82, y, 41) * Box(10, 10, 82) for sx in (-1, 1) for y in (-470, -135, 200)])
+        return group(label, [part(rollers, "rollers", steel), part(frame, "frame", (0.2, 0.35, 0.6))])
+
+    def tunnel(x, front, label):
+        long = front + 720
+        housing = Pos(x, front - long / 2, 108) * Box(204, long, 216)
+        strips = fused([Pos(x - 84 + 21 * k, front + 1, 105) * Box(19, 2, 196) for k in range(9)])
+        band = Pos(x, front + 1, 205) * Box(204, 2, 22)
+        return group(label, [part(housing, "housing", (0.74, 0.77, 0.81)), part(strips, "curtain", (0.17, 0.18, 0.2)),
+                             part(band, "band", yellow)])
+
     slats = fused([Pos(0, 480 + dy, 26) * Box(300, 44, 8) for dy in (-110, -55, 0, 55, 110)]
                   + [Pos(dx, 480, 11) * Box(30, 264, 22) for dx in (-130, 0, 130)])
     pallet = part(slats, "pallet", (0.72, 0.56, 0.36))
     stacked = [Pos(dx, 480 + dy, 65 + 72 * level) for dx, dy, level in
                ((-90, -70, 0), (0, -70, 0), (90, -70, 0), (-90, 15, 0), (90, 15, 0), (-90, -70, 1))]
     stack = packages(stacked, "stacked crates")
-    waiting = packages([Pos(520, y, 154) for y in (-330, -170)], "waiting crates")
+    # Crates stand 160 mm apart. The gripper takes one at y = 45 and sets one down at y = -45.
+    waiting = packages([Pos(520, 45 - 160 * k, 154) for k in (1, 2, 3)], "waiting crates")
+    leaving = packages([Pos(-520, -45 - 160 * k, 154) * Rot(0, 0, 180) for k in (1, 2, 3)], "leaving crates")
     crate = packages([Pos(0, 0, 0)], "crate")
-    return group("robot", [base, j1, group("cell", [floor, conveyor, pallet, stack, waiting]), crate])
+    cell = group("cell", [floor, conveyor(520, "conveyor"), pallet, stack, waiting,
+                          conveyor(-520, "outfeed"), leaving, tunnel(520, -395, "infeed tunnel"),
+                          tunnel(-520, -440, "outfeed tunnel")])
+    return group("robot", [base, j1, cell, crate])
 
 
 def drone():

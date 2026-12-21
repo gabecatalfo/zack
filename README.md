@@ -200,9 +200,9 @@ zack.animate(frames, "lift.gif", fps=10)
 
 A GIF holds 255 colors, so its shading is a little coarser than a PNG's. Frames with a transparent background stay transparent.
 
-![The robot arm carries a crate to the pallet and goes back for the next](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place-motion.gif)
+![The robot arm lifts crates from one conveyor to another, in a loop](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place-motion.gif)
 
-This one is 80 frames of the robot in `examples/robot.step`, each posed by turning its joints. Rendering them and writing the GIF takes about a second.
+This one is 128 frames of `examples/robot.step`: the arm is posed by turning its joints, and the crates ride the conveyors by one place a cycle, so the last frame leads back into the first. Rendering the frames and writing the GIF takes about two seconds.
 
 Label a part where it appears in the picture:
 
@@ -268,7 +268,7 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `far.step` | 28 KB | A small assembly two thousand kilometers from the origin |
 | `instances.step` | 43 KB | One shape used twelve times over, as CAD systems write it |
 | `loose.step` | 34 KB | Things that are not solids: a lone face, a wire, an open shell |
-| `robot.step` | 16.5 MB | A six-axis arm in a work cell: joints nested for posing, and three actuators with every piece a part |
+| `robot.step` | 18.8 MB | A six-axis arm in a work cell with two conveyors and a pallet: joints nested for posing, and three actuators with every piece a part |
 | `turbofan.step` | 1.3 MB | A jet engine: twisted blades, twelve bladed stages, a nacelle to cut away |
 | `radial.step` | 380 KB | A seven-cylinder radial engine with cooling fins and a propeller |
 | `drone.step` | 900 KB | A quadcopter: frame, motors, propellers, battery, camera |

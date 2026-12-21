@@ -44,12 +44,13 @@ def robot():
     return parts.find("base", "j1")
 
 
-def cell():
-    """The robot in its cell, with the conveyor turned to stand on its right."""
+def cell(*kept):
+    """The robot in its cell, with the conveyors turned to stand at its sides.
+    `kept` names what stays of the cell; the rest is left out."""
     parts = load("robot")
-    side = parts.find("cell/conveyor", "cell/waiting crates")
-    side.matrix = zack.rotate("z", -90) @ side.matrix
-    return parts.find("base", "j1", "crate", "cell/conveyor", "cell/pallet", "cell/*crates")  # no floor
+    lines = parts.find("cell/conveyor", "cell/waiting crates", "cell/outfeed", "cell/leaving crates", "cell/*tunnel")
+    lines.matrix = zack.rotate("z", -90) @ lines.matrix
+    return parts.find("base", "j1", "crate", *("cell/" + name for name in kept))
 
 
 def posed(rest, angles):
@@ -111,8 +112,8 @@ def trail(scenes, camera, size, fade=(0.45, 0.7)):
 def pick_and_place():
     """The picture at the top: the robot carries a crate from the conveyor to
     the pallet, and the way it came fades out behind it."""
-    rest = cell()
-    pick, place = reach(-10, -520, 154), reach(0, 410, 209)
+    rest = cell("conveyor", "pallet", "stacked crates", "waiting crates")
+    pick, place = reach(45, -520, 154), reach(0, 410, 209)
     def lifted(pose, lift):
         return pose + (0, -lift, -0.2 * lift, 1.2 * lift)
     keys = [pick, lifted(pick, 25), lifted(place, 28), lifted(place, 6)]
@@ -124,27 +125,35 @@ def pick_and_place():
 
 
 def pick_and_place_motion():
-    """The same move as an animation: out to the pallet with a crate, and back
-    for the next one."""
-    rest = cell()
-    pick, place = reach(-10, -520, 154), reach(0, 410, 209)
+    """The same job as an animation that loops without a seam. Crates come
+    down one conveyor and leave on the other, each belt moving on by one crate
+    a cycle, so the last frame leads back into the first."""
+    rest = cell("conveyor", "waiting crates", "infeed tunnel", "outfeed", "leaving crates", "outfeed tunnel")
+    pick, place = reach(45, -520, 154), reach(-45, 520, 154)
     def lifted(pose, lift):
         return pose + (0, -lift, -0.2 * lift, 1.2 * lift)
-    keys = [pick, lifted(pick, 25), lifted(place, 28), place]
-    eased = [3 * t * t - 2 * t ** 3 for t in np.linspace(0, 1, 34)]      # slow at both ends
-    path = np.array(along(keys, 200))
-    out = [path[round(t * 199)] for t in eased]
-    carried = [posed(rest, angles) for angles in out]
-    set_down = carried[-1]["crate"].matrix
-    empty = []
-    for angles in out[::-1]:
-        scene = posed(rest, angles)
-        scene["crate"].matrix = set_down
-        empty.append(scene)
-    scenes = carried + [carried[-1]] * 6 + empty + [carried[0]] * 6
-    low = np.min([scene.low for scene in carried], axis=0)
-    high = np.max([scene.high for scene in carried], axis=0)
-    camera = closer(zack.Camera.fit((low, high), view=(1.0, 0.12, 0.5), margin=0.03), 0.8)
+    out = np.array(along([pick, lifted(pick, 25), lifted(place, 25), place], 400))
+
+    def ease(t):  # 0 to 1, slow at both ends
+        t = min(max(t, 0.0), 1.0)
+        return 3 * t * t - 2 * t ** 3
+
+    grip, carry, let_go, back = 6, 64, 6, 52
+    scenes = []
+    for frame in range(grip + carry + let_go + back):
+        gone = frame - grip - carry - let_go                     # frames since the arm let go and started back
+        reached = ease((frame - grip) / carry) if gone < 0 else 1 - ease(gone / back)
+        scene = posed(rest, out[round(reached * 399)])
+        fed = 160 * ease((frame - grip - 20) / 60)               # the belt bringing crates, once the arm is clear
+        taken = 160 * ease((gone - 12) / 36)                     # the belt taking them, once the gripper has lifted
+        for name, shift in (("cell/waiting crates", fed), ("cell/leaving crates", -taken)):
+            scene[name].matrix = zack.translate(shift, 0, 0) @ rest[name].matrix
+        if gone >= 0:                                            # the crate rides away, square on the belt
+            scene["crate"].matrix = zack.translate(-45 - taken, 520, 154) @ zack.rotate("z", 90)
+        scenes.append(scene)
+    low = np.min([scene.low for scene in scenes[::8]], axis=0)
+    high = np.max([scene.high for scene in scenes[::8]], axis=0)
+    camera = closer(zack.Camera.fit((low, high), view=(1.0, 0.12, 0.5), margin=0.03), 0.86)
     return [zack.render(scene, camera=camera, size=(800, 430)) for scene in scenes]
 
 
