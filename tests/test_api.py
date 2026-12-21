@@ -791,8 +791,8 @@ def test_animate_refuses_what_it_cannot_write(tmp_path):
             zack.animate([flat((0, 0, 0, 255))], path, fps=fps)
     with pytest.raises(ValueError, match="fps"):
         zack.animate([flat((0, 0, 0, 255))], tmp_path / "no.png", fps=500)
-    for name in ("no.avi", "no", "no.gif.txt"):
-        with pytest.raises(ValueError, match="must end in .gif, .png or"):
+    for name in ("no.mp4", "no", "no.gif.txt"):
+        with pytest.raises(ValueError, match="must end in .gif or .png"):
             zack.animate([flat((0, 0, 0, 255))], tmp_path / name)
     with pytest.raises(TypeError, match="list of images"):
         zack.animate(5, path)
@@ -825,40 +825,3 @@ def test_an_animated_png_keeps_only_what_changed(tmp_path):
     zack.animate([frames[0]] * 3, tmp_path / "same.png")   # frames with nothing new in them
     back, _ = read_apng(tmp_path / "same.png")
     assert len(back) == 3 and (back[2] == frames[0]).all()
-
-
-@pytest.fixture
-def ffmpeg(tmp_path, monkeypatch):
-    """A stand-in for the ffmpeg program: it writes down what it was asked and how much it was sent."""
-    if sys.platform == "win32":
-        pytest.skip("the stand-in is a script")
-    program = tmp_path / "bin" / "ffmpeg"
-    program.parent.mkdir()
-    program.write_text(f"#!{sys.executable}\nimport json, sys\n"
-                       "sent = len(sys.stdin.buffer.read())\n"
-                       "if sys.argv[-1].endswith('broken.mp4'): sys.exit('no such encoder')\n"
-                       "open(sys.argv[-1], 'w').write(json.dumps([sys.argv[1:], sent]))\n")
-    program.chmod(0o755)
-    monkeypatch.setenv("PATH", str(program.parent))
-    return program
-
-
-def test_animate_hands_video_to_ffmpeg(tmp_path, ffmpeg):
-    import json
-    clear = np.zeros((31, 40, 4), np.uint8)              # see-through, and an odd height
-    for name in ("clip.mp4", "clip.webm", "clip.MOV"):
-        zack.animate([clear, flat((10, 20, 30, 255), (40, 31))], tmp_path / "out" / name, fps=24)
-        asked, sent = json.loads((tmp_path / "out" / name).read_text())
-        assert sent == 2 * 40 * 31 * 3
-        assert asked[-1] == str(tmp_path / "out" / name)
-        assert asked[asked.index("-s") + 1] == "40x31" and asked[asked.index("-r") + 1] == "24"
-        assert asked[asked.index("-pix_fmt") + 1] == "rgb24"
-    with pytest.raises(RuntimeError, match="ffmpeg could not write .*broken.mp4: no such encoder"):
-        zack.animate([clear], tmp_path / "broken.mp4")
-
-
-def test_a_video_without_ffmpeg_says_what_is_missing(tmp_path, monkeypatch):
-    monkeypatch.setenv("PATH", str(tmp_path))
-    with pytest.raises(RuntimeError, match="ffmpeg program, which is not installed"):
-        zack.animate([flat((0, 0, 0, 255))], tmp_path / "clip.mp4")
-    assert not (tmp_path / "clip.mp4").exists()

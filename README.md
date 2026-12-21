@@ -11,7 +11,7 @@ zack.render(parts).save("motor.png")
 
 ![A robot arm carries a crate from a conveyor to a pallet, the poses it came through fading out behind it](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place.png)
 
-zack loads a 3D model and renders it to PNG images, or to an animation: a GIF, an animated PNG or a video. There is no window and no CAD application.
+zack loads a 3D model and renders it to PNG images, or to an animation: a GIF or an animated PNG. There is no window and no CAD application.
 
 zack provides building blocks, not presets. The scene is a set of parts, and everything about a part is a number you can read and set. There is no built-in exploded view or contact sheet: a script, or an LLM, composes those from the calls below.
 
@@ -117,7 +117,7 @@ Pass one camera to several renders to keep the framing fixed while the parts cha
 | `zack.Image(pixels)` | An image from an array, for example several renders joined with `np.hstack` |
 | `image.locate(point)` | The pixel `(x, y)` where a point in the model appears. An `(N, 3)` array of points gives an `(N, 2)` array of pixels |
 | `image.text(string, position, color=(0.15, 0.15, 0.15), scale=3)` | Draw a label with its top-left corner at a pixel |
-| `zack.animate(frames, path, fps=20)` | Write a list of same-sized images as one animation: `.gif`, `.png` or a video such as `.mp4` |
+| `zack.animate(frames, path, fps=20)` | Write a list of same-sized images as one looping animation, a `.gif` or an animated `.png` |
 
 ## Examples
 
@@ -202,11 +202,10 @@ The end of the file's name picks the format:
 
 | Name | What is written |
 |---|---|
-| `.gif` | A looping GIF, which plays anywhere. It holds 255 colors, so its shading is a little coarser than a PNG's. A transparent background stays transparent |
-| `.png` | A looping animated PNG. Nothing is lost: every color and all transparency are kept. It is the quickest to write and plays in every current browser, but the file is larger than a GIF |
-| `.mp4`, `.mov`, `.webm`, `.mkv` | A video, written by the `ffmpeg` program, which must be installed. A video has no transparency, so the frames are drawn over white |
+| `.gif` | A GIF, which plays anywhere. It holds 255 colors, so its shading is a little coarser than a PNG's. A transparent background stays transparent |
+| `.png` | An animated PNG. Nothing is lost: every color and all transparency are kept. It is the quickest to write and plays in every current browser, but the file is larger than a GIF |
 
-A GIF and an animated PNG need nothing beyond zack.
+Neither needs anything beyond zack.
 
 ![One robot arm stacks crates in twos on a belt, and a second wraps each stack as a turntable spins it, in a loop](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place-motion.gif)
 

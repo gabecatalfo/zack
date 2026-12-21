@@ -1,4 +1,4 @@
-"""PNG, animated PNG and GIF writing with NumPy and zlib only, and video through ffmpeg."""
+"""PNG, animated PNG and GIF writing, with NumPy and zlib only."""
 
 import struct
 import threading
@@ -128,32 +128,6 @@ def _over_white(frame):
         return frame[:, :, :3]
     alpha = frame[:, :, 3:].astype(np.uint16)
     return ((frame[:, :, :3] * alpha + 255 * (255 - alpha) + 127) // 255).astype(np.uint8)
-
-
-def video(frames, path, fps):
-    """Write same-sized (height, width, 4) uint8 RGBA frames as a video with the
-    ffmpeg program, which picks the format from the name of the file. A video
-    has no transparency: the frames are drawn over white."""
-    import shutil
-    import subprocess
-    ffmpeg = shutil.which("ffmpeg")
-    if ffmpeg is None:
-        raise RuntimeError("a video is written with the ffmpeg program, which is not installed. "
-                           "A .gif or an animated .png needs nothing installed")
-    height, width = frames[0].shape[:2]
-    command = [ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-an",
-               "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=white",  # most players want even sides
-               "-pix_fmt", "yuv420p", path]
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE) as process:
-        try:
-            for frame in frames:
-                process.stdin.write(_over_white(frame).tobytes())
-        except BrokenPipeError:               # ffmpeg stopped early: its message says why
-            pass
-        message = process.communicate()[1].decode(errors="replace").strip()
-    if process.returncode:
-        raise RuntimeError(f"ffmpeg could not write {path}: {message or 'no reason given'}")
 
 
 # ------------------------------------------------------------------- GIF

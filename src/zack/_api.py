@@ -462,19 +462,14 @@ def _write(path, data):
         f.write(data)
 
 
-VIDEOS = (".mp4", ".mov", ".webm", ".mkv")
-
-
 def animate(frames, path, fps=20):
-    """Write images as one animation that plays them in order, `fps` a second.
+    """Write images as one animation that plays them in order, `fps` a second, and loops.
 
     The frames must be the same size. The end of the file's name picks the format:
 
-    .gif   loops, and plays anywhere. The frames share a palette of 255 colors,
-           so shading is a little coarser than in a PNG.
-    .png   an animated PNG: loops, and keeps every color and all transparency.
-    .mp4   a video, as are .mov, .webm and .mkv. These are written by the ffmpeg
-           program, which must be installed, and are drawn over white."""
+    .gif   plays anywhere. The frames share a palette of 255 colors, so shading
+           is a little coarser than in a PNG.
+    .png   an animated PNG, which keeps every color and all transparency."""
     try:
         frames = [frame if isinstance(frame, Image) else Image(frame) for frame in frames]
     except TypeError:
@@ -484,20 +479,12 @@ def animate(frames, path, fps=20):
     sizes = {frame.size for frame in frames}
     if len(sizes) > 1:
         raise ValueError(f"the frames must all be the same size, got {sorted(sizes)}")
-    path = os.fspath(path)
-    kind = os.path.splitext(path)[1].lower()
-    if kind not in (".gif", ".png", *VIDEOS):
-        raise ValueError(f"the file must end in .gif, .png or one of {', '.join(VIDEOS)}, got {path!r}")
-    fastest = 50 if kind == ".gif" else 240
-    if not core._number(fps) or not 0 < fps <= fastest:
-        raise ValueError(f"fps must be a number above 0 and up to {fastest}"
-                         + (", which is as fast as a GIF plays" if kind == ".gif" else "") + f", got {fps!r}")
-    pixels = [frame.pixels for frame in frames]
-    if kind in VIDEOS:
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        _image.video(pixels, os.path.abspath(path), fps)
-    else:
-        _write(path, _image.gif(pixels, fps) if kind == ".gif" else _image.apng(pixels, fps))
+    encode = {".gif": _image.gif, ".png": _image.apng}.get(os.path.splitext(path)[1].lower())
+    if encode is None:
+        raise ValueError(f"the file must end in .gif or .png, got {os.fspath(path)!r}")
+    if not core._number(fps) or not 0 < fps <= 50:
+        raise ValueError(f"fps must be a number above 0 and up to 50, got {fps!r}")
+    _write(path, encode([frame.pixels for frame in frames], fps))
 
 
 # ------------------------------------------------------------------ render
