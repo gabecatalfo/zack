@@ -731,7 +731,7 @@ def robot():
     # A second, smaller arm beside the turntable, holding a roll of wrap in a carriage.
     # Its three joints all turn about X: `a1` at the shoulder, `a2` at the elbow, and
     # `tool` at the wrist. Each joint is a housing with a bolted cap on either end.
-    white, wblue, navy = (0.93, 0.93, 0.92), (0.15, 0.4, 0.75), (0.1, 0.2, 0.42)
+    white, wblue, charcoal = (0.93, 0.93, 0.92), (0.15, 0.4, 0.75), (0.17, 0.18, 0.2)
     stand = Pos(-205, 790, 0)
     across = Rot(0, 90, 0)
 
@@ -742,7 +742,7 @@ def robot():
                  * across * Cylinder(1.8, 2) for side in (-1, 1) for a in (math.pi / 3 * k for k in range(6))]
         return [part(spot * across * Cylinder(radius, long), name, white),
                 part(spot * across * (Cylinder(radius + 1.5, 6) - Cylinder(radius - 1, 6)), name + " band", wblue),
-                part(fused(caps), name + " caps", navy), part(fused(bolts), name + " bolts", steel)]
+                part(fused(caps), name + " caps", charcoal), part(fused(bolts), name + " bolts", steel)]
 
     carriage = [Pos(0, -190, z) * Box(60, 62, 5) for z in (305.5, 234.5)] + [Pos(0, -160, 270) * Box(60, 5, 76)]
     tool = group("tool", [
