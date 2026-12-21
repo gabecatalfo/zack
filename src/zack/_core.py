@@ -2,7 +2,7 @@
 
 A Model is a loaded file split into named parts. draw() renders one with, per
 part, a 4x4 matrix, a color, an opacity and a visible flag, from an explicit
-orthographic camera, cut by any number of capped planes. fit() frames boxes.
+orthographic camera, cut by any number of capped planes.
 The checks at the bottom turn mistakes into messages that say what was expected.
 """
 
@@ -12,12 +12,8 @@ import os
 import numpy as np
 
 from . import _render
-from ._image import Image
 
-DEFAULT_VIEW = (1.0, -1.3, 0.8)
-DEFAULT_UP = (0.0, 0.0, 1.0)
 DEFAULT_SIZE = (1400, 1100)
-MARGIN = 1.08
 BACKGROUNDS = {"white": (1.0, 1.0, 1.0), "black": (0.0, 0.0, 0.0)}
 AXES = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)}
 
@@ -46,93 +42,52 @@ class Model:
         self.body_solid = np.array([b["solid"] for b in mesh.bodies], bool)
         first = [int(np.argmax(self.part_of_body == i)) for i in range(len(self.names))]
         self.colors = self.body_colors[first].reshape(-1, 3)
-        box = np.full((len(self.names), 2, 3), np.inf)
-        box[:, 1] = -np.inf
-        np.minimum.at(box[:, 0], self.part_of_body, mesh.bbox[:, 0])
-        np.maximum.at(box[:, 1], self.part_of_body, mesh.bbox[:, 1])
-        self._box = box + mesh.origin  # the mesh is kept about its own middle
-        self._points = {}   # part -> its vertices (K, 3) float64, made on first use
-        self._placed = {}   # part -> (matrix bytes, box)
+        # A part with no geometry has an empty box: low +inf, high -inf.
+        self.boxes = np.full((len(self.names), 2, 3), np.inf)
+        self.boxes[:, 1] = -np.inf
+        np.minimum.at(self.boxes[:, 0], self.part_of_body, mesh.bbox[:, 0] + mesh.origin)
+        np.maximum.at(self.boxes[:, 1], self.part_of_body, mesh.bbox[:, 1] + mesh.origin)
         self._sorted = None  # (vertices in part order, where each part starts), made on first use
 
     def __len__(self):
         return len(self.names)
 
-    def bounds(self, matrices=None, rows=None):
-        """(N, 2, 3): the low and high corner of each part's box after its
-        matrix. This is the box of the moved vertices, not a moved box.
-        With rows, only those parts: (len(rows), 2, 3), `matrices` still (N, 4, 4)."""
-        if matrices is None:
-            return self._box.copy() if rows is None else self._box[rows]
-        if rows is None:
-            rows = np.arange(len(self.names))
-        if len(rows) <= 8:  # a few parts: the loop is quicker than the array work
-            out = np.empty((len(rows), 2, 3))
-            for k, i in enumerate(rows):
-                out[k] = self._bounds_of(int(i), matrices[i])
-            return out
-        rows = np.asarray(rows, np.int64)
-        chosen = matrices[rows]
+    def bounds(self, parts, matrices):
+        """(K, 2, 3): the low and high corner of the box of each of these parts
+        after its matrix, (K, 4, 4). This is the box of the moved vertices, not
+        a moved box."""
         # A part that has only been moved, not turned: its box moves with it.
-        # This is nearly every part of nearly every scene, so do them all at once.
-        out = self._box[rows] + chosen[:, None, :3, 3]
-        turned = np.flatnonzero((chosen[:, :3, :3] != _EYE3).any(axis=(1, 2)))
-        if len(turned) <= 4:
-            for k in turned:
-                out[k] = self._bounds_of(int(rows[k]), chosen[k])
-        else:
-            out[turned] = self._turned_bounds(rows[turned], chosen[turned, :3])
-        return out
-
-    def _turned_bounds(self, parts, matrices):
-        """(K, 2, 3): the boxes of many turned parts at once. Their vertices are
-        moved in one NumPy call, and a part whose matrix has not changed since
-        it was last asked about keeps the box it had."""
-        if self._sorted is None:
-            of_vertex = self.part_of_body[self.mesh.vbody]
-            order = np.argsort(of_vertex, kind="stable")
-            self._sorted = (self.mesh.pos[order].astype(float) + self.mesh.origin,
-                            np.searchsorted(of_vertex[order], np.arange(len(self.names) + 1)))
-            self._last = (np.full((len(self.names), 3, 4), np.nan), np.empty((len(self.names), 2, 3)))
-        points, start = self._sorted
-        last_matrix, last_box = self._last
-        count = start[parts + 1] - start[parts]
-        new = (matrices != last_matrix[parts]).any(axis=(1, 2)) & (count > 0)
-        if new.any():
-            todo, m, n = parts[new], matrices[new], count[new]
-            if n.sum() > 200 * len(todo):  # large parts: a matrix product each is quickest
-                for part, matrix in zip(todo.tolist(), m):
-                    moved = points[start[part]:start[part + 1]] @ matrix[:, :3].T
-                    last_box[part, 0] = moved.min(axis=0) + matrix[:, 3]
-                    last_box[part, 1] = moved.max(axis=0) + matrix[:, 3]
-            else:                          # many small parts: all their vertices in one call
-                first = np.cumsum(n) - n
-                which = np.repeat(np.arange(len(todo)), n)
-                vertex = np.arange(n.sum()) + np.repeat(start[todo] - first, n)
-                moved = np.einsum("vij,vj->vi", m[which, :, :3], points[vertex]) + m[which, :, 3]
-                last_box[todo, 0] = np.minimum.reduceat(moved, first)
-                last_box[todo, 1] = np.maximum.reduceat(moved, first)
-            last_matrix[todo] = m
-        boxes = last_box[parts]
-        boxes[count == 0] = self._box[parts[count == 0]]  # nothing to move: still no box
+        # This is nearly every part of nearly every scene.
+        boxes = self.boxes[parts] + matrices[:, None, :3, 3]
+        turned = np.flatnonzero((matrices[:, :3, :3] != _EYE3).any(axis=(1, 2)))
+        turned = turned[np.isfinite(boxes[turned, 0, 0])]
+        if len(turned):
+            boxes[turned] = self._turned(parts[turned], matrices[turned, :3])
         return boxes
 
-    def _bounds_of(self, i, matrix):
-        box = self._box[i]
-        if not np.isfinite(box).all():
-            return box
-        turn, shift = matrix[:3, :3], matrix[:3, 3]
-        if np.array_equal(turn, np.eye(3)):
-            return box + shift
-        key = matrix.tobytes()
-        cached = self._placed.get(i)
-        if cached is None or cached[0] != key:
-            if i not in self._points:
-                of_vertex = self.part_of_body[self.mesh.vbody]
-                self._points[i] = self.mesh.pos[of_vertex == i].astype(float) + self.mesh.origin
-            moved = self._points[i] @ turn.T + shift
-            cached = self._placed[i] = (key, np.array([moved.min(axis=0), moved.max(axis=0)]))
-        return cached[1].copy()
+    def _turned(self, parts, matrices):
+        """The boxes of parts that have been turned: every vertex is moved."""
+        if self._sorted is None:  # x, y and z in rows of their own: several times quicker to work on
+            of_vertex = self.part_of_body[self.mesh.vbody]
+            order = np.argsort(of_vertex, kind="stable")
+            self._sorted = (np.ascontiguousarray((self.mesh.pos[order] + self.mesh.origin).T),
+                            np.searchsorted(of_vertex[order], np.arange(len(self.names) + 1)))
+        points, start = self._sorted
+        count = start[parts + 1] - start[parts]
+        turn, shift = matrices[:, :, :3], matrices[:, :, 3]
+        boxes = np.empty((len(parts), 2, 3))
+        if len(parts) < 8 or count.sum() > 500 * len(parts):  # few or large: a matrix product each
+            for k, part in enumerate(parts.tolist()):
+                moved = turn[k] @ points[:, start[part]:start[part + 1]]
+                boxes[k] = moved.min(axis=1), moved.max(axis=1)
+        else:                                                 # many small parts: all in one go
+            first = np.cumsum(count) - count
+            vertex = np.arange(count.sum()) + np.repeat(start[parts] - first, count)
+            each = np.repeat(turn.reshape(-1, 9).T, count, axis=1).reshape(3, 3, -1)
+            moved = (each * points[:, vertex]).sum(axis=1)
+            boxes[:, 0] = np.minimum.reduceat(moved, first, axis=1).T
+            boxes[:, 1] = np.maximum.reduceat(moved, first, axis=1).T
+        return boxes + shift[:, None]
 
 
 _models = {}
@@ -218,78 +173,36 @@ def _frame(direction, up):
     return forward, up, np.cross(forward, up)
 
 
-def _union(bounds):
-    bounds = np.asarray(bounds, float).reshape(-1, 2, 3)
-    bounds = bounds[np.isfinite(bounds).all(axis=(1, 2))]
-    if not len(bounds):
-        return None
-    return bounds[:, 0].min(axis=0), bounds[:, 1].max(axis=0)
-
-
 def _corners(lo, hi):
     return np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1])
                      for z in (lo[2], hi[2])])
 
 
-def fit(bounds, direction, up=DEFAULT_UP, aspect=DEFAULT_SIZE[0] / DEFAULT_SIZE[1]):
-    """(eye, target, up, height) of the orthographic camera that frames boxes.
-
-    bounds is (2, 3) or (K, 2, 3); their union is framed. The camera looks at
-    the center of the union from `direction` (which points from the model
-    toward the camera), and the 8 corners of the union fit the view with a
-    margin. The view is `aspect` times as wide as it is high.
-    """
-    direction = vector(direction, "direction", nonzero=True)
-    up = vector(up, "up", nonzero=True)
-    box = _union(bounds)
-    if box is None:
-        raise ValueError("nothing to frame: there is no visible part to fit the camera to")
-    lo, hi = box
-    target = (lo + hi) / 2
-    _, upward, right = _frame(direction, up)
-    corners = _corners(lo, hi) - target
-    half_w, half_h = np.abs(corners @ right).max(), np.abs(corners @ upward).max()
-    height = 2 * max(MARGIN * max(half_h, half_w / aspect), 1e-9)
-    distance = max(float(np.linalg.norm(hi - lo)), 1.0)
-    eye = target + direction / np.linalg.norm(direction) * distance
-    return eye, target, up, float(height)
-
-
 # ------------------------------------------------------------------- draw
-def draw(model, matrices=None, colors=None, opacity=None, visible=None, camera=None,
+def draw(model, matrices, colors, opacity, visible, box, camera,
          planes=(), size=DEFAULT_SIZE, background="white", cuttable=None, keep="all"):
-    """Render a model and return an Image.
-
-    cuttable (N,) bool: a part whose row is False is left whole by the planes.
-    keep "all" keeps what every plane keeps; "any" keeps what at least one plane
-    keeps, which takes a notch out. background is a name in BACKGROUNDS, (r, g, b),
-    or None for a transparent image.
+    """Render a model and return its pixels, (height, width, 4) uint8.
 
     matrices (N, 4, 4), colors (N, 3), opacity (N,) and visible (N,) hold one
-    row per part; None leaves the parts as loaded. A part whose color equals
-    model.colors keeps the colors of the file. camera is (eye, target, up,
-    height); None frames the visible parts from DEFAULT_VIEW for this size.
+    row per part. A part whose color equals model.colors keeps the colors of
+    the file. box is (low, high) around the visible parts, or None if there are
+    none. camera is (eye, target, up, height).
+
     planes is a list of (origin, normal) in world space; the side a normal
-    points to is kept.
+    points to is kept. cuttable (N,) bool: a part whose row is False is left
+    whole by the planes. keep "all" keeps what every plane keeps; "any" keeps
+    what at least one plane keeps, which takes a notch out. background is a
+    name in BACKGROUNDS, (r, g, b), or None for a transparent image.
     All arguments must already be checked (see the check_* functions).
     """
-    mesh, n = model.mesh, len(model.names)
-    matrices = np.broadcast_to(np.eye(4), (n, 4, 4)) if matrices is None else matrices
-    colors = model.colors if colors is None else colors
-    opacity = np.ones(n) if opacity is None else opacity
-    visible = np.ones(n, bool) if visible is None else visible
+    mesh = model.mesh
     width, height = size
     drawn = visible & (opacity > 0)
-    boxes = model.bounds(matrices)[visible]
-    if camera is None:
-        camera = (fit(boxes, DEFAULT_VIEW, DEFAULT_UP, width / height) if _union(boxes)
-                  else (np.array(DEFAULT_VIEW), np.zeros(3), np.array(DEFAULT_UP), 1.0))
     eye, target, up, view_height = camera
     forward, up, right = _frame(eye - target, up)
 
     # Depth runs over everything drawn, wherever the eye is along the view.
-    box = _union(boxes)
-    lo, hi = box if box else (target, target)
+    lo, hi = (target, target) if box is None else box
     depth = (_corners(lo, hi) - target) @ forward
     near, far = depth.min(), depth.max()
     pad = 0.01 * (far - near) + 1e-3
@@ -343,8 +256,8 @@ def draw(model, matrices=None, colors=None, opacity=None, visible=None, camera=N
             quad = middle - target + reach * np.array([-u - v, u - v, v - u, u + v])
             caps += [(i, -1, kind, abs(normal @ forward), quad) for kind in kinds]
         caps.sort(key=lambda cap: cap[2])
-    return Image(_render.render(mesh, bodies, uniform, caps, (width, height), True,
-                                BACKGROUNDS[background] if isinstance(background, str) else background))
+    return _render.render(mesh, bodies, uniform, caps, (width, height), True,
+                          BACKGROUNDS[background] if isinstance(background, str) else background)
 
 
 # ----------------------------------------------------------------- checks

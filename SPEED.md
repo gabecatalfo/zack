@@ -11,8 +11,8 @@ the scripts that made them were throwaway, `bench/bench.py` is the lasting check
 | First load of a 40 MB assembly | 4.0 s | 1.2 s parsing text, 2.0 s OpenCascade building shapes on one core, 0.8 s meshing |
 | First load of `plate.step` (4 MB, one face with 1,000 holes) | 0.8 s | 0.6 s reading, 0.2 s meshing |
 | A whole script, mesh already cached | about 100 ms | 17 ms Python itself, 30 ms importing NumPy, 38 ms importing wgpu, 5 to 15 ms opening the GPU, 5 ms reading the cache, 3 ms writing the PNG, 11 ms shutting down |
-| One more render, 1400 x 1100 | 1.1 to 1.9 ms | about 1 ms the GPU, 0.3 ms copying pixels out, 0.3 ms of Python |
-| One more render with a cut | 2.5 to 4 ms | the GPU |
+| One more render, 1400 x 1100 | 1.0 to 1.5 ms | about 0.7 ms the GPU, 0.14 ms copying pixels out, 0.2 ms of Python |
+| One more render with a cut | 2.3 to 3.7 ms | the GPU |
 
 ## Done in 0.3.0
 
@@ -37,6 +37,23 @@ The first of these was the "wait for the GPU" I could not explain before: every
 render time was a whole number of 1.3 ms sleeps, which is also why the same
 render took 2 ms in one run and 4 in the next. With it gone, timings repeat to
 within a few percent, and the quickest and the typical time are nearly the same.
+
+## Done since 0.3.1
+
+178 of 672 benchmark tests faster, none slower, no picture changed, and 80
+fewer lines.
+
+- **One place for part boxes.** There were three ways to work out a part's
+  box, each with a cache of its own. Now the scene keeps every part's box and
+  a flag for the parts moved since, and `Model.bounds` is the one way to
+  refresh them. Framing a picture no longer works the boxes out twice.
+- **Turned parts, by columns.** The vertices are kept as a row of x, a row of
+  y and a row of z, so moving them is three plain sums and the smallest and
+  largest are found along memory. The box of a turned part is 2 to 5 times
+  quicker; turning all 400 bolts went from 2.5 ms to 0.85 ms.
+- **One copy less.** `render` copied the finished picture into the `Image` it
+  returns, 0.15 ms of a 1.2 ms render. Plain renders are about 20% quicker.
+- **Gone:** `core.fit` and its constants, which nothing called.
 
 ## How to measure
 
@@ -94,13 +111,12 @@ three times less sharp.
    wgpu's `structs` module is 8 ms, its resource lookups 7 ms, and shutting the
    device down at exit is 11 ms. Worth one careful look at what wgpu-py does at
    exit; otherwise leave it.
-4. **Working part by part.** `part.center` and `part.matrix = M` are about 7
-   microseconds each, so a loop over 400 parts costs 3 to 4 ms, now three
-   renders' worth. A group's box is worked out afresh each time it is asked
-   for. Cache boxes until a matrix changes.
-5. **The copy out.** A third of a millisecond of a 1.2 ms render is copying the
-   picture out of the GPU's buffer into fresh memory. A buffer whose rows need
-   no padding could be handed over without the copy.
+4. **Working part by part.** `part.center` is 3.5 microseconds and
+   `part.matrix = M` 1.2, so a loop over 400 parts still costs 3 ms, three
+   renders' worth. What is left is NumPy's cost per call on tiny arrays, not
+   the box math: a quicker path for one part would be more code than it saves.
+5. **The copy out.** Copying the picture out of the GPU's buffer is 0.14 ms,
+   against 0.09 ms for the same copy between ordinary arrays. Small now.
 
 ## Not about speed, but found on the way
 

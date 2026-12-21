@@ -33,29 +33,32 @@ class _State:
         self.opacity = np.ones(n)
         self.visible = np.ones(n, bool)
         self.cut = np.ones(n, bool)
+        self.boxes = model.boxes.copy()  # each part's box after its matrix,
+        self.moved = np.zeros(n, bool)   # except where the part has moved since
 
     def copy(self):
         new = _State.__new__(_State)
         new.model = self.model
-        new.matrices, new.colors = self.matrices.copy(), self.colors.copy()
-        new.opacity, new.visible, new.cut = self.opacity.copy(), self.visible.copy(), self.cut.copy()
+        for name in ("matrices", "colors", "opacity", "visible", "cut", "boxes", "moved"):
+            setattr(new, name, getattr(self, name).copy())
         return new
 
+    def move(self, rows, matrices):
+        self.matrices[rows] = matrices
+        self.moved[rows] = True
+
     def box(self, rows, visible_only=False):
-        if len(rows) == 1:  # one part, asked for in a loop over parts: skip the array work
-            i = int(rows[0])
-            if visible_only and not self.visible[i]:
-                return None
-            box = self.model._bounds_of(i, self.matrices[i])
-            return np.array(box) if np.isfinite(box).all() else None
-        rows = np.asarray(rows, np.int64)
+        """(low, high) around these parts, or None if they have no geometry."""
         if visible_only:
             rows = rows[self.visible[rows]]
-        boxes = self.model.bounds(self.matrices, rows)
-        boxes = boxes[np.isfinite(boxes).all(axis=(1, 2))]
-        if not len(boxes):
-            return None
-        return np.array([boxes[:, 0].min(axis=0), boxes[:, 1].max(axis=0)])
+        moved = rows[self.moved[rows]]
+        if len(moved):
+            self.boxes[moved] = self.model.bounds(moved, self.matrices[moved])
+            self.moved[moved] = False
+        boxes = self.boxes[rows]
+        box = np.array([np.minimum.reduce(boxes[:, 0], initial=np.inf),
+                        np.maximum.reduce(boxes[:, 1], initial=-np.inf)])
+        return box if box[0, 0] <= box[1, 0] else None
 
 
 class _Selection:
@@ -130,7 +133,7 @@ class Part(_Selection):
 
     @matrix.setter
     def matrix(self, value):
-        self._state.matrices[self._rows[0]] = core.check_matrix(value, "matrix")
+        self._state.move(self._rows[0], core.check_matrix(value, "matrix"))
 
     @property
     def color(self):
@@ -239,10 +242,10 @@ class Parts(_Selection):
                 bad = next(k for k, m in enumerate(raw)
                            if not (np.isfinite(m).all() and np.allclose(m[3], (0, 0, 0, 1))))
                 core.check_matrix(raw[bad], f"matrix {bad} of {len(raw)}")
-            self._state.matrices[self._rows] = raw
+            self._state.move(self._rows, raw)
         else:
-            self._state.matrices[self._rows] = core.check_matrix(
-                value, f"matrix (one 4x4, or one per part: ({len(self)}, 4, 4))")
+            self._state.move(self._rows, core.check_matrix(
+                value, f"matrix (one 4x4, or one per part: ({len(self)}, 4, 4))"))
 
     @property
     def color(self):
@@ -516,7 +519,9 @@ def render(parts, view=None, up=None, focus=None, margin=None, cut=None, keep="a
                             DEFAULT_MARGIN if margin is None else margin)
     visible = np.zeros(len(state.model), bool)
     visible[parts._rows] = state.visible[parts._rows]
-    drawn = core.draw(state.model, state.matrices, state.colors, state.opacity, visible,
-                      camera._for(size), planes, size, background, state.cut, keep)
-    shot = Camera(camera.eye, camera.target, camera.up, camera.height, camera.width)
-    return Image(drawn.pixels, shot)
+    image = Image.__new__(Image)  # the pixels are fresh: no need for the copy Image() makes
+    image.pixels = core.draw(state.model, state.matrices, state.colors, state.opacity, visible,
+                             state.box(parts._rows, visible_only=True), camera._for(size),
+                             planes, size, background, state.cut, keep)
+    image.camera = Camera(camera.eye, camera.target, camera.up, camera.height, camera.width)
+    return image

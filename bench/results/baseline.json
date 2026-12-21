@@ -1,2884 +1,2884 @@
 {
  "details": {
-  "zack": "0.3.0",
+  "zack": "0.3.1",
   "python": "3.14.4",
   "numpy": "2.5.5",
   "wgpu": "0.33.0",
   "machine": "Darwin arm64",
-  "when": "2026-12-20 22:07"
+  "when": "2026-12-21 10:31"
  },
  "tests": {
   "start/actuator/cold load": {
-   "ms": 233.1408,
-   "spread": 8.5358,
+   "ms": 235.6271,
+   "spread": 3.122,
    "runs": 3
   },
   "start/actuator/import": {
-   "ms": 34.587,
-   "spread": 1.3121,
+   "ms": 35.0659,
+   "spread": 0.6385,
    "runs": 16
   },
   "start/actuator/warm load": {
-   "ms": 3.5953,
-   "spread": 0.079,
+   "ms": 3.6601,
+   "spread": 0.0439,
    "runs": 16
   },
   "start/actuator/first render": {
-   "ms": 56.4683,
-   "spread": 0.9671,
+   "ms": 56.4616,
+   "spread": 1.9266,
    "runs": 16
   },
   "start/actuator/whole script": {
-   "ms": 94.9827,
-   "spread": 1.8278,
+   "ms": 95.2695,
+   "spread": 2.577,
    "runs": 16
   },
   "start/bolts/cold load": {
-   "ms": 1283.1387,
-   "spread": 119.4384,
+   "ms": 1280.5853,
+   "spread": 9.9523,
    "runs": 3
   },
   "start/bolts/import": {
-   "ms": 35.7147,
-   "spread": 4.473,
+   "ms": 34.9031,
+   "spread": 0.2261,
    "runs": 16
   },
   "start/bolts/warm load": {
-   "ms": 4.7557,
-   "spread": 0.3542,
+   "ms": 4.6523,
+   "spread": 0.0806,
    "runs": 16
   },
   "start/bolts/first render": {
-   "ms": 60.9605,
-   "spread": 6.3275,
+   "ms": 60.4837,
+   "spread": 1.0,
    "runs": 16
   },
   "start/bolts/whole script": {
-   "ms": 101.4417,
-   "spread": 11.1439,
+   "ms": 100.0367,
+   "spread": 1.2676,
    "runs": 16
   },
   "start/bottle/cold load": {
-   "ms": 295.0298,
-   "spread": 25.161,
+   "ms": 290.9352,
+   "spread": 0.9066,
    "runs": 3
   },
   "start/bottle/import": {
-   "ms": 35.6731,
-   "spread": 2.6783,
+   "ms": 34.9767,
+   "spread": 0.1404,
    "runs": 16
   },
   "start/bottle/warm load": {
-   "ms": 3.6748,
-   "spread": 0.1702,
+   "ms": 3.6698,
+   "spread": 0.047,
    "runs": 16
   },
   "start/bottle/first render": {
-   "ms": 57.7022,
-   "spread": 3.0573,
+   "ms": 57.1255,
+   "spread": 1.0776,
    "runs": 16
   },
   "start/bottle/whole script": {
-   "ms": 97.1158,
-   "spread": 6.1246,
+   "ms": 95.7351,
+   "spread": 1.1964,
    "runs": 16
   },
   "start/bracket/cold load": {
-   "ms": 212.9005,
-   "spread": 1.0337,
+   "ms": 213.0799,
+   "spread": 1.0385,
    "runs": 3
   },
   "start/bracket/import": {
-   "ms": 35.4899,
-   "spread": 0.9926,
+   "ms": 34.9899,
+   "spread": 0.0985,
    "runs": 16
   },
   "start/bracket/warm load": {
-   "ms": 3.5861,
-   "spread": 0.1078,
+   "ms": 3.6166,
+   "spread": 0.0183,
    "runs": 16
   },
   "start/bracket/first render": {
-   "ms": 56.85,
-   "spread": 2.1063,
+   "ms": 56.7662,
+   "spread": 0.2162,
    "runs": 16
   },
   "start/bracket/whole script": {
-   "ms": 95.9452,
-   "spread": 3.4348,
+   "ms": 95.3833,
+   "spread": 0.3488,
    "runs": 16
   },
   "start/enclosure/cold load": {
-   "ms": 260.3055,
-   "spread": 1.1244,
+   "ms": 261.846,
+   "spread": 55.6303,
    "runs": 3
   },
   "start/enclosure/import": {
-   "ms": 35.4853,
-   "spread": 0.1998,
+   "ms": 34.8962,
+   "spread": 3.6075,
    "runs": 16
   },
   "start/enclosure/warm load": {
-   "ms": 3.6212,
-   "spread": 0.027,
+   "ms": 3.6448,
+   "spread": 0.1612,
    "runs": 16
   },
   "start/enclosure/first render": {
-   "ms": 56.9834,
-   "spread": 0.3825,
+   "ms": 56.5808,
+   "spread": 7.0145,
    "runs": 16
   },
   "start/enclosure/whole script": {
-   "ms": 96.1547,
-   "spread": 0.624,
+   "ms": 95.1535,
+   "spread": 11.34,
    "runs": 16
   },
   "start/far/cold load": {
-   "ms": 210.375,
-   "spread": 1.3205,
+   "ms": 210.8295,
+   "spread": 2.4266,
    "runs": 3
   },
   "start/far/import": {
-   "ms": 35.4131,
-   "spread": 0.271,
+   "ms": 34.9188,
+   "spread": 0.3888,
    "runs": 16
   },
   "start/far/warm load": {
-   "ms": 3.5787,
-   "spread": 0.0467,
+   "ms": 3.6073,
+   "spread": 0.0338,
    "runs": 16
   },
   "start/far/first render": {
-   "ms": 57.2043,
-   "spread": 0.5595,
+   "ms": 56.9369,
+   "spread": 1.155,
    "runs": 16
   },
   "start/far/whole script": {
-   "ms": 96.1947,
-   "spread": 0.8261,
+   "ms": 95.6079,
+   "spread": 1.2968,
    "runs": 16
   },
   "start/gearbox/cold load": {
-   "ms": 1185.574,
-   "spread": 2.8897,
+   "ms": 1190.6805,
+   "spread": 29.3395,
    "runs": 3
   },
   "start/gearbox/import": {
-   "ms": 35.4716,
-   "spread": 0.166,
+   "ms": 35.0521,
+   "spread": 1.733,
    "runs": 16
   },
   "start/gearbox/warm load": {
-   "ms": 3.8451,
-   "spread": 0.0458,
+   "ms": 3.8624,
+   "spread": 0.2258,
    "runs": 16
   },
   "start/gearbox/first render": {
-   "ms": 57.7581,
-   "spread": 0.5819,
+   "ms": 57.3584,
+   "spread": 3.8809,
    "runs": 16
   },
   "start/gearbox/whole script": {
-   "ms": 97.0538,
-   "spread": 0.8041,
+   "ms": 96.2743,
+   "spread": 5.8382,
    "runs": 16
   },
   "start/heatsink/cold load": {
-   "ms": 252.7622,
-   "spread": 3.2283,
+   "ms": 252.3572,
+   "spread": 1.9577,
    "runs": 3
   },
   "start/heatsink/import": {
-   "ms": 35.4472,
-   "spread": 0.1811,
+   "ms": 34.9439,
+   "spread": 0.2121,
    "runs": 16
   },
   "start/heatsink/warm load": {
-   "ms": 3.5896,
-   "spread": 0.009,
+   "ms": 3.61,
+   "spread": 0.0263,
    "runs": 16
   },
   "start/heatsink/first render": {
-   "ms": 57.076,
-   "spread": 0.1191,
+   "ms": 56.5484,
+   "spread": 0.2611,
    "runs": 16
   },
   "start/heatsink/whole script": {
-   "ms": 96.1206,
-   "spread": 0.2771,
+   "ms": 95.087,
+   "spread": 0.3868,
    "runs": 16
   },
   "start/instances/cold load": {
-   "ms": 212.1992,
-   "spread": 0.4035,
+   "ms": 212.3476,
+   "spread": 5.7417,
    "runs": 3
   },
   "start/instances/import": {
-   "ms": 35.4362,
-   "spread": 0.1151,
+   "ms": 34.9438,
+   "spread": 0.1745,
    "runs": 16
   },
   "start/instances/warm load": {
-   "ms": 3.5968,
-   "spread": 0.029,
-   "runs": 16
-  },
-  "start/instances/first render": {
-   "ms": 57.0986,
-   "spread": 0.5081,
-   "runs": 16
-  },
-  "start/instances/whole script": {
-   "ms": 96.1317,
-   "spread": 0.7018,
-   "runs": 16
-  },
-  "start/loose/cold load": {
-   "ms": 209.7409,
-   "spread": 1.8905,
-   "runs": 3
-  },
-  "start/loose/import": {
-   "ms": 35.3982,
-   "spread": 0.1684,
-   "runs": 16
-  },
-  "start/loose/warm load": {
-   "ms": 3.5772,
-   "spread": 0.0248,
-   "runs": 16
-  },
-  "start/loose/first render": {
-   "ms": 57.2416,
-   "spread": 0.2457,
-   "runs": 16
-  },
-  "start/loose/whole script": {
-   "ms": 96.2436,
-   "spread": 0.4936,
-   "runs": 16
-  },
-  "start/oddities/cold load": {
-   "ms": 214.2302,
-   "spread": 0.5449,
-   "runs": 3
-  },
-  "start/oddities/import": {
-   "ms": 35.5463,
-   "spread": 0.0276,
-   "runs": 16
-  },
-  "start/oddities/warm load": {
-   "ms": 3.6017,
+   "ms": 3.6378,
    "spread": 0.0286,
    "runs": 16
   },
+  "start/instances/first render": {
+   "ms": 56.7808,
+   "spread": 2.3709,
+   "runs": 16
+  },
+  "start/instances/whole script": {
+   "ms": 95.3157,
+   "spread": 9.0925,
+   "runs": 16
+  },
+  "start/loose/cold load": {
+   "ms": 209.8979,
+   "spread": 1.6697,
+   "runs": 3
+  },
+  "start/loose/import": {
+   "ms": 34.7958,
+   "spread": 0.1875,
+   "runs": 16
+  },
+  "start/loose/warm load": {
+   "ms": 3.5988,
+   "spread": 0.0477,
+   "runs": 16
+  },
+  "start/loose/first render": {
+   "ms": 56.6056,
+   "spread": 0.3499,
+   "runs": 16
+  },
+  "start/loose/whole script": {
+   "ms": 94.9987,
+   "spread": 0.598,
+   "runs": 16
+  },
+  "start/oddities/cold load": {
+   "ms": 214.4157,
+   "spread": 0.6894,
+   "runs": 3
+  },
+  "start/oddities/import": {
+   "ms": 34.9128,
+   "spread": 0.1351,
+   "runs": 16
+  },
+  "start/oddities/warm load": {
+   "ms": 3.6204,
+   "spread": 0.0265,
+   "runs": 16
+  },
   "start/oddities/first render": {
-   "ms": 56.7963,
-   "spread": 0.8964,
+   "ms": 56.7159,
+   "spread": 0.3114,
    "runs": 16
   },
   "start/oddities/whole script": {
-   "ms": 95.9138,
-   "spread": 1.0016,
+   "ms": 95.2499,
+   "spread": 0.5334,
    "runs": 16
   },
   "start/pcb/cold load": {
-   "ms": 465.1515,
-   "spread": 3.719,
+   "ms": 463.8698,
+   "spread": 1.1773,
    "runs": 3
   },
   "start/pcb/import": {
-   "ms": 35.5281,
-   "spread": 0.1487,
+   "ms": 34.8366,
+   "spread": 0.1562,
    "runs": 16
   },
   "start/pcb/warm load": {
-   "ms": 3.9836,
-   "spread": 0.0188,
+   "ms": 3.9623,
+   "spread": 0.0173,
    "runs": 16
   },
   "start/pcb/first render": {
-   "ms": 57.2191,
-   "spread": 0.3296,
+   "ms": 56.6511,
+   "spread": 0.3152,
    "runs": 16
   },
   "start/pcb/whole script": {
-   "ms": 96.677,
-   "spread": 0.7319,
+   "ms": 95.4989,
+   "spread": 0.6333,
    "runs": 16
   },
   "start/pipes/cold load": {
-   "ms": 238.0448,
-   "spread": 1.4241,
+   "ms": 240.3325,
+   "spread": 62.6082,
    "runs": 3
   },
   "start/pipes/import": {
-   "ms": 35.4089,
-   "spread": 0.1697,
+   "ms": 35.1679,
+   "spread": 10.4173,
    "runs": 16
   },
   "start/pipes/warm load": {
-   "ms": 3.6714,
-   "spread": 0.0307,
+   "ms": 3.733,
+   "spread": 0.4069,
    "runs": 16
   },
   "start/pipes/first render": {
-   "ms": 57.5494,
-   "spread": 0.4948,
+   "ms": 58.2187,
+   "spread": 10.6727,
    "runs": 16
   },
   "start/pipes/whole script": {
-   "ms": 96.7126,
-   "spread": 1.003,
+   "ms": 97.1297,
+   "spread": 20.2294,
    "runs": 16
   },
   "start/plate/cold load": {
-   "ms": 816.162,
-   "spread": 5.552,
+   "ms": 820.3571,
+   "spread": 2.6315,
    "runs": 3
   },
   "start/plate/import": {
-   "ms": 35.543,
-   "spread": 0.1222,
+   "ms": 35.141,
+   "spread": 0.129,
    "runs": 16
   },
   "start/plate/warm load": {
-   "ms": 4.1978,
-   "spread": 0.0215,
+   "ms": 4.2739,
+   "spread": 0.0364,
    "runs": 16
   },
   "start/plate/first render": {
-   "ms": 63.4517,
-   "spread": 0.2926,
+   "ms": 64.1913,
+   "spread": 0.6607,
    "runs": 16
   },
   "start/plate/whole script": {
-   "ms": 103.3104,
-   "spread": 0.3865,
+   "ms": 103.6866,
+   "spread": 0.7111,
    "runs": 16
   },
   "start/scales/cold load": {
-   "ms": 211.6248,
-   "spread": 0.2841,
+   "ms": 212.9875,
+   "spread": 5.4448,
    "runs": 3
   },
   "start/scales/import": {
-   "ms": 35.5428,
-   "spread": 0.1201,
+   "ms": 35.2426,
+   "spread": 3.3902,
    "runs": 16
   },
   "start/scales/warm load": {
-   "ms": 3.5752,
-   "spread": 0.0352,
+   "ms": 3.6242,
+   "spread": 0.2433,
    "runs": 16
   },
   "start/scales/first render": {
-   "ms": 56.8121,
-   "spread": 1.0206,
+   "ms": 57.867,
+   "spread": 6.2701,
    "runs": 16
   },
   "start/scales/whole script": {
-   "ms": 96.064,
-   "spread": 0.9953,
+   "ms": 96.7515,
+   "spread": 9.8176,
    "runs": 16
   },
   "start/shapes/cold load": {
-   "ms": 213.1845,
-   "spread": 1.5853,
+   "ms": 218.6111,
+   "spread": 16.0052,
    "runs": 3
   },
   "start/shapes/import": {
-   "ms": 35.4344,
-   "spread": 0.3396,
+   "ms": 35.1732,
+   "spread": 2.6503,
    "runs": 16
   },
   "start/shapes/warm load": {
-   "ms": 3.6019,
-   "spread": 0.0184,
+   "ms": 3.6536,
+   "spread": 0.1535,
    "runs": 16
   },
   "start/shapes/first render": {
-   "ms": 57.4012,
-   "spread": 0.5602,
+   "ms": 57.4237,
+   "spread": 3.1981,
    "runs": 16
   },
   "start/shapes/whole script": {
-   "ms": 96.368,
-   "spread": 0.9341,
+   "ms": 96.2428,
+   "spread": 6.0096,
    "runs": 16
   },
   "start/spring/cold load": {
-   "ms": 470.8791,
-   "spread": 1.6392,
+   "ms": 472.7213,
+   "spread": 8.0253,
    "runs": 3
   },
   "start/spring/import": {
-   "ms": 35.4644,
-   "spread": 0.2365,
+   "ms": 35.0352,
+   "spread": 3.2559,
    "runs": 16
   },
   "start/spring/warm load": {
-   "ms": 3.6717,
-   "spread": 0.0329,
+   "ms": 3.7087,
+   "spread": 0.0856,
    "runs": 16
   },
   "start/spring/first render": {
-   "ms": 57.4252,
-   "spread": 1.0744,
+   "ms": 57.8913,
+   "spread": 6.0068,
    "runs": 16
   },
   "start/spring/whole script": {
-   "ms": 96.5518,
-   "spread": 1.892,
+   "ms": 96.7534,
+   "spread": 9.2147,
    "runs": 16
   },
   "start/bell/cold load": {
-   "ms": 234.2894,
-   "spread": 0.6033,
+   "ms": 236.3345,
+   "spread": 1.8166,
    "runs": 3
   },
   "start/bell/import": {
-   "ms": 35.4421,
-   "spread": 0.1103,
+   "ms": 35.1713,
+   "spread": 0.4752,
    "runs": 16
   },
   "start/bell/warm load": {
-   "ms": 3.6189,
-   "spread": 0.0202,
+   "ms": 3.6641,
+   "spread": 0.0687,
    "runs": 16
   },
   "start/bell/first render": {
-   "ms": 56.4247,
-   "spread": 1.0353,
+   "ms": 57.1682,
+   "spread": 2.7136,
    "runs": 16
   },
   "start/bell/whole script": {
-   "ms": 95.456,
-   "spread": 1.2184,
+   "ms": 96.0398,
+   "spread": 3.4976,
    "runs": 16
   },
   "start/motor/cold load": {
-   "ms": 403.707,
-   "spread": 2.8069,
+   "ms": 400.5377,
+   "spread": 4.4838,
    "runs": 3
   },
   "start/motor/import": {
-   "ms": 35.5697,
-   "spread": 0.2132,
+   "ms": 35.0192,
+   "spread": 1.849,
    "runs": 16
   },
   "start/motor/warm load": {
-   "ms": 5.2484,
-   "spread": 0.0234,
+   "ms": 5.2007,
+   "spread": 0.1647,
    "runs": 16
   },
   "start/motor/first render": {
-   "ms": 64.0337,
-   "spread": 2.4176,
+   "ms": 66.0549,
+   "spread": 9.9597,
    "runs": 16
   },
   "start/motor/whole script": {
-   "ms": 105.023,
-   "spread": 2.3792,
+   "ms": 106.5638,
+   "spread": 11.6801,
    "runs": 16
   },
   "start/odrive/cold load": {
-   "ms": 3262.8166,
-   "spread": 33.7565,
+   "ms": 3269.8729,
+   "spread": 50.715,
    "runs": 3
   },
   "start/odrive/import": {
-   "ms": 35.43,
-   "spread": 0.1694,
+   "ms": 35.1174,
+   "spread": 0.9887,
    "runs": 16
   },
   "start/odrive/warm load": {
-   "ms": 5.6456,
-   "spread": 0.0653,
+   "ms": 5.6122,
+   "spread": 0.2975,
    "runs": 16
   },
   "start/odrive/first render": {
-   "ms": 59.7056,
-   "spread": 3.9175,
+   "ms": 63.2193,
+   "spread": 1.7514,
    "runs": 16
   },
   "start/odrive/whole script": {
-   "ms": 100.7985,
-   "spread": 4.1151,
+   "ms": 104.0647,
+   "spread": 2.9219,
    "runs": 16
   },
   "start/zeno-iv/cold load": {
-   "ms": 3804.2268,
-   "spread": 15.0365,
+   "ms": 3915.7063,
+   "spread": 138.2841,
    "runs": 3
   },
   "start/zeno-iv/import": {
-   "ms": 35.4035,
-   "spread": 0.3148,
+   "ms": 35.0142,
+   "spread": 11.5465,
    "runs": 16
   },
   "start/zeno-iv/warm load": {
-   "ms": 4.4004,
-   "spread": 0.0354,
+   "ms": 4.4319,
+   "spread": 0.9049,
    "runs": 16
   },
   "start/zeno-iv/first render": {
-   "ms": 63.0475,
-   "spread": 1.2448,
+   "ms": 63.5815,
+   "spread": 16.4716,
    "runs": 16
   },
   "start/zeno-iv/whole script": {
-   "ms": 102.8502,
-   "spread": 1.4948,
+   "ms": 103.2071,
+   "spread": 26.9944,
    "runs": 16
   },
   "render/actuator/plain": {
-   "ms": 1.1689,
-   "spread": 0.0225,
+   "ms": 1.0021,
+   "spread": 0.1431,
    "runs": 240,
    "pixels": 3550406764
   },
   "render/actuator/fixed camera": {
-   "ms": 0.8721,
-   "spread": 0.1075,
+   "ms": 0.8274,
+   "spread": 0.0192,
    "runs": 240,
    "pixels": 3550406764
   },
   "render/actuator/small 700x550": {
-   "ms": 0.6882,
-   "spread": 0.005,
+   "ms": 0.6477,
+   "spread": 0.0087,
    "runs": 240,
    "pixels": 3624546980
   },
   "render/actuator/large 2800x2200": {
-   "ms": 2.5863,
-   "spread": 0.0166,
+   "ms": 1.955,
+   "spread": 0.0292,
    "runs": 240,
    "pixels": 3341767910
   },
   "render/actuator/some hidden": {
-   "ms": 0.9395,
-   "spread": 0.0127,
+   "ms": 0.8792,
+   "spread": 0.0099,
    "runs": 240,
    "pixels": 3550406764
   },
   "render/actuator/some translucent": {
-   "ms": 1.375,
-   "spread": 0.0096,
+   "ms": 1.2027,
+   "spread": 0.02,
    "runs": 240,
    "pixels": 3550406764
   },
   "render/actuator/recolored": {
-   "ms": 0.9257,
-   "spread": 0.0194,
+   "ms": 0.8793,
+   "spread": 0.0099,
    "runs": 240,
    "pixels": 1600785062
   },
   "render/actuator/exploded": {
-   "ms": 0.9144,
-   "spread": 0.0046,
+   "ms": 0.8756,
+   "spread": 0.0051,
    "runs": 240,
    "pixels": 1718458034
   },
   "render/actuator/transparent background": {
-   "ms": 1.9009,
-   "spread": 0.0307,
+   "ms": 1.7518,
+   "spread": 0.0286,
    "runs": 240,
    "pixels": 2873617013
   },
   "render/actuator/one cut": {
-   "ms": 1.7596,
-   "spread": 0.0164,
+   "ms": 1.5796,
+   "spread": 0.0115,
    "runs": 240,
    "pixels": 2484406849
   },
   "render/actuator/two cuts, keep all": {
-   "ms": 2.9202,
-   "spread": 0.0162,
+   "ms": 2.7281,
+   "spread": 0.0181,
    "runs": 240,
    "pixels": 2410335078
   },
   "render/actuator/two cuts, keep any": {
-   "ms": 2.6531,
-   "spread": 0.0216,
+   "ms": 2.4727,
+   "spread": 0.0415,
    "runs": 240,
    "pixels": 2977798916
   },
   "render/actuator/cut, some parts whole": {
-   "ms": 1.7524,
-   "spread": 0.0195,
+   "ms": 1.5834,
+   "spread": 0.0059,
    "runs": 240,
    "pixels": 2737337389
   },
   "render/actuator/cut, some translucent": {
-   "ms": 2.2419,
-   "spread": 0.0134,
+   "ms": 2.0682,
+   "spread": 0.0452,
    "runs": 240,
    "pixels": 2484406849
   },
   "render/actuator/focus on one part": {
-   "ms": 1.0383,
-   "spread": 0.0076,
+   "ms": 0.8811,
+   "spread": 0.0141,
    "runs": 240,
    "pixels": 2446980445
   },
   "render/bolts/plain": {
-   "ms": 1.5376,
-   "spread": 0.0144,
+   "ms": 1.3017,
+   "spread": 0.0123,
    "runs": 240,
    "pixels": 1845744170
   },
   "render/bolts/fixed camera": {
-   "ms": 1.1981,
-   "spread": 0.0815,
+   "ms": 0.9905,
+   "spread": 0.0115,
    "runs": 240,
    "pixels": 1845744170
   },
   "render/bolts/small 700x550": {
-   "ms": 1.0505,
-   "spread": 0.0098,
+   "ms": 0.9554,
+   "spread": 0.007,
    "runs": 240,
    "pixels": 2893303393
   },
   "render/bolts/large 2800x2200": {
-   "ms": 2.8195,
-   "spread": 0.0807,
+   "ms": 2.1421,
+   "spread": 0.0135,
    "runs": 240,
    "pixels": 4129534362
   },
   "render/bolts/some hidden": {
-   "ms": 1.2684,
-   "spread": 0.2846,
+   "ms": 1.0513,
+   "spread": 0.0062,
    "runs": 240,
    "pixels": 3490663354
   },
   "render/bolts/some translucent": {
-   "ms": 1.7503,
-   "spread": 0.0871,
+   "ms": 1.5081,
+   "spread": 0.0237,
    "runs": 240,
    "pixels": 1572368268
   },
   "render/bolts/recolored": {
-   "ms": 1.3002,
-   "spread": 0.1148,
+   "ms": 1.0561,
+   "spread": 0.005,
    "runs": 240,
    "pixels": 2367158327
   },
   "render/bolts/exploded": {
-   "ms": 1.2858,
-   "spread": 0.0253,
+   "ms": 1.0527,
+   "spread": 0.0053,
    "runs": 240,
    "pixels": 1802552747
   },
   "render/bolts/transparent background": {
-   "ms": 2.3077,
-   "spread": 0.3653,
+   "ms": 2.1087,
+   "spread": 0.048,
    "runs": 240,
    "pixels": 1693025291
   },
   "render/bolts/one cut": {
-   "ms": 2.7566,
-   "spread": 0.5893,
+   "ms": 2.2712,
+   "spread": 0.0194,
    "runs": 240,
    "pixels": 889523452
   },
   "render/bolts/two cuts, keep all": {
-   "ms": 3.9135,
-   "spread": 0.582,
+   "ms": 3.436,
+   "spread": 0.0023,
    "runs": 240,
    "pixels": 2710718330
   },
   "render/bolts/two cuts, keep any": {
-   "ms": 3.6884,
-   "spread": 0.1104,
+   "ms": 3.2934,
+   "spread": 0.0185,
    "runs": 240,
    "pixels": 1305687721
   },
   "render/bolts/cut, some parts whole": {
-   "ms": 2.7491,
-   "spread": 0.0765,
+   "ms": 2.2828,
+   "spread": 0.0056,
    "runs": 240,
    "pixels": 121217076
   },
   "render/bolts/cut, some translucent": {
-   "ms": 3.5337,
-   "spread": 0.307,
+   "ms": 3.278,
+   "spread": 0.012,
    "runs": 240,
    "pixels": 3904865012
   },
   "render/bolts/focus on one part": {
-   "ms": 1.2492,
-   "spread": 0.1589,
+   "ms": 1.0448,
+   "spread": 0.0158,
    "runs": 240,
    "pixels": 2925063094
   },
   "render/bottle/plain": {
-   "ms": 1.1746,
-   "spread": 0.038,
+   "ms": 0.9952,
+   "spread": 0.0065,
    "runs": 240,
    "pixels": 1113376154
   },
   "render/bottle/fixed camera": {
-   "ms": 0.868,
-   "spread": 0.1607,
+   "ms": 0.8239,
+   "spread": 0.0012,
    "runs": 240,
    "pixels": 1113376154
   },
   "render/bottle/small 700x550": {
-   "ms": 0.6946,
-   "spread": 0.0414,
+   "ms": 0.6488,
+   "spread": 0.0019,
    "runs": 240,
    "pixels": 934945006
   },
   "render/bottle/large 2800x2200": {
-   "ms": 2.5893,
-   "spread": 0.2861,
+   "ms": 1.9401,
+   "spread": 0.0173,
    "runs": 240,
    "pixels": 730198158
   },
   "render/bottle/some hidden": {
-   "ms": 0.9379,
-   "spread": 0.1892,
+   "ms": 0.8751,
+   "spread": 0.0047,
    "runs": 240,
    "pixels": 3526641760
   },
   "render/bottle/some translucent": {
-   "ms": 1.3746,
-   "spread": 0.409,
+   "ms": 1.1995,
+   "spread": 0.0057,
    "runs": 240,
    "pixels": 1748993511
   },
   "render/bottle/recolored": {
-   "ms": 0.9328,
-   "spread": 0.5662,
+   "ms": 0.8763,
+   "spread": 0.0019,
    "runs": 240,
    "pixels": 2427628214
   },
   "render/bottle/exploded": {
-   "ms": 0.9313,
-   "spread": 0.1885,
+   "ms": 0.8756,
+   "spread": 0.0099,
    "runs": 240,
    "pixels": 2266774917
   },
   "render/bottle/transparent background": {
-   "ms": 1.9475,
-   "spread": 0.2467,
+   "ms": 1.7837,
+   "spread": 0.0115,
    "runs": 240,
    "pixels": 2183114167
   },
   "render/bottle/one cut": {
-   "ms": 1.6281,
-   "spread": 0.6108,
+   "ms": 1.4476,
+   "spread": 0.0069,
    "runs": 240,
    "pixels": 1865145548
   },
   "render/bottle/two cuts, keep all": {
-   "ms": 2.5419,
-   "spread": 0.4841,
+   "ms": 2.3442,
+   "spread": 0.0131,
    "runs": 240,
    "pixels": 1370697404
   },
   "render/bottle/two cuts, keep any": {
-   "ms": 2.393,
-   "spread": 0.3312,
+   "ms": 2.2181,
+   "spread": 0.0038,
    "runs": 240,
    "pixels": 316948482
   },
   "render/bottle/cut, some parts whole": {
-   "ms": 1.628,
-   "spread": 0.0545,
+   "ms": 1.4524,
+   "spread": 0.0071,
    "runs": 240,
    "pixels": 3547841314
   },
   "render/bottle/cut, some translucent": {
-   "ms": 2.1196,
-   "spread": 0.0729,
+   "ms": 1.9366,
+   "spread": 0.0111,
    "runs": 240,
    "pixels": 1917501514
   },
   "render/bottle/focus on one part": {
-   "ms": 0.9356,
-   "spread": 0.1294,
+   "ms": 0.8768,
+   "spread": 0.0044,
    "runs": 240,
    "pixels": 3168982969
   },
   "render/bracket/plain": {
-   "ms": 1.1572,
-   "spread": 0.0203,
+   "ms": 0.9988,
+   "spread": 0.0114,
    "runs": 240,
    "pixels": 3811149205
   },
   "render/bracket/fixed camera": {
-   "ms": 0.8514,
-   "spread": 0.0137,
+   "ms": 0.8195,
+   "spread": 0.0043,
    "runs": 240,
    "pixels": 3811149205
   },
   "render/bracket/small 700x550": {
-   "ms": 0.6816,
-   "spread": 0.0036,
+   "ms": 0.648,
+   "spread": 0.0034,
    "runs": 240,
    "pixels": 242130677
   },
   "render/bracket/large 2800x2200": {
-   "ms": 2.4448,
-   "spread": 0.0397,
+   "ms": 1.8433,
+   "spread": 0.0223,
    "runs": 240,
    "pixels": 1483543556
   },
   "render/bracket/some hidden": {
-   "ms": 0.9169,
-   "spread": 0.0021,
+   "ms": 0.8722,
+   "spread": 0.0063,
    "runs": 240,
    "pixels": 3811149205
   },
   "render/bracket/some translucent": {
-   "ms": 0.914,
-   "spread": 0.0041,
+   "ms": 0.8712,
+   "spread": 0.0067,
    "runs": 240,
    "pixels": 3811149205
   },
   "render/bracket/recolored": {
-   "ms": 0.9132,
-   "spread": 0.0086,
+   "ms": 0.8724,
+   "spread": 0.0169,
    "runs": 240,
    "pixels": 645104227
   },
   "render/bracket/exploded": {
-   "ms": 0.9091,
-   "spread": 0.0056,
+   "ms": 0.8727,
+   "spread": 0.0072,
    "runs": 240,
    "pixels": 3811149205
   },
   "render/bracket/transparent background": {
-   "ms": 1.9561,
-   "spread": 0.0071,
+   "ms": 1.8087,
+   "spread": 0.016,
    "runs": 240,
    "pixels": 814575028
   },
   "render/bracket/one cut": {
-   "ms": 1.8612,
-   "spread": 0.0111,
+   "ms": 1.5833,
+   "spread": 0.0214,
    "runs": 240,
    "pixels": 3191368459
   },
   "render/bracket/two cuts, keep all": {
-   "ms": 2.5055,
-   "spread": 0.0027,
+   "ms": 2.335,
+   "spread": 0.0146,
    "runs": 240,
    "pixels": 1272927973
   },
   "render/bracket/two cuts, keep any": {
-   "ms": 2.5038,
-   "spread": 0.0041,
+   "ms": 2.339,
+   "spread": 0.018,
    "runs": 240,
    "pixels": 950760481
   },
   "render/bracket/cut, some parts whole": {
-   "ms": 1.8197,
-   "spread": 0.0457,
+   "ms": 1.582,
+   "spread": 0.0135,
    "runs": 240,
    "pixels": 3191368459
   },
   "render/bracket/cut, some translucent": {
-   "ms": 1.864,
-   "spread": 0.0115,
+   "ms": 1.5809,
+   "spread": 0.014,
    "runs": 240,
    "pixels": 3191368459
   },
   "render/bracket/focus on one part": {
-   "ms": 0.9145,
-   "spread": 0.0035,
+   "ms": 0.8747,
+   "spread": 0.0069,
    "runs": 240,
    "pixels": 3811149205
   },
   "render/enclosure/plain": {
-   "ms": 1.1672,
-   "spread": 0.0093,
+   "ms": 0.8954,
+   "spread": 0.1847,
    "runs": 240,
    "pixels": 2153631768
   },
   "render/enclosure/fixed camera": {
-   "ms": 0.9784,
-   "spread": 0.0089,
+   "ms": 0.8287,
+   "spread": 0.0171,
    "runs": 240,
    "pixels": 2153631768
   },
   "render/enclosure/small 700x550": {
-   "ms": 0.6907,
-   "spread": 0.0119,
+   "ms": 0.6578,
+   "spread": 0.0412,
    "runs": 240,
    "pixels": 3645702234
   },
   "render/enclosure/large 2800x2200": {
-   "ms": 2.5849,
-   "spread": 0.0074,
+   "ms": 1.98,
+   "spread": 0.2165,
    "runs": 240,
    "pixels": 1591828297
   },
   "render/enclosure/some hidden": {
-   "ms": 0.9545,
-   "spread": 0.0967,
+   "ms": 0.8938,
+   "spread": 0.0212,
    "runs": 240,
    "pixels": 3712476123
   },
   "render/enclosure/some translucent": {
-   "ms": 1.3792,
-   "spread": 0.0073,
+   "ms": 1.2263,
+   "spread": 0.078,
    "runs": 240,
    "pixels": 3154863837
   },
   "render/enclosure/recolored": {
-   "ms": 1.0365,
-   "spread": 0.0077,
+   "ms": 0.8762,
+   "spread": 0.0304,
    "runs": 240,
    "pixels": 1872886989
   },
   "render/enclosure/exploded": {
-   "ms": 0.9216,
-   "spread": 0.0036,
+   "ms": 0.8808,
+   "spread": 0.0203,
    "runs": 240,
    "pixels": 219128050
   },
   "render/enclosure/transparent background": {
-   "ms": 1.9534,
-   "spread": 0.0029,
+   "ms": 1.7994,
+   "spread": 0.1224,
    "runs": 240,
    "pixels": 1070914943
   },
   "render/enclosure/one cut": {
-   "ms": 2.2611,
-   "spread": 0.0052,
+   "ms": 2.0857,
+   "spread": 0.3324,
    "runs": 240,
    "pixels": 473126828
   },
   "render/enclosure/two cuts, keep all": {
-   "ms": 3.1572,
-   "spread": 0.0026,
+   "ms": 2.9795,
+   "spread": 0.422,
    "runs": 240,
    "pixels": 2773786191
   },
   "render/enclosure/two cuts, keep any": {
-   "ms": 2.8953,
-   "spread": 0.0044,
+   "ms": 2.725,
+   "spread": 0.1394,
    "runs": 240,
    "pixels": 1820469527
   },
   "render/enclosure/cut, some parts whole": {
-   "ms": 2.1361,
-   "spread": 0.0125,
+   "ms": 2.0005,
+   "spread": 0.1772,
    "runs": 240,
    "pixels": 3747138327
   },
   "render/enclosure/cut, some translucent": {
-   "ms": 3.1391,
-   "spread": 0.0103,
+   "ms": 2.9887,
+   "spread": 0.1176,
    "runs": 240,
    "pixels": 1834536061
   },
   "render/enclosure/focus on one part": {
-   "ms": 1.0372,
-   "spread": 0.0061,
+   "ms": 0.8918,
+   "spread": 0.0701,
    "runs": 240,
    "pixels": 3484645875
   },
   "render/far/plain": {
-   "ms": 1.1843,
-   "spread": 0.0105,
+   "ms": 0.8831,
+   "spread": 0.1346,
    "runs": 240,
    "pixels": 3381834175
   },
   "render/far/fixed camera": {
-   "ms": 0.8641,
-   "spread": 0.0025,
+   "ms": 0.814,
+   "spread": 0.0202,
    "runs": 240,
    "pixels": 3381834175
   },
   "render/far/small 700x550": {
-   "ms": 0.6954,
-   "spread": 0.0132,
+   "ms": 0.666,
+   "spread": 0.0479,
    "runs": 240,
    "pixels": 3340690964
   },
   "render/far/large 2800x2200": {
-   "ms": 2.4577,
-   "spread": 0.0094,
+   "ms": 1.8514,
+   "spread": 0.1353,
    "runs": 240,
    "pixels": 3581453426
   },
   "render/far/some hidden": {
-   "ms": 0.9272,
-   "spread": 0.0024,
+   "ms": 0.8702,
+   "spread": 0.0265,
    "runs": 240,
    "pixels": 2149669538
   },
   "render/far/some translucent": {
-   "ms": 1.374,
-   "spread": 0.0062,
+   "ms": 1.2076,
+   "spread": 0.0561,
    "runs": 240,
    "pixels": 1373904807
   },
   "render/far/recolored": {
-   "ms": 0.9266,
-   "spread": 0.0035,
+   "ms": 0.8377,
+   "spread": 0.0505,
    "runs": 240,
    "pixels": 3052036786
   },
   "render/far/exploded": {
-   "ms": 0.9258,
-   "spread": 0.0023,
+   "ms": 0.7762,
+   "spread": 0.1269,
    "runs": 240,
    "pixels": 3381834175
   },
   "render/far/transparent background": {
-   "ms": 1.9525,
-   "spread": 0.0038,
+   "ms": 1.7936,
+   "spread": 0.0313,
    "runs": 240,
    "pixels": 1120767927
   },
   "render/far/one cut": {
-   "ms": 1.7536,
-   "spread": 0.0053,
+   "ms": 1.5815,
+   "spread": 0.0301,
    "runs": 240,
    "pixels": 1004266790
   },
   "render/far/two cuts, keep all": {
-   "ms": 2.5166,
-   "spread": 0.0198,
+   "ms": 2.3417,
+   "spread": 0.0904,
    "runs": 240,
    "pixels": 423233184
   },
   "render/far/two cuts, keep any": {
-   "ms": 2.3889,
-   "spread": 0.0135,
+   "ms": 2.2091,
+   "spread": 0.0915,
    "runs": 240,
    "pixels": 3784582963
   },
   "render/far/cut, some parts whole": {
-   "ms": 1.7491,
-   "spread": 0.0133,
+   "ms": 1.5867,
+   "spread": 0.068,
    "runs": 240,
    "pixels": 2654305962
   },
   "render/far/cut, some translucent": {
-   "ms": 2.6275,
-   "spread": 0.0044,
+   "ms": 2.3689,
+   "spread": 0.0896,
    "runs": 240,
    "pixels": 1893758592
   },
   "render/far/focus on one part": {
-   "ms": 0.9199,
-   "spread": 0.0056,
+   "ms": 0.8915,
+   "spread": 0.0037,
    "runs": 240,
    "pixels": 2274274135
   },
   "render/gearbox/plain": {
-   "ms": 1.3042,
-   "spread": 0.0055,
+   "ms": 1.0122,
+   "spread": 0.1201,
    "runs": 240,
    "pixels": 11906875
   },
   "render/gearbox/fixed camera": {
-   "ms": 1.1191,
-   "spread": 0.0081,
+   "ms": 0.9529,
+   "spread": 0.0238,
    "runs": 240,
    "pixels": 11906875
   },
   "render/gearbox/small 700x550": {
-   "ms": 0.8253,
-   "spread": 0.0051,
+   "ms": 0.789,
+   "spread": 0.014,
    "runs": 240,
    "pixels": 1650526489
   },
   "render/gearbox/large 2800x2200": {
-   "ms": 2.7199,
-   "spread": 0.0282,
+   "ms": 2.0933,
+   "spread": 0.0228,
    "runs": 240,
    "pixels": 2203483623
   },
   "render/gearbox/some hidden": {
-   "ms": 1.1696,
-   "spread": 0.0043,
+   "ms": 0.8859,
+   "spread": 0.0152,
    "runs": 240,
    "pixels": 2353778595
   },
   "render/gearbox/some translucent": {
-   "ms": 1.504,
-   "spread": 0.0167,
+   "ms": 1.3398,
+   "spread": 0.0271,
    "runs": 240,
    "pixels": 1925836829
   },
   "render/gearbox/recolored": {
-   "ms": 1.1779,
-   "spread": 0.0107,
+   "ms": 1.0095,
+   "spread": 0.0406,
    "runs": 240,
    "pixels": 2312052904
   },
   "render/gearbox/exploded": {
-   "ms": 1.1711,
-   "spread": 0.0053,
+   "ms": 0.9154,
+   "spread": 0.0894,
    "runs": 240,
    "pixels": 1199831315
   },
   "render/gearbox/transparent background": {
-   "ms": 2.065,
-   "spread": 0.0022,
+   "ms": 1.9037,
+   "spread": 0.0332,
    "runs": 240,
    "pixels": 881297613
   },
   "render/gearbox/one cut": {
-   "ms": 2.6541,
-   "spread": 0.0053,
+   "ms": 2.3856,
+   "spread": 0.1249,
    "runs": 240,
    "pixels": 3115067845
   },
   "render/gearbox/two cuts, keep all": {
-   "ms": 3.6737,
-   "spread": 0.0116,
+   "ms": 3.4955,
+   "spread": 0.0264,
    "runs": 240,
    "pixels": 143916788
   },
   "render/gearbox/two cuts, keep any": {
-   "ms": 3.2887,
-   "spread": 0.0181,
+   "ms": 3.1246,
+   "spread": 0.1406,
    "runs": 240,
    "pixels": 3719942531
   },
   "render/gearbox/cut, some parts whole": {
-   "ms": 2.4053,
-   "spread": 0.1245,
+   "ms": 2.2239,
+   "spread": 0.3849,
    "runs": 240,
    "pixels": 2130861969
   },
   "render/gearbox/cut, some translucent": {
-   "ms": 3.5361,
-   "spread": 0.0122,
+   "ms": 3.3548,
+   "spread": 0.1839,
    "runs": 240,
    "pixels": 267603858
   },
   "render/gearbox/focus on one part": {
-   "ms": 1.1786,
-   "spread": 0.0139,
+   "ms": 1.0263,
+   "spread": 0.0548,
    "runs": 240,
    "pixels": 2777243650
   },
   "render/heatsink/plain": {
-   "ms": 1.2875,
-   "spread": 0.0148,
+   "ms": 0.8889,
+   "spread": 0.1342,
    "runs": 240,
    "pixels": 1123425699
   },
   "render/heatsink/fixed camera": {
-   "ms": 0.9872,
-   "spread": 0.0142,
+   "ms": 0.8264,
+   "spread": 0.0123,
    "runs": 240,
    "pixels": 1123425699
   },
   "render/heatsink/small 700x550": {
-   "ms": 0.697,
-   "spread": 0.0046,
+   "ms": 0.6655,
+   "spread": 0.002,
    "runs": 240,
    "pixels": 2430234753
   },
   "render/heatsink/large 2800x2200": {
-   "ms": 2.8313,
-   "spread": 0.0063,
+   "ms": 2.2152,
+   "spread": 0.0101,
    "runs": 240,
    "pixels": 1057930401
   },
   "render/heatsink/some hidden": {
-   "ms": 1.0384,
-   "spread": 0.0122,
+   "ms": 0.8793,
+   "spread": 0.0129,
    "runs": 240,
    "pixels": 1123425699
   },
   "render/heatsink/some translucent": {
-   "ms": 1.0349,
-   "spread": 0.0138,
+   "ms": 0.8809,
+   "spread": 0.0041,
    "runs": 240,
    "pixels": 1123425699
   },
   "render/heatsink/recolored": {
-   "ms": 1.0445,
-   "spread": 0.0068,
+   "ms": 0.8866,
+   "spread": 0.0044,
    "runs": 240,
    "pixels": 3883045676
   },
   "render/heatsink/exploded": {
-   "ms": 1.0418,
-   "spread": 0.0064,
+   "ms": 0.8863,
+   "spread": 0.1106,
    "runs": 240,
    "pixels": 1123425699
   },
   "render/heatsink/transparent background": {
-   "ms": 2.0765,
-   "spread": 0.005,
+   "ms": 1.9264,
+   "spread": 0.0042,
    "runs": 240,
    "pixels": 3498126054
   },
   "render/heatsink/one cut": {
-   "ms": 3.0221,
-   "spread": 0.0037,
+   "ms": 2.8579,
+   "spread": 0.0023,
    "runs": 240,
    "pixels": 3568155608
   },
   "render/heatsink/two cuts, keep all": {
-   "ms": 4.3089,
-   "spread": 0.1294,
+   "ms": 4.1281,
+   "spread": 0.0138,
    "runs": 240,
    "pixels": 2136063783
   },
   "render/heatsink/two cuts, keep any": {
-   "ms": 4.0509,
-   "spread": 0.0412,
+   "ms": 3.9168,
+   "spread": 0.2193,
    "runs": 240,
    "pixels": 2025967454
   },
   "render/heatsink/cut, some parts whole": {
-   "ms": 3.0322,
-   "spread": 0.0192,
+   "ms": 2.8624,
+   "spread": 0.0741,
    "runs": 240,
    "pixels": 3568155608
   },
   "render/heatsink/cut, some translucent": {
-   "ms": 3.0196,
-   "spread": 0.0225,
+   "ms": 2.8583,
+   "spread": 0.0242,
    "runs": 240,
    "pixels": 3568155608
   },
   "render/heatsink/focus on one part": {
-   "ms": 1.0546,
-   "spread": 0.0076,
+   "ms": 0.8909,
+   "spread": 0.0108,
    "runs": 240,
    "pixels": 1123425699
   },
   "render/instances/plain": {
-   "ms": 1.1951,
-   "spread": 0.0037,
+   "ms": 0.8941,
+   "spread": 0.0173,
    "runs": 240,
    "pixels": 3977796572
   },
   "render/instances/fixed camera": {
-   "ms": 0.8724,
-   "spread": 0.002,
+   "ms": 0.8288,
+   "spread": 0.0225,
    "runs": 240,
    "pixels": 3977796572
   },
   "render/instances/small 700x550": {
-   "ms": 0.719,
-   "spread": 0.0019,
+   "ms": 0.6662,
+   "spread": 0.002,
    "runs": 240,
    "pixels": 3703757495
   },
   "render/instances/large 2800x2200": {
-   "ms": 2.4756,
-   "spread": 0.014,
+   "ms": 1.8345,
+   "spread": 0.0863,
    "runs": 240,
    "pixels": 2135258034
   },
   "render/instances/some hidden": {
-   "ms": 0.9338,
-   "spread": 0.0039,
+   "ms": 0.8768,
+   "spread": 0.024,
    "runs": 240,
    "pixels": 682192244
   },
   "render/instances/some translucent": {
-   "ms": 1.3985,
-   "spread": 0.0078,
+   "ms": 1.2043,
+   "spread": 0.0231,
    "runs": 240,
    "pixels": 1585324706
   },
   "render/instances/recolored": {
-   "ms": 0.9368,
-   "spread": 0.003,
+   "ms": 0.8844,
+   "spread": 0.0107,
    "runs": 240,
    "pixels": 1120726991
   },
   "render/instances/exploded": {
-   "ms": 0.9364,
-   "spread": 0.0052,
+   "ms": 0.8872,
+   "spread": 0.0051,
    "runs": 240,
    "pixels": 3977796572
   },
   "render/instances/transparent background": {
-   "ms": 1.9836,
-   "spread": 0.0024,
+   "ms": 1.8106,
+   "spread": 0.0194,
    "runs": 240,
    "pixels": 2375073292
   },
   "render/instances/one cut": {
-   "ms": 1.633,
-   "spread": 0.0141,
+   "ms": 1.4479,
+   "spread": 0.0211,
    "runs": 240,
    "pixels": 1763920490
   },
   "render/instances/two cuts, keep all": {
-   "ms": 2.5175,
-   "spread": 0.0195,
+   "ms": 2.3322,
+   "spread": 0.0045,
    "runs": 240,
    "pixels": 3851932847
   },
   "render/instances/two cuts, keep any": {
-   "ms": 2.5145,
-   "spread": 0.0174,
+   "ms": 2.3341,
+   "spread": 0.0075,
    "runs": 240,
    "pixels": 3425233340
   },
   "render/instances/cut, some parts whole": {
-   "ms": 1.6321,
-   "spread": 0.0104,
+   "ms": 1.452,
+   "spread": 0.0184,
    "runs": 240,
    "pixels": 3368357603
   },
   "render/instances/cut, some translucent": {
-   "ms": 2.4217,
-   "spread": 0.0862,
+   "ms": 2.1891,
+   "spread": 0.0313,
    "runs": 240,
    "pixels": 1642192387
   },
   "render/instances/focus on one part": {
-   "ms": 0.9297,
-   "spread": 0.0155,
+   "ms": 0.8884,
+   "spread": 0.0021,
    "runs": 240,
    "pixels": 3303095435
   },
   "render/loose/plain": {
-   "ms": 1.1887,
-   "spread": 0.0078,
+   "ms": 0.888,
+   "spread": 0.1217,
    "runs": 240,
    "pixels": 1259095811
   },
   "render/loose/fixed camera": {
-   "ms": 0.8705,
-   "spread": 0.0008,
+   "ms": 0.7107,
+   "spread": 0.1115,
    "runs": 240,
    "pixels": 1259095811
   },
   "render/loose/small 700x550": {
-   "ms": 0.7186,
-   "spread": 0.0033,
+   "ms": 0.6649,
+   "spread": 0.0037,
    "runs": 240,
    "pixels": 2297819138
   },
   "render/loose/large 2800x2200": {
-   "ms": 2.4643,
-   "spread": 0.0084,
+   "ms": 1.8366,
+   "spread": 0.0041,
    "runs": 240,
    "pixels": 4190330069
   },
   "render/loose/some hidden": {
-   "ms": 0.9368,
-   "spread": 0.0025,
+   "ms": 0.7642,
+   "spread": 0.1101,
    "runs": 240,
    "pixels": 1882180859
   },
   "render/loose/some translucent": {
-   "ms": 1.3926,
-   "spread": 0.0082,
+   "ms": 1.0914,
+   "spread": 0.003,
    "runs": 240,
    "pixels": 253393971
   },
   "render/loose/recolored": {
-   "ms": 0.9372,
-   "spread": 0.0021,
+   "ms": 0.8735,
+   "spread": 0.0029,
    "runs": 240,
    "pixels": 1307995091
   },
   "render/loose/exploded": {
-   "ms": 0.933,
-   "spread": 0.0046,
+   "ms": 0.8725,
+   "spread": 0.0057,
    "runs": 240,
    "pixels": 2998098789
   },
   "render/loose/transparent background": {
-   "ms": 1.9249,
-   "spread": 0.0052,
+   "ms": 1.7555,
+   "spread": 0.0014,
    "runs": 240,
    "pixels": 2849918211
   },
   "render/loose/one cut": {
-   "ms": 1.8882,
-   "spread": 0.01,
+   "ms": 1.7045,
+   "spread": 0.0023,
    "runs": 240,
    "pixels": 3372423111
   },
   "render/loose/two cuts, keep all": {
-   "ms": 2.6464,
-   "spread": 0.0064,
+   "ms": 2.4651,
+   "spread": 0.002,
    "runs": 240,
    "pixels": 3608905820
   },
   "render/loose/two cuts, keep any": {
-   "ms": 2.6466,
-   "spread": 0.007,
+   "ms": 2.3364,
+   "spread": 0.0166,
    "runs": 240,
    "pixels": 1146823226
   },
   "render/loose/cut, some parts whole": {
-   "ms": 1.8868,
-   "spread": 0.0054,
+   "ms": 1.7044,
+   "spread": 0.005,
    "runs": 240,
    "pixels": 2590474703
   },
   "render/loose/cut, some translucent": {
-   "ms": 2.0976,
-   "spread": 0.0173,
+   "ms": 1.9024,
+   "spread": 0.0028,
    "runs": 240,
    "pixels": 3383727433
   },
   "render/loose/focus on one part": {
-   "ms": 0.9244,
-   "spread": 0.0054,
+   "ms": 0.8882,
+   "spread": 0.0024,
    "runs": 240,
    "pixels": 251249446
   },
   "render/oddities/plain": {
-   "ms": 1.2136,
-   "spread": 0.0032,
+   "ms": 0.8856,
+   "spread": 0.1266,
    "runs": 240,
    "pixels": 2886980076
   },
   "render/oddities/fixed camera": {
-   "ms": 0.88,
-   "spread": 0.0258,
+   "ms": 0.8205,
+   "spread": 0.0046,
    "runs": 240,
    "pixels": 2886980076
   },
   "render/oddities/small 700x550": {
-   "ms": 0.7399,
-   "spread": 0.0028,
+   "ms": 0.6657,
+   "spread": 0.0023,
    "runs": 240,
    "pixels": 3196823140
   },
   "render/oddities/large 2800x2200": {
-   "ms": 2.4895,
-   "spread": 0.024,
+   "ms": 1.8358,
+   "spread": 0.0056,
    "runs": 240,
    "pixels": 2820274505
   },
   "render/oddities/some hidden": {
-   "ms": 0.9524,
-   "spread": 0.0072,
+   "ms": 0.8741,
+   "spread": 0.0009,
    "runs": 240,
    "pixels": 4081873569
   },
   "render/oddities/some translucent": {
-   "ms": 1.4006,
-   "spread": 0.0227,
+   "ms": 1.0846,
+   "spread": 0.0082,
    "runs": 240,
    "pixels": 2638138371
   },
   "render/oddities/recolored": {
-   "ms": 0.9544,
-   "spread": 0.0047,
+   "ms": 0.8752,
+   "spread": 0.0132,
    "runs": 240,
    "pixels": 1415190907
   },
   "render/oddities/exploded": {
-   "ms": 0.9564,
-   "spread": 0.0063,
+   "ms": 0.8732,
+   "spread": 0.0139,
    "runs": 240,
    "pixels": 3912490431
   },
   "render/oddities/transparent background": {
-   "ms": 1.9533,
-   "spread": 0.0026,
+   "ms": 1.7642,
+   "spread": 0.0016,
    "runs": 240,
    "pixels": 184547266
   },
   "render/oddities/one cut": {
-   "ms": 1.9088,
-   "spread": 0.0065,
+   "ms": 1.7035,
+   "spread": 0.0061,
    "runs": 240,
    "pixels": 478757749
   },
   "render/oddities/two cuts, keep all": {
-   "ms": 2.6682,
-   "spread": 0.0032,
+   "ms": 2.4657,
+   "spread": 0.0051,
    "runs": 240,
    "pixels": 1110727347
   },
   "render/oddities/two cuts, keep any": {
-   "ms": 2.6673,
-   "spread": 0.0111,
+   "ms": 2.3356,
+   "spread": 0.0184,
    "runs": 240,
    "pixels": 521607680
   },
   "render/oddities/cut, some parts whole": {
-   "ms": 1.906,
-   "spread": 0.0033,
+   "ms": 1.7043,
+   "spread": 0.0036,
    "runs": 240,
    "pixels": 1836311260
   },
   "render/oddities/cut, some translucent": {
-   "ms": 2.7881,
-   "spread": 0.0115,
+   "ms": 2.5816,
+   "spread": 0.0173,
    "runs": 240,
    "pixels": 3126460570
   },
   "render/oddities/focus on one part": {
-   "ms": 0.9371,
-   "spread": 0.0054,
+   "ms": 0.8871,
+   "spread": 0.0048,
    "runs": 240,
    "pixels": 2989684190
   },
   "render/pcb/plain": {
-   "ms": 1.2303,
-   "spread": 0.0045,
+   "ms": 0.9089,
+   "spread": 0.0399,
    "runs": 240,
    "pixels": 2397403777
   },
   "render/pcb/fixed camera": {
-   "ms": 0.8971,
-   "spread": 0.0062,
+   "ms": 0.8406,
+   "spread": 0.0132,
    "runs": 240,
    "pixels": 2397403777
   },
   "render/pcb/small 700x550": {
-   "ms": 0.7554,
-   "spread": 0.0043,
+   "ms": 0.6885,
+   "spread": 0.002,
    "runs": 240,
    "pixels": 2806664454
   },
   "render/pcb/large 2800x2200": {
-   "ms": 2.5099,
-   "spread": 0.0034,
+   "ms": 1.8585,
+   "spread": 0.008,
    "runs": 240,
    "pixels": 841238744
   },
   "render/pcb/some hidden": {
-   "ms": 0.9674,
-   "spread": 0.0045,
+   "ms": 0.9071,
+   "spread": 0.0035,
    "runs": 240,
    "pixels": 2312956293
   },
   "render/pcb/some translucent": {
-   "ms": 1.4376,
-   "spread": 0.0023,
+   "ms": 1.221,
+   "spread": 0.017,
    "runs": 240,
    "pixels": 2180324726
   },
   "render/pcb/recolored": {
-   "ms": 0.9758,
-   "spread": 0.0022,
+   "ms": 0.8982,
+   "spread": 0.012,
    "runs": 240,
    "pixels": 939993842
   },
   "render/pcb/exploded": {
-   "ms": 0.9742,
-   "spread": 0.0046,
+   "ms": 0.9083,
+   "spread": 0.0032,
    "runs": 240,
    "pixels": 3285832811
   },
   "render/pcb/transparent background": {
-   "ms": 1.9716,
-   "spread": 0.0047,
+   "ms": 1.7873,
+   "spread": 0.0015,
    "runs": 240,
    "pixels": 2112726099
   },
   "render/pcb/one cut": {
-   "ms": 1.9245,
-   "spread": 0.0031,
+   "ms": 1.7252,
+   "spread": 0.0014,
    "runs": 240,
    "pixels": 4225769998
   },
   "render/pcb/two cuts, keep all": {
-   "ms": 2.686,
-   "spread": 0.004,
+   "ms": 2.4842,
+   "spread": 0.0025,
    "runs": 240,
    "pixels": 1813150387
   },
   "render/pcb/two cuts, keep any": {
-   "ms": 2.6874,
-   "spread": 0.0246,
+   "ms": 2.484,
+   "spread": 0.0152,
    "runs": 240,
    "pixels": 2344682446
   },
   "render/pcb/cut, some parts whole": {
-   "ms": 1.9237,
-   "spread": 0.0036,
+   "ms": 1.7251,
+   "spread": 0.0039,
    "runs": 240,
    "pixels": 1130876048
   },
   "render/pcb/cut, some translucent": {
-   "ms": 2.9254,
-   "spread": 0.0024,
+   "ms": 2.5997,
+   "spread": 0.0413,
    "runs": 240,
    "pixels": 1085575799
   },
   "render/pcb/focus on one part": {
-   "ms": 0.954,
-   "spread": 0.0107,
+   "ms": 0.9074,
+   "spread": 0.0039,
    "runs": 240,
    "pixels": 3904949222
   },
   "render/pipes/plain": {
-   "ms": 1.2167,
-   "spread": 0.0101,
+   "ms": 1.0206,
+   "spread": 0.0521,
    "runs": 240,
    "pixels": 1469193235
   },
   "render/pipes/fixed camera": {
-   "ms": 1.0039,
-   "spread": 0.006,
+   "ms": 0.8419,
+   "spread": 0.0733,
    "runs": 240,
    "pixels": 1469193235
   },
   "render/pipes/small 700x550": {
-   "ms": 0.7449,
-   "spread": 0.0056,
+   "ms": 0.6721,
+   "spread": 0.0986,
    "runs": 240,
    "pixels": 4214396310
   },
   "render/pipes/large 2800x2200": {
-   "ms": 2.6222,
-   "spread": 0.002,
+   "ms": 1.9822,
+   "spread": 0.1301,
    "runs": 240,
    "pixels": 4107582197
   },
   "render/pipes/some hidden": {
-   "ms": 1.0735,
-   "spread": 0.0164,
+   "ms": 0.8973,
+   "spread": 0.0414,
    "runs": 240,
    "pixels": 410497215
   },
   "render/pipes/some translucent": {
-   "ms": 1.4315,
-   "spread": 0.0102,
+   "ms": 1.2237,
+   "spread": 0.0467,
    "runs": 240,
    "pixels": 2493117262
   },
   "render/pipes/recolored": {
-   "ms": 1.0786,
-   "spread": 0.0119,
+   "ms": 0.896,
+   "spread": 0.095,
    "runs": 240,
    "pixels": 1386910284
   },
   "render/pipes/exploded": {
-   "ms": 0.9821,
-   "spread": 0.1071,
+   "ms": 0.897,
+   "spread": 0.0129,
    "runs": 240,
    "pixels": 1847436263
   },
   "render/pipes/transparent background": {
-   "ms": 2.0075,
-   "spread": 0.0061,
+   "ms": 1.8178,
+   "spread": 0.1301,
    "runs": 240,
    "pixels": 2972480655
   },
   "render/pipes/one cut": {
-   "ms": 1.9159,
-   "spread": 0.0056,
+   "ms": 1.7339,
+   "spread": 0.497,
    "runs": 240,
    "pixels": 521306516
   },
   "render/pipes/two cuts, keep all": {
-   "ms": 2.8105,
-   "spread": 0.0055,
+   "ms": 2.6414,
+   "spread": 0.4269,
    "runs": 240,
    "pixels": 521306516
   },
   "render/pipes/two cuts, keep any": {
-   "ms": 2.6739,
-   "spread": 0.0072,
+   "ms": 2.5054,
+   "spread": 0.5734,
    "runs": 240,
    "pixels": 3099732250
   },
   "render/pipes/cut, some parts whole": {
-   "ms": 1.9162,
-   "spread": 0.0101,
+   "ms": 1.7359,
+   "spread": 0.4557,
    "runs": 240,
    "pixels": 1260845054
   },
   "render/pipes/cut, some translucent": {
-   "ms": 2.7871,
-   "spread": 0.0101,
+   "ms": 2.6195,
+   "spread": 0.9171,
    "runs": 240,
    "pixels": 521306516
   },
   "render/pipes/focus on one part": {
-   "ms": 1.0715,
-   "spread": 0.0052,
+   "ms": 0.9096,
+   "spread": 0.4793,
    "runs": 240,
    "pixels": 3687099832
   },
   "render/plate/plain": {
-   "ms": 1.8106,
-   "spread": 0.0018,
+   "ms": 1.6582,
+   "spread": 0.0123,
    "runs": 240,
    "pixels": 2573905111
   },
   "render/plate/fixed camera": {
-   "ms": 1.4987,
-   "spread": 0.0045,
+   "ms": 1.3379,
+   "spread": 0.028,
    "runs": 240,
    "pixels": 2573905111
   },
   "render/plate/small 700x550": {
-   "ms": 1.1955,
-   "spread": 0.0061,
+   "ms": 1.167,
+   "spread": 0.031,
    "runs": 240,
    "pixels": 2197403016
   },
   "render/plate/large 2800x2200": {
-   "ms": 3.2119,
-   "spread": 0.0063,
+   "ms": 2.6341,
+   "spread": 0.0159,
    "runs": 240,
    "pixels": 487705556
   },
   "render/plate/some hidden": {
-   "ms": 1.5519,
-   "spread": 0.0051,
+   "ms": 1.4062,
+   "spread": 0.0075,
    "runs": 240,
    "pixels": 2573905111
   },
   "render/plate/some translucent": {
-   "ms": 1.5508,
-   "spread": 0.0064,
+   "ms": 1.407,
+   "spread": 0.0052,
    "runs": 240,
    "pixels": 2573905111
   },
   "render/plate/recolored": {
-   "ms": 1.5493,
-   "spread": 0.0022,
+   "ms": 1.3891,
+   "spread": 0.018,
    "runs": 240,
    "pixels": 2220724060
   },
   "render/plate/exploded": {
-   "ms": 1.549,
-   "spread": 0.0035,
+   "ms": 1.388,
+   "spread": 0.0205,
    "runs": 240,
    "pixels": 2573905111
   },
   "render/plate/transparent background": {
-   "ms": 2.542,
-   "spread": 0.005,
+   "ms": 2.4005,
+   "spread": 0.0029,
    "runs": 240,
    "pixels": 2445466380
   },
   "render/plate/one cut": {
-   "ms": 2.7718,
-   "spread": 0.0095,
+   "ms": 2.5249,
+   "spread": 0.1018,
    "runs": 240,
    "pixels": 3366038838
   },
   "render/plate/two cuts, keep all": {
-   "ms": 3.9316,
-   "spread": 0.0273,
+   "ms": 3.7933,
+   "spread": 0.0292,
    "runs": 240,
    "pixels": 3413736576
   },
   "render/plate/two cuts, keep any": {
-   "ms": 3.7139,
-   "spread": 0.2076,
+   "ms": 3.5342,
+   "spread": 0.2585,
    "runs": 240,
    "pixels": 62968573
   },
   "render/plate/cut, some parts whole": {
-   "ms": 2.7696,
-   "spread": 0.0333,
+   "ms": 2.6282,
+   "spread": 0.0055,
    "runs": 240,
    "pixels": 3366038838
   },
   "render/plate/cut, some translucent": {
-   "ms": 2.7667,
-   "spread": 0.0296,
+   "ms": 2.5167,
+   "spread": 0.1116,
    "runs": 240,
    "pixels": 3366038838
   },
   "render/plate/focus on one part": {
-   "ms": 1.5615,
-   "spread": 0.0095,
+   "ms": 1.4093,
+   "spread": 0.0015,
    "runs": 240,
    "pixels": 2573905111
   },
   "render/scales/plain": {
-   "ms": 1.196,
-   "spread": 0.0075,
+   "ms": 1.0332,
+   "spread": 0.1198,
    "runs": 240,
    "pixels": 1676154212
   },
   "render/scales/fixed camera": {
-   "ms": 0.8677,
-   "spread": 0.0052,
+   "ms": 0.8205,
+   "spread": 0.0433,
    "runs": 240,
    "pixels": 1676154212
   },
   "render/scales/small 700x550": {
-   "ms": 0.7189,
-   "spread": 0.004,
+   "ms": 0.6662,
+   "spread": 0.0231,
    "runs": 240,
    "pixels": 2893948292
   },
   "render/scales/large 2800x2200": {
-   "ms": 2.468,
-   "spread": 0.0203,
+   "ms": 1.873,
+   "spread": 0.2672,
    "runs": 240,
    "pixels": 3760747090
   },
   "render/scales/some hidden": {
-   "ms": 0.9358,
-   "spread": 0.002,
+   "ms": 0.8806,
+   "spread": 0.0227,
    "runs": 240,
    "pixels": 1676154212
   },
   "render/scales/some translucent": {
-   "ms": 1.3967,
-   "spread": 0.0073,
+   "ms": 1.2281,
+   "spread": 0.0346,
    "runs": 240,
    "pixels": 1676154212
   },
   "render/scales/recolored": {
-   "ms": 0.9356,
-   "spread": 0.0085,
+   "ms": 0.8166,
+   "spread": 0.084,
    "runs": 240,
    "pixels": 3415775129
   },
   "render/scales/exploded": {
-   "ms": 0.9328,
-   "spread": 0.0114,
+   "ms": 0.8034,
+   "spread": 0.0867,
    "runs": 240,
    "pixels": 677101521
   },
   "render/scales/transparent background": {
-   "ms": 1.9044,
-   "spread": 0.0053,
+   "ms": 1.7687,
+   "spread": 0.024,
    "runs": 240,
    "pixels": 61968034
   },
   "render/scales/one cut": {
-   "ms": 1.8924,
-   "spread": 0.0014,
+   "ms": 1.751,
+   "spread": 0.007,
    "runs": 240,
    "pixels": 3986123713
   },
   "render/scales/two cuts, keep all": {
-   "ms": 2.5396,
-   "spread": 0.1098,
+   "ms": 2.3821,
+   "spread": 0.34,
    "runs": 240,
    "pixels": 3215152845
   },
   "render/scales/two cuts, keep any": {
-   "ms": 2.5256,
-   "spread": 0.0072,
+   "ms": 2.4188,
+   "spread": 0.7504,
    "runs": 240,
    "pixels": 4188644266
   },
   "render/scales/cut, some parts whole": {
-   "ms": 1.892,
-   "spread": 0.0264,
+   "ms": 1.7498,
+   "spread": 0.3528,
    "runs": 240,
    "pixels": 3033752605
   },
   "render/scales/cut, some translucent": {
-   "ms": 2.7666,
-   "spread": 0.0427,
+   "ms": 2.6354,
+   "spread": 0.6361,
    "runs": 240,
    "pixels": 4085172919
   },
   "render/scales/focus on one part": {
-   "ms": 0.9266,
-   "spread": 0.0061,
+   "ms": 0.8094,
+   "spread": 0.0958,
    "runs": 240,
    "pixels": 2286333168
   },
   "render/shapes/plain": {
-   "ms": 1.2073,
-   "spread": 0.0059,
+   "ms": 0.8945,
+   "spread": 0.1452,
    "runs": 240,
    "pixels": 1038019630
   },
   "render/shapes/fixed camera": {
-   "ms": 0.8782,
-   "spread": 0.0111,
+   "ms": 0.8336,
+   "spread": 0.016,
    "runs": 240,
    "pixels": 1038019630
   },
   "render/shapes/small 700x550": {
-   "ms": 0.733,
-   "spread": 0.0022,
+   "ms": 0.6679,
+   "spread": 0.0083,
    "runs": 240,
    "pixels": 3064282373
   },
   "render/shapes/large 2800x2200": {
-   "ms": 2.4829,
-   "spread": 0.029,
+   "ms": 1.8444,
+   "spread": 0.2139,
    "runs": 240,
    "pixels": 2261181072
   },
   "render/shapes/some hidden": {
-   "ms": 0.9457,
-   "spread": 0.0108,
+   "ms": 0.8739,
+   "spread": 0.0231,
    "runs": 240,
    "pixels": 3311740015
   },
   "render/shapes/some translucent": {
-   "ms": 1.4177,
-   "spread": 0.0114,
+   "ms": 1.2258,
+   "spread": 0.0338,
    "runs": 240,
    "pixels": 3557938644
   },
   "render/shapes/recolored": {
-   "ms": 0.9502,
-   "spread": 0.0339,
+   "ms": 0.8889,
+   "spread": 0.0122,
    "runs": 240,
    "pixels": 1673566818
   },
   "render/shapes/exploded": {
-   "ms": 0.9504,
-   "spread": 0.0138,
+   "ms": 0.8919,
+   "spread": 0.004,
    "runs": 240,
    "pixels": 1737429180
   },
   "render/shapes/transparent background": {
-   "ms": 1.9466,
-   "spread": 0.0129,
+   "ms": 1.7641,
+   "spread": 0.0219,
    "runs": 240,
    "pixels": 1189296473
   },
   "render/shapes/one cut": {
-   "ms": 1.9066,
-   "spread": 0.0334,
+   "ms": 1.7336,
+   "spread": 0.0116,
    "runs": 240,
    "pixels": 3923380600
   },
   "render/shapes/two cuts, keep all": {
-   "ms": 2.6654,
-   "spread": 0.0482,
+   "ms": 2.5066,
+   "spread": 0.3159,
    "runs": 240,
    "pixels": 4083091016
   },
   "render/shapes/two cuts, keep any": {
-   "ms": 2.665,
-   "spread": 0.0074,
+   "ms": 2.5017,
+   "spread": 0.604,
    "runs": 240,
    "pixels": 2224911008
   },
   "render/shapes/cut, some parts whole": {
-   "ms": 1.9137,
-   "spread": 0.0257,
+   "ms": 1.7298,
+   "spread": 0.5842,
    "runs": 240,
    "pixels": 3565249878
   },
   "render/shapes/cut, some translucent": {
-   "ms": 2.8289,
-   "spread": 0.085,
+   "ms": 2.6164,
+   "spread": 0.7729,
    "runs": 240,
    "pixels": 3986184997
   },
   "render/shapes/focus on one part": {
-   "ms": 0.9348,
-   "spread": 0.0031,
+   "ms": 0.894,
+   "spread": 0.1335,
    "runs": 240,
    "pixels": 1788388143
   },
   "render/spring/plain": {
-   "ms": 1.1972,
-   "spread": 0.0156,
+   "ms": 0.8947,
+   "spread": 0.1461,
    "runs": 240,
    "pixels": 41869447
   },
   "render/spring/fixed camera": {
-   "ms": 0.8806,
-   "spread": 0.0703,
+   "ms": 0.8349,
+   "spread": 0.0238,
    "runs": 240,
    "pixels": 41869447
   },
   "render/spring/small 700x550": {
-   "ms": 0.7194,
-   "spread": 0.0079,
+   "ms": 0.6694,
+   "spread": 0.0285,
    "runs": 240,
    "pixels": 951534451
   },
   "render/spring/large 2800x2200": {
-   "ms": 2.5961,
-   "spread": 0.0062,
+   "ms": 1.9686,
+   "spread": 0.0975,
    "runs": 240,
    "pixels": 4008447374
   },
   "render/spring/some hidden": {
-   "ms": 0.944,
-   "spread": 0.1108,
+   "ms": 0.893,
+   "spread": 0.1573,
    "runs": 240,
    "pixels": 2381537499
   },
   "render/spring/some translucent": {
-   "ms": 1.4039,
-   "spread": 0.0048,
+   "ms": 1.2222,
+   "spread": 0.1928,
    "runs": 240,
    "pixels": 2239953604
   },
   "render/spring/recolored": {
-   "ms": 0.9441,
-   "spread": 0.0137,
+   "ms": 0.8927,
+   "spread": 0.0256,
    "runs": 240,
    "pixels": 2225961847
   },
   "render/spring/exploded": {
-   "ms": 0.9454,
-   "spread": 0.0078,
+   "ms": 0.8971,
+   "spread": 0.0215,
    "runs": 240,
    "pixels": 450816669
   },
   "render/spring/transparent background": {
-   "ms": 2.0589,
-   "spread": 0.0077,
+   "ms": 1.8871,
+   "spread": 0.1928,
    "runs": 240,
    "pixels": 2777834395
   },
   "render/spring/one cut": {
-   "ms": 1.6415,
-   "spread": 0.0128,
+   "ms": 1.4758,
+   "spread": 0.1202,
    "runs": 240,
    "pixels": 2115826890
   },
   "render/spring/two cuts, keep all": {
-   "ms": 2.6551,
-   "spread": 0.0121,
+   "ms": 2.5097,
+   "spread": 0.1255,
    "runs": 240,
    "pixels": 220926306
   },
   "render/spring/two cuts, keep any": {
-   "ms": 2.5209,
-   "spread": 0.0036,
+   "ms": 2.3737,
+   "spread": 0.1137,
    "runs": 240,
    "pixels": 2894211905
   },
   "render/spring/cut, some parts whole": {
-   "ms": 1.6505,
-   "spread": 0.0066,
+   "ms": 1.4805,
+   "spread": 0.0969,
    "runs": 240,
    "pixels": 1288602040
   },
   "render/spring/cut, some translucent": {
-   "ms": 2.2734,
-   "spread": 0.006,
+   "ms": 2.0977,
+   "spread": 0.1257,
    "runs": 240,
    "pixels": 1049216634
   },
   "render/spring/focus on one part": {
-   "ms": 0.9349,
-   "spread": 0.0194,
+   "ms": 0.8953,
+   "spread": 0.1162,
    "runs": 240,
    "pixels": 3379948490
   },
   "render/bell/plain": {
-   "ms": 1.1949,
-   "spread": 0.0067,
+   "ms": 1.0138,
+   "spread": 0.0171,
    "runs": 240,
    "pixels": 2330215363
   },
   "render/bell/fixed camera": {
-   "ms": 0.8813,
-   "spread": 0.005,
+   "ms": 0.8399,
+   "spread": 0.0031,
    "runs": 240,
    "pixels": 2330215363
   },
   "render/bell/small 700x550": {
-   "ms": 0.7202,
-   "spread": 0.0018,
+   "ms": 0.6678,
+   "spread": 0.0016,
    "runs": 240,
    "pixels": 2059458018
   },
   "render/bell/large 2800x2200": {
-   "ms": 2.5991,
-   "spread": 0.0055,
+   "ms": 1.9886,
+   "spread": 0.0171,
    "runs": 240,
    "pixels": 367444786
   },
   "render/bell/some hidden": {
-   "ms": 0.9403,
-   "spread": 0.006,
+   "ms": 0.8931,
+   "spread": 0.003,
    "runs": 240,
    "pixels": 3830266099
   },
   "render/bell/some translucent": {
-   "ms": 1.4055,
-   "spread": 0.0122,
+   "ms": 1.2227,
+   "spread": 0.0169,
    "runs": 240,
    "pixels": 1687576648
   },
   "render/bell/recolored": {
-   "ms": 0.9443,
-   "spread": 0.0056,
+   "ms": 0.8946,
+   "spread": 0.0091,
    "runs": 240,
    "pixels": 374890632
   },
   "render/bell/exploded": {
-   "ms": 0.9472,
-   "spread": 0.1105,
+   "ms": 0.8956,
+   "spread": 0.0214,
    "runs": 240,
    "pixels": 1493863447
   },
   "render/bell/transparent background": {
-   "ms": 1.9705,
-   "spread": 0.0048,
+   "ms": 1.8025,
+   "spread": 0.089,
    "runs": 240,
    "pixels": 2718926514
   },
   "render/bell/one cut": {
-   "ms": 1.7686,
-   "spread": 0.0124,
+   "ms": 1.6027,
+   "spread": 0.111,
    "runs": 240,
    "pixels": 1145657579
   },
   "render/bell/two cuts, keep all": {
-   "ms": 3.0357,
-   "spread": 0.0254,
+   "ms": 2.8892,
+   "spread": 0.0676,
    "runs": 240,
    "pixels": 2302253563
   },
   "render/bell/two cuts, keep any": {
-   "ms": 2.78,
-   "spread": 0.0216,
+   "ms": 2.6352,
+   "spread": 0.1232,
    "runs": 240,
    "pixels": 693173777
   },
   "render/bell/cut, some parts whole": {
-   "ms": 1.7914,
-   "spread": 0.0044,
+   "ms": 1.6082,
+   "spread": 0.1307,
    "runs": 240,
    "pixels": 2071423776
   },
   "render/bell/cut, some translucent": {
-   "ms": 2.2797,
-   "spread": 0.0042,
+   "ms": 2.1018,
+   "spread": 0.0429,
    "runs": 240,
    "pixels": 1782814766
   },
   "render/bell/focus on one part": {
-   "ms": 0.9333,
-   "spread": 0.0131,
+   "ms": 0.8946,
+   "spread": 0.0084,
    "runs": 240,
    "pixels": 2330215363
   },
   "render/motor/plain": {
-   "ms": 1.9438,
-   "spread": 0.0232,
+   "ms": 1.8224,
+   "spread": 0.1659,
    "runs": 240,
    "pixels": 326902273
   },
   "render/motor/fixed camera": {
-   "ms": 1.7611,
-   "spread": 0.0035,
+   "ms": 1.6335,
+   "spread": 0.1061,
    "runs": 240,
    "pixels": 326902273
   },
   "render/motor/small 700x550": {
-   "ms": 1.3608,
-   "spread": 0.1166,
+   "ms": 1.362,
+   "spread": 0.1051,
    "runs": 240,
    "pixels": 2505795872
   },
   "render/motor/large 2800x2200": {
-   "ms": 3.6269,
-   "spread": 0.0111,
+   "ms": 3.0575,
+   "spread": 0.1098,
    "runs": 240,
    "pixels": 833543218
   },
   "render/motor/some hidden": {
-   "ms": 1.4554,
-   "spread": 0.0128,
+   "ms": 1.3065,
+   "spread": 0.0456,
    "runs": 240,
    "pixels": 1086609473
   },
   "render/motor/some translucent": {
-   "ms": 2.7864,
-   "spread": 0.028,
+   "ms": 2.6639,
+   "spread": 0.0693,
    "runs": 240,
    "pixels": 3512014082
   },
   "render/motor/recolored": {
-   "ms": 1.8134,
-   "spread": 0.0074,
+   "ms": 1.69,
+   "spread": 0.1279,
    "runs": 240,
    "pixels": 864428054
   },
   "render/motor/exploded": {
-   "ms": 1.684,
-   "spread": 0.0116,
+   "ms": 1.5593,
+   "spread": 0.0814,
    "runs": 240,
    "pixels": 1733545937
   },
   "render/motor/transparent background": {
-   "ms": 2.748,
-   "spread": 0.0077,
+   "ms": 2.5845,
+   "spread": 0.2707,
    "runs": 240,
    "pixels": 18562144
   },
   "render/motor/one cut": {
-   "ms": 3.9269,
-   "spread": 0.0101,
+   "ms": 3.8086,
+   "spread": 0.3478,
    "runs": 240,
    "pixels": 1466736184
   },
   "render/motor/two cuts, keep all": {
-   "ms": 7.0118,
-   "spread": 0.0302,
-   "runs": 200,
+   "ms": 7.0401,
+   "spread": 0.2559,
+   "runs": 195,
    "pixels": 3417487977
   },
   "render/motor/two cuts, keep any": {
-   "ms": 6.485,
-   "spread": 0.1785,
-   "runs": 214,
+   "ms": 6.3268,
+   "spread": 0.9649,
+   "runs": 208,
    "pixels": 4173732117
   },
   "render/motor/cut, some parts whole": {
-   "ms": 4.6146,
-   "spread": 0.0706,
+   "ms": 4.2203,
+   "spread": 0.5201,
    "runs": 240,
    "pixels": 3980372219
   },
   "render/motor/cut, some translucent": {
-   "ms": 5.3667,
-   "spread": 0.0827,
+   "ms": 5.228,
+   "spread": 0.1779,
    "runs": 240,
    "pixels": 494129498
   },
   "render/motor/focus on one part": {
-   "ms": 2.0931,
-   "spread": 0.0241,
+   "ms": 1.9568,
+   "spread": 0.2608,
    "runs": 240,
    "pixels": 1357118386
   },
   "render/odrive/plain": {
-   "ms": 1.7936,
-   "spread": 0.0121,
+   "ms": 1.3736,
+   "spread": 0.2295,
    "runs": 240,
    "pixels": 819189236
   },
   "render/odrive/fixed camera": {
-   "ms": 1.5588,
-   "spread": 0.0066,
+   "ms": 1.2977,
+   "spread": 0.0136,
    "runs": 240,
    "pixels": 819189236
   },
   "render/odrive/small 700x550": {
-   "ms": 1.309,
-   "spread": 0.0067,
+   "ms": 1.2619,
+   "spread": 0.0005,
    "runs": 240,
    "pixels": 253675122
   },
   "render/odrive/large 2800x2200": {
-   "ms": 3.2119,
-   "spread": 0.0068,
+   "ms": 2.5536,
+   "spread": 0.0431,
    "runs": 240,
    "pixels": 3110298332
   },
   "render/odrive/some hidden": {
-   "ms": 1.5123,
-   "spread": 0.0124,
+   "ms": 1.3504,
+   "spread": 0.0544,
    "runs": 240,
    "pixels": 3306810562
   },
   "render/odrive/some translucent": {
-   "ms": 2.2386,
-   "spread": 0.0182,
+   "ms": 2.0661,
+   "spread": 0.0592,
    "runs": 240,
    "pixels": 3204037140
   },
   "render/odrive/recolored": {
-   "ms": 1.6493,
-   "spread": 0.0058,
+   "ms": 1.3621,
+   "spread": 0.1231,
    "runs": 240,
    "pixels": 1087090747
   },
   "render/odrive/exploded": {
-   "ms": 1.5245,
-   "spread": 0.0134,
+   "ms": 1.3536,
+   "spread": 0.0092,
    "runs": 240,
    "pixels": 2775185034
   },
   "render/odrive/transparent background": {
-   "ms": 2.5894,
-   "spread": 0.0029,
+   "ms": 2.3913,
+   "spread": 0.0108,
    "runs": 240,
    "pixels": 3964144292
   },
   "render/odrive/one cut": {
-   "ms": 2.866,
-   "spread": 0.0173,
+   "ms": 2.6999,
+   "spread": 0.0224,
    "runs": 240,
    "pixels": 1424531618
   },
   "render/odrive/two cuts, keep all": {
-   "ms": 4.263,
-   "spread": 0.0381,
+   "ms": 3.8655,
+   "spread": 0.0203,
    "runs": 240,
    "pixels": 2762978712
   },
   "render/odrive/two cuts, keep any": {
-   "ms": 4.0198,
-   "spread": 0.0517,
+   "ms": 3.9033,
+   "spread": 0.2119,
    "runs": 240,
    "pixels": 2311104073
   },
   "render/odrive/cut, some parts whole": {
-   "ms": 3.0241,
-   "spread": 0.0048,
+   "ms": 2.5848,
+   "spread": 0.0204,
    "runs": 240,
    "pixels": 3747135482
   },
   "render/odrive/cut, some translucent": {
-   "ms": 4.2988,
-   "spread": 0.0046,
+   "ms": 3.9791,
+   "spread": 0.0056,
    "runs": 240,
    "pixels": 501209220
   },
   "render/odrive/focus on one part": {
-   "ms": 1.5137,
-   "spread": 0.0042,
+   "ms": 1.3492,
+   "spread": 0.0127,
    "runs": 240,
    "pixels": 3076837280
   },
   "render/zeno-iv/plain": {
-   "ms": 1.7516,
-   "spread": 0.0998,
+   "ms": 1.4276,
+   "spread": 0.2519,
    "runs": 240,
    "pixels": 524669661
   },
   "render/zeno-iv/fixed camera": {
-   "ms": 1.5218,
-   "spread": 0.0076,
+   "ms": 1.36,
+   "spread": 0.1843,
    "runs": 240,
    "pixels": 524669661
   },
   "render/zeno-iv/small 700x550": {
-   "ms": 1.236,
-   "spread": 0.0031,
+   "ms": 1.2035,
+   "spread": 0.1265,
    "runs": 240,
    "pixels": 1304148012
   },
   "render/zeno-iv/large 2800x2200": {
-   "ms": 3.5167,
-   "spread": 0.0085,
+   "ms": 2.8904,
+   "spread": 0.4227,
    "runs": 240,
    "pixels": 3537109205
   },
   "render/zeno-iv/some hidden": {
-   "ms": 1.4613,
-   "spread": 0.0158,
+   "ms": 1.2966,
+   "spread": 0.2227,
    "runs": 240,
    "pixels": 4041194545
   },
   "render/zeno-iv/some translucent": {
-   "ms": 2.1767,
-   "spread": 0.0199,
+   "ms": 2.0172,
+   "spread": 0.6356,
    "runs": 240,
    "pixels": 2635926871
   },
   "render/zeno-iv/recolored": {
-   "ms": 1.5935,
-   "spread": 0.0157,
+   "ms": 1.4259,
+   "spread": 0.1912,
    "runs": 240,
    "pixels": 2731807445
   },
   "render/zeno-iv/exploded": {
-   "ms": 1.4769,
-   "spread": 0.0068,
+   "ms": 1.2984,
+   "spread": 0.0291,
    "runs": 240,
    "pixels": 3456370805
   },
   "render/zeno-iv/transparent background": {
-   "ms": 2.518,
-   "spread": 0.1091,
+   "ms": 2.4584,
+   "spread": 0.077,
    "runs": 240,
    "pixels": 2335248505
   },
   "render/zeno-iv/one cut": {
-   "ms": 3.8407,
-   "spread": 0.0205,
+   "ms": 3.6775,
+   "spread": 0.0702,
    "runs": 240,
    "pixels": 2400594895
   },
   "render/zeno-iv/two cuts, keep all": {
-   "ms": 6.1349,
-   "spread": 0.2207,
+   "ms": 6.1266,
+   "spread": 0.1366,
    "runs": 226,
    "pixels": 2749233915
   },
   "render/zeno-iv/two cuts, keep any": {
-   "ms": 5.3699,
-   "spread": 0.1836,
+   "ms": 5.2678,
+   "spread": 0.1001,
    "runs": 240,
    "pixels": 2678120604
   },
   "render/zeno-iv/cut, some parts whole": {
-   "ms": 3.7396,
-   "spread": 0.1815,
+   "ms": 3.2979,
+   "spread": 0.2812,
    "runs": 240,
    "pixels": 22804508
   },
   "render/zeno-iv/cut, some translucent": {
-   "ms": 5.439,
-   "spread": 0.0988,
+   "ms": 5.2244,
+   "spread": 0.1383,
    "runs": 240,
    "pixels": 2986508177
   },
   "render/zeno-iv/focus on one part": {
-   "ms": 1.7307,
-   "spread": 0.0421,
+   "ms": 1.5627,
+   "spread": 0.0881,
    "runs": 240,
    "pixels": 4203636092
   },
   "scene/actuator/load again": {
    "ms": 0.0155,
-   "spread": 0.0002,
+   "spread": 0.0004,
    "runs": 240
   },
   "scene/actuator/copy": {
-   "ms": 0.001,
+   "ms": 0.0015,
    "spread": 0.0,
    "runs": 240
   },
   "scene/actuator/find by pattern": {
-   "ms": 0.0036,
+   "ms": 0.0035,
    "spread": 0.0001,
    "runs": 240
   },
   "scene/actuator/box of everything": {
-   "ms": 0.0094,
-   "spread": 0.0006,
+   "ms": 0.0037,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/actuator/box after a turn": {
-   "ms": 0.1121,
-   "spread": 0.0072,
+   "ms": 0.0755,
+   "spread": 0.0005,
    "runs": 240
   },
   "scene/actuator/fit a camera": {
-   "ms": 0.0555,
-   "spread": 0.0003,
+   "ms": 0.0487,
+   "spread": 0.0017,
    "runs": 240
   },
   "scene/actuator/move every part": {
-   "ms": 0.1122,
-   "spread": 0.0072,
+   "ms": 0.0959,
+   "spread": 0.0055,
    "runs": 240
   },
   "scene/actuator/explode and render": {
-   "ms": 1.0498,
-   "spread": 0.0548,
+   "ms": 0.991,
+   "spread": 0.008,
    "runs": 240,
    "pixels": 1718458034
   },
   "scene/actuator/save png": {
-   "ms": 2.1048,
-   "spread": 0.0766,
+   "ms": 2.1036,
+   "spread": 0.0203,
    "runs": 240
   },
   "scene/actuator/locate and label": {
-   "ms": 0.0703,
-   "spread": 0.0024,
+   "ms": 0.072,
+   "spread": 0.001,
    "runs": 240,
    "pixels": 2252414621
   },
   "scene/actuator/join four images": {
-   "ms": 2.4363,
-   "spread": 0.012,
+   "ms": 2.4729,
+   "spread": 0.078,
    "runs": 240,
    "pixels": 4169014394
   },
   "scene/actuator/turntable of 8 views": {
-   "ms": 5.5479,
-   "spread": 0.1028,
+   "ms": 5.2174,
+   "spread": 0.118,
    "runs": 240,
    "pixels": 2270998924
   },
   "scene/bolts/load again": {
-   "ms": 0.0172,
-   "spread": 0.0048,
+   "ms": 0.0179,
+   "spread": 0.0017,
    "runs": 240
   },
   "scene/bolts/copy": {
-   "ms": 0.0018,
-   "spread": 0.0035,
+   "ms": 0.0029,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/bolts/find by pattern": {
-   "ms": 0.0954,
-   "spread": 0.0016,
+   "ms": 0.0944,
+   "spread": 0.0027,
    "runs": 240
   },
   "scene/bolts/box of everything": {
-   "ms": 0.0461,
-   "spread": 0.002,
+   "ms": 0.0133,
+   "spread": 0.0007,
    "runs": 240
   },
   "scene/bolts/box after a turn": {
-   "ms": 2.7021,
-   "spread": 0.2391,
+   "ms": 0.9248,
+   "spread": 0.0063,
    "runs": 240
   },
   "scene/bolts/fit a camera": {
-   "ms": 0.0921,
-   "spread": 0.004,
+   "ms": 0.0585,
+   "spread": 0.0023,
    "runs": 240
   },
   "scene/bolts/move every part": {
-   "ms": 4.218,
-   "spread": 0.0764,
+   "ms": 3.7062,
+   "spread": 0.0576,
    "runs": 240
   },
   "scene/bolts/explode and render": {
-   "ms": 6.0438,
-   "spread": 0.4254,
-   "runs": 226,
+   "ms": 5.2575,
+   "spread": 0.0606,
+   "runs": 240,
    "pixels": 1802552747
   },
   "scene/bolts/save png": {
-   "ms": 3.9474,
-   "spread": 0.2961,
+   "ms": 3.897,
+   "spread": 0.168,
    "runs": 240
   },
   "scene/bolts/locate and label": {
-   "ms": 0.0703,
-   "spread": 0.0042,
+   "ms": 0.073,
+   "spread": 0.0009,
    "runs": 240,
    "pixels": 888126185
   },
   "scene/bolts/join four images": {
-   "ms": 2.4431,
-   "spread": 0.067,
+   "ms": 2.4746,
+   "spread": 0.015,
    "runs": 240,
    "pixels": 2640528956
   },
   "scene/bolts/turntable of 8 views": {
-   "ms": 8.4875,
-   "spread": 2.3145,
-   "runs": 151,
+   "ms": 7.7689,
+   "spread": 0.0452,
+   "runs": 176,
    "pixels": 4271893344
   },
   "scene/bottle/load again": {
-   "ms": 0.0155,
-   "spread": 0.0007,
+   "ms": 0.0156,
+   "spread": 0.001,
    "runs": 240
   },
   "scene/bottle/copy": {
-   "ms": 0.001,
-   "spread": 0.0001,
-   "runs": 240
-  },
-  "scene/bottle/find by pattern": {
-   "ms": 0.0018,
-   "spread": 0.0001,
-   "runs": 240
-  },
-  "scene/bottle/box of everything": {
-   "ms": 0.0118,
-   "spread": 0.0007,
-   "runs": 240
-  },
-  "scene/bottle/box after a turn": {
-   "ms": 0.3186,
-   "spread": 0.0046,
-   "runs": 240
-  },
-  "scene/bottle/fit a camera": {
-   "ms": 0.0575,
-   "spread": 0.0011,
-   "runs": 240
-  },
-  "scene/bottle/move every part": {
-   "ms": 0.0362,
-   "spread": 0.0006,
-   "runs": 240
-  },
-  "scene/bottle/explode and render": {
-   "ms": 1.0817,
-   "spread": 0.0332,
-   "runs": 240,
-   "pixels": 2266774917
-  },
-  "scene/bottle/save png": {
-   "ms": 3.0081,
-   "spread": 0.2312,
-   "runs": 240
-  },
-  "scene/bottle/locate and label": {
-   "ms": 0.0716,
-   "spread": 0.0014,
-   "runs": 240,
-   "pixels": 364093290
-  },
-  "scene/bottle/join four images": {
-   "ms": 2.4314,
-   "spread": 0.0491,
-   "runs": 240,
-   "pixels": 4090184290
-  },
-  "scene/bottle/turntable of 8 views": {
-   "ms": 5.696,
-   "spread": 0.0175,
-   "runs": 236,
-   "pixels": 3212966500
-  },
-  "scene/bracket/load again": {
-   "ms": 0.0151,
-   "spread": 0.0012,
-   "runs": 240
-  },
-  "scene/bracket/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
-   "runs": 240
-  },
-  "scene/bracket/find by pattern": {
    "ms": 0.0015,
    "spread": 0.0002,
    "runs": 240
   },
-  "scene/bracket/box of everything": {
-   "ms": 0.0049,
-   "spread": 0.0002,
-   "runs": 240
-  },
-  "scene/bracket/box after a turn": {
-   "ms": 0.0379,
-   "spread": 0.0003,
-   "runs": 240
-  },
-  "scene/bracket/fit a camera": {
-   "ms": 0.0487,
-   "spread": 0.0007,
-   "runs": 240
-  },
-  "scene/bracket/move every part": {
-   "ms": 0.0177,
-   "spread": 0.0002,
-   "runs": 240
-  },
-  "scene/bracket/explode and render": {
-   "ms": 0.9401,
-   "spread": 0.0016,
-   "runs": 240,
-   "pixels": 3811149205
-  },
-  "scene/bracket/save png": {
-   "ms": 2.2259,
-   "spread": 0.0765,
-   "runs": 240
-  },
-  "scene/bracket/locate and label": {
-   "ms": 0.0718,
-   "spread": 0.001,
-   "runs": 240,
-   "pixels": 4190888947
-  },
-  "scene/bracket/join four images": {
-   "ms": 2.4409,
-   "spread": 0.0248,
-   "runs": 240,
-   "pixels": 1409709077
-  },
-  "scene/bracket/turntable of 8 views": {
-   "ms": 5.5646,
-   "spread": 0.0359,
-   "runs": 240,
-   "pixels": 1813141607
-  },
-  "scene/enclosure/load again": {
-   "ms": 0.0163,
-   "spread": 0.0003,
-   "runs": 240
-  },
-  "scene/enclosure/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
-   "runs": 240
-  },
-  "scene/enclosure/find by pattern": {
-   "ms": 0.0036,
-   "spread": 0.0001,
-   "runs": 240
-  },
-  "scene/enclosure/box of everything": {
-   "ms": 0.0098,
-   "spread": 0.0002,
-   "runs": 240
-  },
-  "scene/enclosure/box after a turn": {
-   "ms": 0.1504,
-   "spread": 0.0006,
-   "runs": 240
-  },
-  "scene/enclosure/fit a camera": {
-   "ms": 0.0548,
-   "spread": 0.0006,
-   "runs": 240
-  },
-  "scene/enclosure/move every part": {
-   "ms": 0.108,
-   "spread": 0.001,
-   "runs": 240
-  },
-  "scene/enclosure/explode and render": {
-   "ms": 1.0588,
-   "spread": 0.0982,
-   "runs": 240,
-   "pixels": 219128050
-  },
-  "scene/enclosure/save png": {
-   "ms": 2.1399,
-   "spread": 0.0466,
-   "runs": 240
-  },
-  "scene/enclosure/locate and label": {
-   "ms": 0.0713,
-   "spread": 0.0014,
-   "runs": 240,
-   "pixels": 3439069902
-  },
-  "scene/enclosure/join four images": {
-   "ms": 2.435,
-   "spread": 0.0141,
-   "runs": 240,
-   "pixels": 1090017716
-  },
-  "scene/enclosure/turntable of 8 views": {
-   "ms": 5.6579,
-   "spread": 0.0112,
-   "runs": 239,
-   "pixels": 1531819738
-  },
-  "scene/far/load again": {
-   "ms": 0.0163,
-   "spread": 0.0002,
-   "runs": 240
-  },
-  "scene/far/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
-   "runs": 240
-  },
-  "scene/far/find by pattern": {
+  "scene/bottle/find by pattern": {
    "ms": 0.002,
    "spread": 0.0,
    "runs": 240
   },
-  "scene/far/box of everything": {
-   "ms": 0.0124,
-   "spread": 0.0001,
+  "scene/bottle/box of everything": {
+   "ms": 0.0038,
+   "spread": 0.0,
    "runs": 240
   },
-  "scene/far/box after a turn": {
-   "ms": 0.0363,
-   "spread": 0.0003,
+  "scene/bottle/box after a turn": {
+   "ms": 0.0474,
+   "spread": 0.0002,
    "runs": 240
   },
-  "scene/far/fit a camera": {
-   "ms": 0.0574,
-   "spread": 0.0007,
-   "runs": 240
-  },
-  "scene/far/move every part": {
-   "ms": 0.0364,
+  "scene/bottle/fit a camera": {
+   "ms": 0.0484,
    "spread": 0.0004,
    "runs": 240
   },
+  "scene/bottle/move every part": {
+   "ms": 0.0258,
+   "spread": 0.0001,
+   "runs": 240
+  },
+  "scene/bottle/explode and render": {
+   "ms": 0.917,
+   "spread": 0.0115,
+   "runs": 240,
+   "pixels": 2266774917
+  },
+  "scene/bottle/save png": {
+   "ms": 3.0173,
+   "spread": 0.229,
+   "runs": 240
+  },
+  "scene/bottle/locate and label": {
+   "ms": 0.0723,
+   "spread": 0.001,
+   "runs": 240,
+   "pixels": 364093290
+  },
+  "scene/bottle/join four images": {
+   "ms": 2.4772,
+   "spread": 0.0048,
+   "runs": 240,
+   "pixels": 4090184290
+  },
+  "scene/bottle/turntable of 8 views": {
+   "ms": 5.3035,
+   "spread": 0.0449,
+   "runs": 240,
+   "pixels": 3212966500
+  },
+  "scene/bracket/load again": {
+   "ms": 0.0156,
+   "spread": 0.001,
+   "runs": 240
+  },
+  "scene/bracket/copy": {
+   "ms": 0.0016,
+   "spread": 0.0,
+   "runs": 240
+  },
+  "scene/bracket/find by pattern": {
+   "ms": 0.0016,
+   "spread": 0.0001,
+   "runs": 240
+  },
+  "scene/bracket/box of everything": {
+   "ms": 0.0037,
+   "spread": 0.0001,
+   "runs": 240
+  },
+  "scene/bracket/box after a turn": {
+   "ms": 0.0371,
+   "spread": 0.0001,
+   "runs": 240
+  },
+  "scene/bracket/fit a camera": {
+   "ms": 0.0482,
+   "spread": 0.0006,
+   "runs": 240
+  },
+  "scene/bracket/move every part": {
+   "ms": 0.016,
+   "spread": 0.0001,
+   "runs": 240
+  },
+  "scene/bracket/explode and render": {
+   "ms": 0.9085,
+   "spread": 0.0086,
+   "runs": 240,
+   "pixels": 3811149205
+  },
+  "scene/bracket/save png": {
+   "ms": 2.2978,
+   "spread": 0.136,
+   "runs": 240
+  },
+  "scene/bracket/locate and label": {
+   "ms": 0.0724,
+   "spread": 0.0006,
+   "runs": 240,
+   "pixels": 4190888947
+  },
+  "scene/bracket/join four images": {
+   "ms": 2.4785,
+   "spread": 0.0101,
+   "runs": 240,
+   "pixels": 1409709077
+  },
+  "scene/bracket/turntable of 8 views": {
+   "ms": 5.3228,
+   "spread": 0.0198,
+   "runs": 240,
+   "pixels": 1813141607
+  },
+  "scene/enclosure/load again": {
+   "ms": 0.0169,
+   "spread": 0.0011,
+   "runs": 240
+  },
+  "scene/enclosure/copy": {
+   "ms": 0.0017,
+   "spread": 0.0001,
+   "runs": 240
+  },
+  "scene/enclosure/find by pattern": {
+   "ms": 0.0037,
+   "spread": 0.0002,
+   "runs": 240
+  },
+  "scene/enclosure/box of everything": {
+   "ms": 0.0039,
+   "spread": 0.0003,
+   "runs": 240
+  },
+  "scene/enclosure/box after a turn": {
+   "ms": 0.0918,
+   "spread": 0.008,
+   "runs": 240
+  },
+  "scene/enclosure/fit a camera": {
+   "ms": 0.0484,
+   "spread": 0.0054,
+   "runs": 240
+  },
+  "scene/enclosure/move every part": {
+   "ms": 0.0915,
+   "spread": 0.0088,
+   "runs": 240
+  },
+  "scene/enclosure/explode and render": {
+   "ms": 0.956,
+   "spread": 0.0997,
+   "runs": 240,
+   "pixels": 219128050
+  },
+  "scene/enclosure/save png": {
+   "ms": 2.1792,
+   "spread": 0.6585,
+   "runs": 240
+  },
+  "scene/enclosure/locate and label": {
+   "ms": 0.0721,
+   "spread": 0.0021,
+   "runs": 240,
+   "pixels": 3439069902
+  },
+  "scene/enclosure/join four images": {
+   "ms": 2.4334,
+   "spread": 0.4103,
+   "runs": 240,
+   "pixels": 1090017716
+  },
+  "scene/enclosure/turntable of 8 views": {
+   "ms": 5.3359,
+   "spread": 2.7494,
+   "runs": 217,
+   "pixels": 1531819738
+  },
+  "scene/far/load again": {
+   "ms": 0.0164,
+   "spread": 0.0004,
+   "runs": 240
+  },
+  "scene/far/copy": {
+   "ms": 0.0016,
+   "spread": 0.0,
+   "runs": 240
+  },
+  "scene/far/find by pattern": {
+   "ms": 0.0019,
+   "spread": 0.0,
+   "runs": 240
+  },
+  "scene/far/box of everything": {
+   "ms": 0.0038,
+   "spread": 0.0,
+   "runs": 240
+  },
+  "scene/far/box after a turn": {
+   "ms": 0.0322,
+   "spread": 0.0009,
+   "runs": 240
+  },
+  "scene/far/fit a camera": {
+   "ms": 0.0489,
+   "spread": 0.0004,
+   "runs": 240
+  },
+  "scene/far/move every part": {
+   "ms": 0.0259,
+   "spread": 0.0002,
+   "runs": 240
+  },
   "scene/far/explode and render": {
-   "ms": 0.975,
-   "spread": 0.0094,
+   "ms": 0.842,
+   "spread": 0.0946,
    "runs": 240,
    "pixels": 3381834175
   },
   "scene/far/save png": {
-   "ms": 1.9923,
-   "spread": 0.0072,
+   "ms": 2.0056,
+   "spread": 0.0141,
    "runs": 240
   },
   "scene/far/locate and label": {
-   "ms": 0.0717,
-   "spread": 0.001,
+   "ms": 0.0716,
+   "spread": 0.0016,
    "runs": 240,
    "pixels": 3056144680
   },
   "scene/far/join four images": {
-   "ms": 2.4368,
-   "spread": 0.0141,
+   "ms": 2.4227,
+   "spread": 0.0991,
    "runs": 240,
    "pixels": 3400641494
   },
   "scene/far/turntable of 8 views": {
-   "ms": 5.7044,
-   "spread": 0.0048,
-   "runs": 237,
+   "ms": 5.3266,
+   "spread": 0.0962,
+   "runs": 240,
    "pixels": 936237213
   },
   "scene/gearbox/load again": {
-   "ms": 0.0155,
-   "spread": 0.0013,
+   "ms": 0.0169,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/gearbox/copy": {
-   "ms": 0.0012,
-   "spread": 0.0,
+   "ms": 0.0017,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/gearbox/find by pattern": {
-   "ms": 0.0082,
-   "spread": 0.0002,
+   "ms": 0.0084,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/gearbox/box of everything": {
-   "ms": 0.0115,
-   "spread": 0.0002,
+   "ms": 0.0045,
+   "spread": 0.0,
    "runs": 240
   },
   "scene/gearbox/box after a turn": {
-   "ms": 0.8217,
-   "spread": 0.0013,
+   "ms": 0.162,
+   "spread": 0.0003,
    "runs": 240
   },
   "scene/gearbox/fit a camera": {
-   "ms": 0.0565,
-   "spread": 0.0005,
+   "ms": 0.0493,
+   "spread": 0.0038,
    "runs": 240
   },
   "scene/gearbox/move every part": {
-   "ms": 0.3165,
-   "spread": 0.0033,
+   "ms": 0.2785,
+   "spread": 0.0126,
    "runs": 240
   },
   "scene/gearbox/explode and render": {
-   "ms": 1.6546,
-   "spread": 0.0227,
+   "ms": 1.4532,
+   "spread": 0.1332,
    "runs": 240,
    "pixels": 1199831315
   },
   "scene/gearbox/save png": {
-   "ms": 2.2902,
-   "spread": 0.0675,
+   "ms": 2.3486,
+   "spread": 0.2049,
    "runs": 240
   },
   "scene/gearbox/locate and label": {
-   "ms": 0.0705,
-   "spread": 0.0028,
+   "ms": 0.0728,
+   "spread": 0.0035,
    "runs": 240,
    "pixels": 2384465503
   },
   "scene/gearbox/join four images": {
-   "ms": 2.4202,
-   "spread": 0.0496,
+   "ms": 2.4262,
+   "spread": 0.1161,
    "runs": 240,
    "pixels": 2204942287
   },
   "scene/gearbox/turntable of 8 views": {
-   "ms": 6.7027,
-   "spread": 0.0302,
-   "runs": 204,
+   "ms": 6.4196,
+   "spread": 0.245,
+   "runs": 207,
    "pixels": 108826692
   },
   "scene/heatsink/load again": {
-   "ms": 0.0161,
-   "spread": 0.0002,
+   "ms": 0.0167,
+   "spread": 0.0008,
    "runs": 240
   },
   "scene/heatsink/copy": {
-   "ms": 0.001,
-   "spread": 0.0001,
+   "ms": 0.0016,
+   "spread": 0.0,
    "runs": 240
   },
   "scene/heatsink/find by pattern": {
@@ -2887,61 +2887,61 @@
    "runs": 240
   },
   "scene/heatsink/box of everything": {
-   "ms": 0.005,
+   "ms": 0.0037,
    "spread": 0.0001,
    "runs": 240
   },
   "scene/heatsink/box after a turn": {
-   "ms": 0.056,
-   "spread": 0.0002,
-   "runs": 240
-  },
-  "scene/heatsink/fit a camera": {
-   "ms": 0.0486,
+   "ms": 0.0352,
    "spread": 0.0006,
    "runs": 240
   },
+  "scene/heatsink/fit a camera": {
+   "ms": 0.0481,
+   "spread": 0.0007,
+   "runs": 240
+  },
   "scene/heatsink/move every part": {
-   "ms": 0.0177,
+   "ms": 0.016,
    "spread": 0.0003,
    "runs": 240
   },
   "scene/heatsink/explode and render": {
-   "ms": 1.0796,
-   "spread": 0.0196,
+   "ms": 0.9226,
+   "spread": 0.0047,
    "runs": 240,
    "pixels": 1123425699
   },
   "scene/heatsink/save png": {
-   "ms": 2.2372,
-   "spread": 0.0475,
+   "ms": 2.2288,
+   "spread": 0.0728,
    "runs": 240
   },
   "scene/heatsink/locate and label": {
-   "ms": 0.071,
-   "spread": 0.0017,
+   "ms": 0.0724,
+   "spread": 0.001,
    "runs": 240,
    "pixels": 76538845
   },
   "scene/heatsink/join four images": {
-   "ms": 2.4261,
-   "spread": 0.0694,
+   "ms": 2.4094,
+   "spread": 0.0224,
    "runs": 240,
    "pixels": 4244180215
   },
   "scene/heatsink/turntable of 8 views": {
-   "ms": 5.6033,
-   "spread": 0.0232,
-   "runs": 239,
+   "ms": 5.3246,
+   "spread": 0.0093,
+   "runs": 240,
    "pixels": 1615401425
   },
   "scene/instances/load again": {
-   "ms": 0.0162,
-   "spread": 0.0002,
+   "ms": 0.0168,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/instances/copy": {
-   "ms": 0.0011,
+   "ms": 0.0016,
    "spread": 0.0,
    "runs": 240
   },
@@ -2951,317 +2951,317 @@
    "runs": 240
   },
   "scene/instances/box of everything": {
-   "ms": 0.0155,
-   "spread": 0.0002,
+   "ms": 0.0038,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/instances/box after a turn": {
-   "ms": 0.0879,
-   "spread": 0.0003,
+   "ms": 0.0438,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/instances/fit a camera": {
-   "ms": 0.0606,
-   "spread": 0.0008,
+   "ms": 0.0485,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/instances/move every part": {
-   "ms": 0.05,
+   "ms": 0.0351,
    "spread": 0.0002,
    "runs": 240
   },
   "scene/instances/explode and render": {
-   "ms": 1.0037,
-   "spread": 0.0118,
+   "ms": 0.9441,
+   "spread": 0.0025,
    "runs": 240,
    "pixels": 3977796572
   },
   "scene/instances/save png": {
-   "ms": 2.1922,
-   "spread": 0.0525,
+   "ms": 2.2302,
+   "spread": 0.0247,
    "runs": 240
   },
   "scene/instances/locate and label": {
-   "ms": 0.0712,
-   "spread": 0.0013,
+   "ms": 0.0726,
+   "spread": 0.001,
    "runs": 240,
    "pixels": 2774776267
   },
   "scene/instances/join four images": {
-   "ms": 2.427,
-   "spread": 0.0055,
+   "ms": 2.4188,
+   "spread": 0.0116,
    "runs": 240,
    "pixels": 2910424981
   },
   "scene/instances/turntable of 8 views": {
-   "ms": 5.7513,
-   "spread": 0.085,
-   "runs": 233,
+   "ms": 5.3347,
+   "spread": 0.038,
+   "runs": 240,
    "pixels": 2367221442
   },
   "scene/loose/load again": {
-   "ms": 0.0162,
-   "spread": 0.0001,
+   "ms": 0.0166,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/loose/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
+   "ms": 0.0016,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/loose/find by pattern": {
    "ms": 0.0022,
-   "spread": 0.0,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/loose/box of everything": {
-   "ms": 0.0155,
-   "spread": 0.0002,
+   "ms": 0.0037,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/loose/box after a turn": {
-   "ms": 0.0389,
+   "ms": 0.0343,
    "spread": 0.0004,
    "runs": 240
   },
   "scene/loose/fit a camera": {
-   "ms": 0.0607,
-   "spread": 0.0009,
+   "ms": 0.0479,
+   "spread": 0.0006,
    "runs": 240
   },
   "scene/loose/move every part": {
-   "ms": 0.05,
-   "spread": 0.0005,
+   "ms": 0.0351,
+   "spread": 0.0003,
    "runs": 240
   },
   "scene/loose/explode and render": {
-   "ms": 0.9999,
-   "spread": 0.0078,
+   "ms": 0.9424,
+   "spread": 0.0013,
    "runs": 240,
    "pixels": 2998098789
   },
   "scene/loose/save png": {
-   "ms": 1.9707,
-   "spread": 0.0139,
+   "ms": 1.994,
+   "spread": 0.012,
    "runs": 240
   },
   "scene/loose/locate and label": {
    "ms": 0.0717,
-   "spread": 0.0011,
+   "spread": 0.0016,
    "runs": 240,
    "pixels": 1374560613
   },
   "scene/loose/join four images": {
-   "ms": 2.4339,
-   "spread": 0.022,
+   "ms": 2.4086,
+   "spread": 0.0129,
    "runs": 240,
    "pixels": 3252341300
   },
   "scene/loose/turntable of 8 views": {
-   "ms": 5.7551,
-   "spread": 0.0152,
-   "runs": 233,
+   "ms": 5.328,
+   "spread": 0.004,
+   "runs": 240,
    "pixels": 407777590
   },
   "scene/oddities/load again": {
-   "ms": 0.0163,
-   "spread": 0.0003,
+   "ms": 0.0167,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/oddities/copy": {
-   "ms": 0.0011,
+   "ms": 0.0016,
    "spread": 0.0,
    "runs": 240
   },
   "scene/oddities/find by pattern": {
-   "ms": 0.003,
+   "ms": 0.0029,
    "spread": 0.0,
    "runs": 240
   },
   "scene/oddities/box of everything": {
-   "ms": 0.0253,
-   "spread": 0.0003,
+   "ms": 0.0038,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/oddities/box after a turn": {
-   "ms": 0.0755,
-   "spread": 0.0004,
+   "ms": 0.0503,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/oddities/fit a camera": {
-   "ms": 0.0709,
-   "spread": 0.0006,
+   "ms": 0.0486,
+   "spread": 0.0004,
    "runs": 240
   },
   "scene/oddities/move every part": {
-   "ms": 0.0909,
-   "spread": 0.001,
+   "ms": 0.0636,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/oddities/explode and render": {
-   "ms": 1.0631,
-   "spread": 0.1261,
+   "ms": 0.9699,
+   "spread": 0.0051,
    "runs": 240,
    "pixels": 3912490431
   },
   "scene/oddities/save png": {
-   "ms": 2.163,
-   "spread": 0.0179,
+   "ms": 2.1772,
+   "spread": 0.0359,
    "runs": 240
   },
   "scene/oddities/locate and label": {
-   "ms": 0.0712,
-   "spread": 0.0017,
+   "ms": 0.0719,
+   "spread": 0.0012,
    "runs": 240,
    "pixels": 1617462521
   },
   "scene/oddities/join four images": {
-   "ms": 2.4347,
-   "spread": 0.0128,
+   "ms": 2.4136,
+   "spread": 0.0165,
    "runs": 240,
    "pixels": 1011566155
   },
   "scene/oddities/turntable of 8 views": {
-   "ms": 5.9209,
-   "spread": 0.0086,
-   "runs": 228,
+   "ms": 5.3265,
+   "spread": 0.0095,
+   "runs": 240,
    "pixels": 646620049
   },
   "scene/pcb/load again": {
-   "ms": 0.0172,
-   "spread": 0.0004,
+   "ms": 0.0178,
+   "spread": 0.0003,
    "runs": 240
   },
   "scene/pcb/copy": {
-   "ms": 0.0015,
-   "spread": 0.0001,
+   "ms": 0.0023,
+   "spread": 0.0,
    "runs": 240
   },
   "scene/pcb/find by pattern": {
-   "ms": 0.0438,
-   "spread": 0.0007,
+   "ms": 0.0437,
+   "spread": 0.0011,
    "runs": 240
   },
   "scene/pcb/box of everything": {
-   "ms": 0.0254,
-   "spread": 0.0016,
+   "ms": 0.0081,
+   "spread": 0.0004,
    "runs": 240
   },
   "scene/pcb/box after a turn": {
-   "ms": 0.3255,
-   "spread": 0.0102,
+   "ms": 0.1454,
+   "spread": 0.0013,
    "runs": 240
   },
   "scene/pcb/fit a camera": {
-   "ms": 0.0714,
-   "spread": 0.0024,
+   "ms": 0.0529,
+   "spread": 0.001,
    "runs": 240
   },
   "scene/pcb/move every part": {
-   "ms": 1.9083,
-   "spread": 0.0149,
+   "ms": 1.6752,
+   "spread": 0.0221,
    "runs": 240
   },
   "scene/pcb/explode and render": {
-   "ms": 3.183,
-   "spread": 0.0216,
+   "ms": 2.8038,
+   "spread": 0.0952,
    "runs": 240,
    "pixels": 3285832811
   },
   "scene/pcb/save png": {
-   "ms": 2.3765,
-   "spread": 0.0357,
+   "ms": 2.3779,
+   "spread": 0.1936,
    "runs": 240
   },
   "scene/pcb/locate and label": {
-   "ms": 0.072,
-   "spread": 0.0016,
+   "ms": 0.0727,
+   "spread": 0.0003,
    "runs": 240,
    "pixels": 2140383240
   },
   "scene/pcb/join four images": {
-   "ms": 2.434,
-   "spread": 0.0116,
+   "ms": 2.4159,
+   "spread": 0.0051,
    "runs": 240,
    "pixels": 3605979654
   },
   "scene/pcb/turntable of 8 views": {
-   "ms": 6.0278,
-   "spread": 0.0131,
-   "runs": 224,
+   "ms": 5.51,
+   "spread": 0.0543,
+   "runs": 240,
    "pixels": 511224694
   },
   "scene/pipes/load again": {
-   "ms": 0.0163,
-   "spread": 0.0003,
+   "ms": 0.0167,
+   "spread": 0.0009,
    "runs": 240
   },
   "scene/pipes/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
+   "ms": 0.0016,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/pipes/find by pattern": {
-   "ms": 0.0032,
-   "spread": 0.0,
-   "runs": 240
-  },
-  "scene/pipes/box of everything": {
-   "ms": 0.0286,
+   "ms": 0.0031,
    "spread": 0.0003,
    "runs": 240
   },
+  "scene/pipes/box of everything": {
+   "ms": 0.0039,
+   "spread": 0.0001,
+   "runs": 240
+  },
   "scene/pipes/box after a turn": {
-   "ms": 0.3439,
-   "spread": 0.0049,
+   "ms": 0.0729,
+   "spread": 0.0024,
    "runs": 240
   },
   "scene/pipes/fit a camera": {
-   "ms": 0.0742,
-   "spread": 0.0015,
+   "ms": 0.049,
+   "spread": 0.0077,
    "runs": 240
   },
   "scene/pipes/move every part": {
-   "ms": 0.105,
-   "spread": 0.0017,
+   "ms": 0.0731,
+   "spread": 0.005,
    "runs": 240
   },
   "scene/pipes/explode and render": {
-   "ms": 1.2311,
-   "spread": 0.1136,
+   "ms": 0.9955,
+   "spread": 0.254,
    "runs": 240,
    "pixels": 1847436263
   },
   "scene/pipes/save png": {
-   "ms": 2.7586,
-   "spread": 0.1252,
+   "ms": 2.8325,
+   "spread": 1.0448,
    "runs": 240
   },
   "scene/pipes/locate and label": {
-   "ms": 0.0718,
-   "spread": 0.0017,
+   "ms": 0.073,
+   "spread": 0.0085,
    "runs": 240,
    "pixels": 318513842
   },
   "scene/pipes/join four images": {
-   "ms": 2.4347,
-   "spread": 0.0078,
+   "ms": 2.4841,
+   "spread": 0.7259,
    "runs": 240,
    "pixels": 627821237
   },
   "scene/pipes/turntable of 8 views": {
-   "ms": 5.9989,
-   "spread": 0.0869,
+   "ms": 5.4871,
+   "spread": 2.2038,
    "runs": 224,
    "pixels": 780226043
   },
   "scene/plate/load again": {
-   "ms": 0.0162,
-   "spread": 0.0002,
+   "ms": 0.0165,
+   "spread": 0.0003,
    "runs": 240
   },
   "scene/plate/copy": {
-   "ms": 0.0011,
+   "ms": 0.0016,
    "spread": 0.0,
    "runs": 240
   },
@@ -3271,62 +3271,62 @@
    "runs": 240
   },
   "scene/plate/box of everything": {
-   "ms": 0.005,
+   "ms": 0.0037,
    "spread": 0.0001,
    "runs": 240
   },
   "scene/plate/box after a turn": {
-   "ms": 2.5737,
-   "spread": 0.037,
-   "runs": 240
-  },
-  "scene/plate/fit a camera": {
-   "ms": 0.049,
-   "spread": 0.001,
-   "runs": 240
-  },
-  "scene/plate/move every part": {
-   "ms": 0.0179,
+   "ms": 0.1119,
    "spread": 0.0002,
    "runs": 240
   },
+  "scene/plate/fit a camera": {
+   "ms": 0.0485,
+   "spread": 0.0002,
+   "runs": 240
+  },
+  "scene/plate/move every part": {
+   "ms": 0.016,
+   "spread": 0.0001,
+   "runs": 240
+  },
   "scene/plate/explode and render": {
-   "ms": 1.5972,
-   "spread": 0.245,
+   "ms": 1.4403,
+   "spread": 0.0076,
    "runs": 240,
    "pixels": 2573905111
   },
   "scene/plate/save png": {
-   "ms": 3.2845,
-   "spread": 0.0194,
+   "ms": 3.3083,
+   "spread": 0.0151,
    "runs": 240
   },
   "scene/plate/locate and label": {
-   "ms": 0.0724,
-   "spread": 0.0012,
+   "ms": 0.0727,
+   "spread": 0.0011,
    "runs": 240,
    "pixels": 546409655
   },
   "scene/plate/join four images": {
-   "ms": 2.4254,
-   "spread": 0.0085,
+   "ms": 2.4828,
+   "spread": 0.0543,
    "runs": 240,
    "pixels": 532322431
   },
   "scene/plate/turntable of 8 views": {
-   "ms": 9.8324,
-   "spread": 0.0352,
-   "runs": 140,
+   "ms": 10.002,
+   "spread": 0.1795,
+   "runs": 139,
    "pixels": 1489764450
   },
   "scene/scales/load again": {
-   "ms": 0.0165,
-   "spread": 0.0002,
+   "ms": 0.0167,
+   "spread": 0.0013,
    "runs": 240
   },
   "scene/scales/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
+   "ms": 0.0016,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/scales/find by pattern": {
@@ -3335,62 +3335,62 @@
    "runs": 240
   },
   "scene/scales/box of everything": {
-   "ms": 0.0157,
-   "spread": 0.0001,
+   "ms": 0.0038,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/scales/box after a turn": {
-   "ms": 0.0416,
-   "spread": 0.0006,
+   "ms": 0.035,
+   "spread": 0.0023,
    "runs": 240
   },
   "scene/scales/fit a camera": {
-   "ms": 0.0609,
-   "spread": 0.0009,
+   "ms": 0.0494,
+   "spread": 0.0051,
    "runs": 240
   },
   "scene/scales/move every part": {
-   "ms": 0.0504,
-   "spread": 0.0005,
+   "ms": 0.0355,
+   "spread": 0.0019,
    "runs": 240
   },
   "scene/scales/explode and render": {
-   "ms": 1.0004,
-   "spread": 0.0029,
+   "ms": 0.8629,
+   "spread": 0.0861,
    "runs": 240,
    "pixels": 677101521
   },
   "scene/scales/save png": {
-   "ms": 1.9494,
-   "spread": 0.0104,
+   "ms": 1.95,
+   "spread": 0.7864,
    "runs": 240
   },
   "scene/scales/locate and label": {
-   "ms": 0.071,
-   "spread": 0.0028,
+   "ms": 0.0724,
+   "spread": 0.004,
    "runs": 240,
    "pixels": 1763249841
   },
   "scene/scales/join four images": {
-   "ms": 2.4304,
-   "spread": 0.009,
+   "ms": 2.4985,
+   "spread": 0.3823,
    "runs": 240,
    "pixels": 3255181574
   },
   "scene/scales/turntable of 8 views": {
-   "ms": 5.7718,
-   "spread": 0.0147,
-   "runs": 233,
+   "ms": 5.4866,
+   "spread": 1.9204,
+   "runs": 225,
    "pixels": 3847574070
   },
   "scene/shapes/load again": {
-   "ms": 0.0163,
-   "spread": 0.0003,
+   "ms": 0.0166,
+   "spread": 0.0015,
    "runs": 240
   },
   "scene/shapes/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
+   "ms": 0.0016,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/shapes/find by pattern": {
@@ -3399,61 +3399,61 @@
    "runs": 240
   },
   "scene/shapes/box of everything": {
-   "ms": 0.0222,
-   "spread": 0.0006,
+   "ms": 0.0038,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/shapes/box after a turn": {
-   "ms": 0.1299,
-   "spread": 0.0012,
+   "ms": 0.0492,
+   "spread": 0.0607,
    "runs": 240
   },
   "scene/shapes/fit a camera": {
-   "ms": 0.0675,
-   "spread": 0.0019,
+   "ms": 0.0483,
+   "spread": 0.003,
    "runs": 240
   },
   "scene/shapes/move every part": {
-   "ms": 0.0777,
-   "spread": 0.0015,
+   "ms": 0.0541,
+   "spread": 0.003,
    "runs": 240
   },
   "scene/shapes/explode and render": {
-   "ms": 1.0463,
-   "spread": 0.1255,
+   "ms": 0.9276,
+   "spread": 0.0846,
    "runs": 240,
    "pixels": 1737429180
   },
   "scene/shapes/save png": {
-   "ms": 2.6611,
-   "spread": 0.0453,
+   "ms": 2.6797,
+   "spread": 1.2561,
    "runs": 240
   },
   "scene/shapes/locate and label": {
-   "ms": 0.0707,
-   "spread": 0.0032,
+   "ms": 0.072,
+   "spread": 0.0042,
    "runs": 240,
    "pixels": 1071927254
   },
   "scene/shapes/join four images": {
-   "ms": 2.4301,
-   "spread": 0.0585,
+   "ms": 2.492,
+   "spread": 0.4039,
    "runs": 240,
    "pixels": 1440917143
   },
   "scene/shapes/turntable of 8 views": {
-   "ms": 5.8838,
-   "spread": 0.0907,
-   "runs": 226,
+   "ms": 5.34,
+   "spread": 0.3973,
+   "runs": 233,
    "pixels": 260068132
   },
   "scene/spring/load again": {
-   "ms": 0.0164,
-   "spread": 0.0002,
+   "ms": 0.0167,
+   "spread": 0.0004,
    "runs": 240
   },
   "scene/spring/copy": {
-   "ms": 0.0011,
+   "ms": 0.0016,
    "spread": 0.0,
    "runs": 240
   },
@@ -3463,61 +3463,61 @@
    "runs": 240
   },
   "scene/spring/box of everything": {
-   "ms": 0.0156,
-   "spread": 0.0003,
+   "ms": 0.0037,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/spring/box after a turn": {
-   "ms": 0.4085,
-   "spread": 0.0005,
+   "ms": 0.0549,
+   "spread": 0.0031,
    "runs": 240
   },
   "scene/spring/fit a camera": {
-   "ms": 0.0612,
-   "spread": 0.0006,
+   "ms": 0.0488,
+   "spread": 0.0025,
    "runs": 240
   },
   "scene/spring/move every part": {
-   "ms": 0.0502,
-   "spread": 0.001,
+   "ms": 0.0354,
+   "spread": 0.0015,
    "runs": 240
   },
   "scene/spring/explode and render": {
-   "ms": 1.128,
-   "spread": 0.0051,
+   "ms": 0.9489,
+   "spread": 0.066,
    "runs": 240,
    "pixels": 450816669
   },
   "scene/spring/save png": {
-   "ms": 3.9103,
-   "spread": 0.0117,
+   "ms": 3.9623,
+   "spread": 0.9755,
    "runs": 240
   },
   "scene/spring/locate and label": {
-   "ms": 0.0713,
-   "spread": 0.0023,
+   "ms": 0.0722,
+   "spread": 0.018,
    "runs": 240,
    "pixels": 2044435089
   },
   "scene/spring/join four images": {
-   "ms": 2.4209,
-   "spread": 0.0126,
+   "ms": 2.4489,
+   "spread": 0.9005,
    "runs": 240,
    "pixels": 685055719
   },
   "scene/spring/turntable of 8 views": {
-   "ms": 5.7646,
-   "spread": 0.0237,
-   "runs": 232,
+   "ms": 5.3449,
+   "spread": 0.3967,
+   "runs": 236,
    "pixels": 3110602065
   },
   "scene/bell/load again": {
-   "ms": 0.0175,
-   "spread": 0.0,
+   "ms": 0.0179,
+   "spread": 0.0002,
    "runs": 240
   },
   "scene/bell/copy": {
-   "ms": 0.0011,
+   "ms": 0.0016,
    "spread": 0.0,
    "runs": 240
   },
@@ -3527,244 +3527,244 @@
    "runs": 240
   },
   "scene/bell/box of everything": {
-   "ms": 0.0156,
-   "spread": 0.0001,
+   "ms": 0.0038,
+   "spread": 0.0,
    "runs": 240
   },
   "scene/bell/box after a turn": {
-   "ms": 0.1202,
-   "spread": 0.0004,
+   "ms": 0.0453,
+   "spread": 0.0003,
    "runs": 240
   },
   "scene/bell/fit a camera": {
-   "ms": 0.0608,
-   "spread": 0.0005,
+   "ms": 0.0485,
+   "spread": 0.0009,
    "runs": 240
   },
   "scene/bell/move every part": {
-   "ms": 0.05,
-   "spread": 0.0006,
+   "ms": 0.0352,
+   "spread": 0.0004,
    "runs": 240
   },
   "scene/bell/explode and render": {
-   "ms": 1.1228,
-   "spread": 0.0029,
+   "ms": 0.9498,
+   "spread": 0.0106,
    "runs": 240,
    "pixels": 1493863447
   },
   "scene/bell/save png": {
-   "ms": 2.4609,
-   "spread": 0.0883,
+   "ms": 2.4525,
+   "spread": 0.1462,
    "runs": 240
   },
   "scene/bell/locate and label": {
-   "ms": 0.0716,
-   "spread": 0.0016,
+   "ms": 0.0718,
+   "spread": 0.0015,
    "runs": 240,
    "pixels": 512191179
   },
   "scene/bell/join four images": {
-   "ms": 2.4276,
-   "spread": 0.0077,
+   "ms": 2.5062,
+   "spread": 0.013,
    "runs": 240,
    "pixels": 1141614539
   },
   "scene/bell/turntable of 8 views": {
-   "ms": 5.742,
-   "spread": 0.0178,
-   "runs": 232,
+   "ms": 5.4804,
+   "spread": 0.3021,
+   "runs": 238,
    "pixels": 2285651180
   },
   "scene/motor/load again": {
-   "ms": 0.0176,
-   "spread": 0.0002,
+   "ms": 0.0179,
+   "spread": 0.0007,
    "runs": 240
   },
   "scene/motor/copy": {
-   "ms": 0.0011,
-   "spread": 0.0,
-   "runs": 240
-  },
-  "scene/motor/find by pattern": {
-   "ms": 0.0039,
+   "ms": 0.0016,
    "spread": 0.0001,
    "runs": 240
   },
+  "scene/motor/find by pattern": {
+   "ms": 0.004,
+   "spread": 0.0,
+   "runs": 240
+  },
   "scene/motor/box of everything": {
-   "ms": 0.0099,
-   "spread": 0.0004,
+   "ms": 0.004,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/motor/box after a turn": {
-   "ms": 5.2891,
-   "spread": 0.0169,
+   "ms": 0.2609,
+   "spread": 0.0196,
    "runs": 240
   },
   "scene/motor/fit a camera": {
-   "ms": 0.0551,
-   "spread": 0.0011,
+   "ms": 0.0493,
+   "spread": 0.0007,
    "runs": 240
   },
   "scene/motor/move every part": {
-   "ms": 0.1191,
-   "spread": 0.0011,
+   "ms": 0.1015,
+   "spread": 0.0031,
    "runs": 240
   },
   "scene/motor/explode and render": {
-   "ms": 1.9485,
-   "spread": 0.0091,
+   "ms": 1.6825,
+   "spread": 0.0662,
    "runs": 240,
    "pixels": 1733545937
   },
   "scene/motor/save png": {
-   "ms": 2.3521,
-   "spread": 0.1326,
+   "ms": 2.4297,
+   "spread": 0.1238,
    "runs": 240
   },
   "scene/motor/locate and label": {
-   "ms": 0.0704,
-   "spread": 0.0027,
+   "ms": 0.0732,
+   "spread": 0.002,
    "runs": 240,
    "pixels": 993434443
   },
   "scene/motor/join four images": {
-   "ms": 2.4171,
-   "spread": 0.0207,
+   "ms": 2.4415,
+   "spread": 0.1291,
    "runs": 240,
    "pixels": 3667958324
   },
   "scene/motor/turntable of 8 views": {
-   "ms": 11.3821,
-   "spread": 0.1247,
-   "runs": 120,
+   "ms": 11.1795,
+   "spread": 0.5554,
+   "runs": 122,
    "pixels": 434046947
   },
   "scene/odrive/load again": {
-   "ms": 0.0191,
+   "ms": 0.0197,
    "spread": 0.0001,
    "runs": 240
   },
   "scene/odrive/copy": {
-   "ms": 0.0017,
+   "ms": 0.0025,
    "spread": 0.0,
    "runs": 240
   },
   "scene/odrive/find by pattern": {
-   "ms": 0.0686,
-   "spread": 0.0014,
+   "ms": 0.0682,
+   "spread": 0.002,
    "runs": 240
   },
   "scene/odrive/box of everything": {
-   "ms": 0.0359,
-   "spread": 0.0016,
+   "ms": 0.0108,
+   "spread": 0.0004,
    "runs": 240
   },
   "scene/odrive/box after a turn": {
-   "ms": 3.9437,
-   "spread": 0.0145,
+   "ms": 1.9657,
+   "spread": 0.0068,
    "runs": 240
   },
   "scene/odrive/fit a camera": {
-   "ms": 0.0817,
-   "spread": 0.0015,
+   "ms": 0.056,
+   "spread": 0.0008,
    "runs": 240
   },
   "scene/odrive/move every part": {
-   "ms": 3.0347,
-   "spread": 0.0346,
+   "ms": 2.662,
+   "spread": 0.0253,
    "runs": 240
   },
   "scene/odrive/explode and render": {
-   "ms": 4.9888,
-   "spread": 0.0453,
+   "ms": 4.3537,
+   "spread": 0.021,
    "runs": 240,
    "pixels": 2775185034
   },
   "scene/odrive/save png": {
-   "ms": 3.0016,
-   "spread": 0.0336,
+   "ms": 2.99,
+   "spread": 0.0282,
    "runs": 240
   },
   "scene/odrive/locate and label": {
-   "ms": 0.0717,
-   "spread": 0.0017,
+   "ms": 0.0722,
+   "spread": 0.0011,
    "runs": 240,
    "pixels": 1772547438
   },
   "scene/odrive/join four images": {
-   "ms": 2.4253,
-   "spread": 0.0275,
+   "ms": 2.43,
+   "spread": 0.0062,
    "runs": 240,
    "pixels": 4030130138
   },
   "scene/odrive/turntable of 8 views": {
-   "ms": 10.7018,
-   "spread": 0.0323,
-   "runs": 128,
+   "ms": 10.1191,
+   "spread": 0.037,
+   "runs": 139,
    "pixels": 2714141608
   },
   "scene/zeno-iv/load again": {
-   "ms": 0.0183,
-   "spread": 0.0005,
+   "ms": 0.0188,
+   "spread": 0.0001,
    "runs": 240
   },
   "scene/zeno-iv/copy": {
-   "ms": 0.0014,
+   "ms": 0.0021,
    "spread": 0.0,
    "runs": 240
   },
   "scene/zeno-iv/find by pattern": {
    "ms": 0.035,
-   "spread": 0.0004,
+   "spread": 0.0009,
    "runs": 240
   },
   "scene/zeno-iv/box of everything": {
-   "ms": 0.0218,
-   "spread": 0.0004,
-   "runs": 240
-  },
-  "scene/zeno-iv/box after a turn": {
-   "ms": 2.6529,
-   "spread": 0.0069,
-   "runs": 240
-  },
-  "scene/zeno-iv/fit a camera": {
-   "ms": 0.0678,
+   "ms": 0.0072,
    "spread": 0.0003,
    "runs": 240
   },
+  "scene/zeno-iv/box after a turn": {
+   "ms": 0.5474,
+   "spread": 0.0109,
+   "runs": 240
+  },
+  "scene/zeno-iv/fit a camera": {
+   "ms": 0.0527,
+   "spread": 0.0042,
+   "runs": 240
+  },
   "scene/zeno-iv/move every part": {
-   "ms": 1.51,
-   "spread": 0.0117,
+   "ms": 1.3333,
+   "spread": 0.0414,
    "runs": 240
   },
   "scene/zeno-iv/explode and render": {
-   "ms": 3.2911,
-   "spread": 0.0076,
+   "ms": 2.9367,
+   "spread": 0.0787,
    "runs": 240,
    "pixels": 3456370805
   },
   "scene/zeno-iv/save png": {
-   "ms": 3.0176,
-   "spread": 0.008,
+   "ms": 3.0044,
+   "spread": 0.1294,
    "runs": 240
   },
   "scene/zeno-iv/locate and label": {
-   "ms": 0.0722,
-   "spread": 0.0013,
+   "ms": 0.0736,
+   "spread": 0.0021,
    "runs": 240,
    "pixels": 1772256341
   },
   "scene/zeno-iv/join four images": {
-   "ms": 2.403,
-   "spread": 0.0667,
+   "ms": 2.461,
+   "spread": 0.0928,
    "runs": 240,
    "pixels": 1375073092
   },
   "scene/zeno-iv/turntable of 8 views": {
-   "ms": 9.5441,
-   "spread": 0.0267,
-   "runs": 145,
+   "ms": 9.0485,
+   "spread": 0.3715,
+   "runs": 150,
    "pixels": 2048679534
   }
  }
