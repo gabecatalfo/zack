@@ -66,15 +66,14 @@ def posed(rest, angles):
 
 
 def reach(x, y, z):
-    """The joint angles that hold the gripper, pointing down, at (x, y, z)."""
-    r = np.sqrt(x * x + y * y - 45 * 45)
-    j1 = np.degrees(np.arctan2(y, x) - np.arctan2(45, r))
-    a, b = np.meshgrid(np.radians(np.arange(-40, 100, 0.2)), np.radians(np.arange(-100, 130, 0.2)), indexing="ij")
-    miss = np.hypot(300 * np.sin(a) + 335 * np.cos(a + b) - r,
-                    165 + 300 * np.cos(a) - 335 * np.sin(a + b) - (z + 121))
-    miss[np.sin(b) < 0] = np.inf  # keep the elbow up
-    best = np.unravel_index(np.argmin(miss), miss.shape)
-    j2, j3 = np.degrees(a[best]), np.degrees(b[best])
+    """The joint angles that hold the gripper, pointing down, at (x, y, z).
+    The upper arm is 300 long and the forearm 335, and the elbow stays up."""
+    r, h = np.sqrt(x * x + y * y - 45 * 45), z + 123 - 165     # out and up from the shoulder to the wrist
+    j1 = np.arctan2(y, x) - np.arctan2(45, r)
+    far = np.hypot(r, h)
+    j2 = np.arctan2(r, h) - np.arccos((300 ** 2 + far ** 2 - 335 ** 2) / (2 * 300 * far))
+    j3 = np.arctan2(300 * np.cos(j2) - h, r - 300 * np.sin(j2)) - j2
+    j1, j2, j3 = np.degrees((j1, j2, j3))
     return np.array((j1, j2, j3, 90 - j2 - j3))
 
 
@@ -88,7 +87,7 @@ def along(keys, count):
     return out
 
 
-def trail(scenes, camera, size, fade=(0.3, 0.65)):
+def trail(scenes, camera, size, fade=(0.45, 0.7)):
     """One picture of a motion: the last scene solid, the earlier ones fading
     back. Each scene is rendered whole, so what stands in front of the robot
     hides it in every one, and each picture is laid over the ones before it."""
@@ -117,10 +116,10 @@ def pick_and_place():
     def lifted(pose, lift):
         return pose + (0, -lift, -0.2 * lift, 1.2 * lift)
     keys = [pick, lifted(pick, 25), lifted(place, 28), lifted(place, 6)]
-    scenes = [posed(rest, angles) for angles in along(keys, 7)]
+    scenes = [posed(rest, angles) for angles in along(keys, 4)]
     low = np.min([scene.low for scene in scenes], axis=0)
     high = np.max([scene.high for scene in scenes], axis=0)
-    camera = closer(zack.Camera.fit((low, high), view=(1.0, 0.12, 0.5), margin=0.02), 0.92)
+    camera = closer(zack.Camera.fit((low, high), view=(1.0, 0.12, 0.5), margin=0.03), 0.98)
     return trail(scenes, camera, (1600, 860))
 
 

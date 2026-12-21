@@ -569,6 +569,28 @@ def actuator(place, label, r, motor_r, motor_l, gap=10.0):
     ])
 
 
+def packages(places, label):
+    """Taped and labeled 70 mm cartons, one at each of `places`, as one group."""
+    turn = Rot(0, 0, 90)
+    card = [Box(70, 70, 70) - Pos(0, 0, 35) * Box(70.2, 0.8, 0.8) - Pos(0, 0, -35) * Box(70.2, 0.8, 0.8)
+            - Pos(0, 35, 30) * Box(22, 3, 7) - Pos(0, -35, 30) * Box(22, 3, 7)]      # flap seams and hand holes
+    tape = [Pos(0, 0, 35.2) * Box(70.8, 13, 0.4), Pos(35.2, 0, 26) * Box(0.4, 13, 18), Pos(-35.2, 0, 26) * Box(0.4, 13, 18)]
+    sticker = Pos(35.2, 12, -8) * Box(0.4, 34, 26)
+    bars, y = [], -1.0
+    for wide in (1.2, 0.6, 1.8, 0.6, 1.2, 2.4, 0.6, 1.2, 0.6, 1.8, 1.2, 0.6, 2.4):
+        bars.append(Pos(35.5, y + wide / 2, -12) * Box(0.3, wide, 11))
+        y += wide + 0.7
+    lines = [Pos(35.5, 9 + 4 * k, 0.5 - 3.2 * k) * Box(0.3, 20 + 8 * k, 1.4) for k in range(2)]
+    head = Rot(90, 0, 0) * extrude(Polygon((-6, 0), (6, 0), (0, 8), align=None), 0.4)
+    arrows = [Pos(x, -35, -22) * shape for x in (14, 27) for shape in (Pos(0, -0.2, 6) * Box(4, 0.4, 12), Pos(0, 0, 12) * head)]
+    under = [Pos(21, -35.2, -29) * Box(22, 0.4, 1.6)]
+    ink = bars + lines + arrows + under + [turn * turn * shape for shape in arrows + under]
+    pieces = (("cardboard", (0.78, 0.6, 0.38), card), ("tape", (0.9, 0.82, 0.62), tape),
+              ("labels", (0.95, 0.95, 0.93), [sticker]), ("print", (0.2, 0.14, 0.09), ink))
+    return group(label, [part(fused([place * shape for place in places for shape in shapes]), name, color)
+                         for name, color, shapes in pieces])
+
+
 def robot():
     """A six-axis arm in its zero pose, upright and reaching along +X, in a
     small work cell. Each joint nests everything after it, so turning `j1/j2`
@@ -660,12 +682,11 @@ def robot():
     slats = fused([Pos(0, 480 + dy, 26) * Box(300, 44, 8) for dy in (-110, -55, 0, 55, 110)]
                   + [Pos(dx, 480, 11) * Box(30, 264, 22) for dx in (-130, 0, 130)])
     pallet = part(slats, "pallet", (0.72, 0.56, 0.36))
-    cardboard = (0.78, 0.6, 0.38)
-    stack = part(fused([Pos(dx, 480 + dy, 65 + 72 * level) * Box(70, 70, 70)
-                        for dx, dy, level in ((-90, -70, 0), (0, -70, 0), (90, -70, 0), (-90, 15, 0), (90, 15, 0),
-                                              (-90, -70, 1))]), "stacked crates", cardboard)
-    waiting = part(fused([Pos(520, y, 154) * Box(70, 70, 70) for y in (-330, -170)]), "waiting crates", cardboard)
-    crate = part(Box(70, 70, 70), "crate", cardboard)
+    stacked = [Pos(dx, 480 + dy, 65 + 72 * level) for dx, dy, level in
+               ((-90, -70, 0), (0, -70, 0), (90, -70, 0), (-90, 15, 0), (90, 15, 0), (-90, -70, 1))]
+    stack = packages(stacked, "stacked crates")
+    waiting = packages([Pos(520, y, 154) for y in (-330, -170)], "waiting crates")
+    crate = packages([Pos(0, 0, 0)], "crate")
     return group("robot", [base, j1, group("cell", [floor, conveyor, pallet, stack, waiting]), crate])
 
 

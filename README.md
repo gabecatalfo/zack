@@ -234,7 +234,7 @@ PNG files are written with Python's standard library. build123d is not required;
 
 ![Six of the example files: a jet engine cut open, a radial engine, a quadcopter, a gearbox with a see-through case, a single-board computer and an enclosure](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gallery.png)
 
-Every picture in this README is rendered by `tools/make_pictures.py` from these files. The one at the top is seven renders of the robot, posed by turning its joints, blended with NumPy.
+Every picture in this README is rendered by `tools/make_pictures.py` from these files. The one at the top is four renders of the robot, posed by turning its joints, blended with NumPy.
 
 | File | Size | What it is for |
 |---|---|---|
@@ -255,7 +255,7 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `far.step` | 28 KB | A small assembly two thousand kilometers from the origin |
 | `instances.step` | 43 KB | One shape used twelve times over, as CAD systems write it |
 | `loose.step` | 34 KB | Things that are not solids: a lone face, a wire, an open shell |
-| `robot.step` | 12.9 MB | A six-axis arm in a work cell: joints nested for posing, and three actuators with every piece a part |
+| `robot.step` | 17.5 MB | A six-axis arm in a work cell: joints nested for posing, and three actuators with every piece a part |
 | `turbofan.step` | 1.3 MB | A jet engine: twisted blades, twelve bladed stages, a nacelle to cut away |
 | `radial.step` | 380 KB | A seven-cylinder radial engine with cooling fins and a propeller |
 | `drone.step` | 900 KB | A quadcopter: frame, motors, propellers, battery, camera |
