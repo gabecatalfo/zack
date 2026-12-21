@@ -38,7 +38,7 @@ render time was a whole number of 1.3 ms sleeps, which is also why the same
 render took 2 ms in one run and 4 in the next. With it gone, timings repeat to
 within a few percent, and the quickest and the typical time are nearly the same.
 
-## Done since 0.3.1
+## Done in 0.3.2
 
 178 of 672 benchmark tests faster, none slower, no picture changed, and 80
 fewer lines.
