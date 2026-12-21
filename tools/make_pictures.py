@@ -3,7 +3,7 @@
     python tools/make_pictures.py
 
 Every picture is made with the calls the README describes, and NumPy to join
-or blend the results. The backgrounds are transparent.
+or blend the results. The backgrounds are transparent, except in the animation.
 """
 
 import sys
@@ -123,6 +123,31 @@ def pick_and_place():
     return trail(scenes, camera, (1600, 860))
 
 
+def pick_and_place_motion():
+    """The same move as an animation: out to the pallet with a crate, and back
+    for the next one."""
+    rest = cell()
+    pick, place = reach(-10, -520, 154), reach(0, 410, 209)
+    def lifted(pose, lift):
+        return pose + (0, -lift, -0.2 * lift, 1.2 * lift)
+    keys = [pick, lifted(pick, 25), lifted(place, 28), place]
+    eased = [3 * t * t - 2 * t ** 3 for t in np.linspace(0, 1, 34)]      # slow at both ends
+    path = np.array(along(keys, 200))
+    out = [path[round(t * 199)] for t in eased]
+    carried = [posed(rest, angles) for angles in out]
+    set_down = carried[-1]["crate"].matrix
+    empty = []
+    for angles in out[::-1]:
+        scene = posed(rest, angles)
+        scene["crate"].matrix = set_down
+        empty.append(scene)
+    scenes = carried + [carried[-1]] * 6 + empty + [carried[0]] * 6
+    low = np.min([scene.low for scene in carried], axis=0)
+    high = np.max([scene.high for scene in carried], axis=0)
+    camera = closer(zack.Camera.fit((low, high), view=(1.0, 0.12, 0.5), margin=0.03), 0.8)
+    return [zack.render(scene, camera=camera, size=(800, 430)) for scene in scenes]
+
+
 def robot_views():
     """The robot whole, and cut in half to show what is inside."""
     size, view = (1000, 760), (0.75, -1.2, 0.45)
@@ -197,13 +222,14 @@ def gallery():
 
 
 if __name__ == "__main__":
-    for make in (pick_and_place, robot_views, actuator, gallery):
+    for make in (pick_and_place, pick_and_place_motion, robot_views, actuator, gallery):
         if sys.argv[1:] and make.__name__ not in sys.argv[1:]:
             continue
         start = time.perf_counter()
-        image = make()
+        made = make()
+        frames = made if isinstance(made, list) else [made]
+        path = OUT / f"{make.__name__.replace('_', '-')}.{'gif' if isinstance(made, list) else 'png'}"
+        zack.animate(frames, path, fps=25) if isinstance(made, list) else made.save(path)
         took = time.perf_counter() - start
-        path = OUT / f"{make.__name__.replace('_', '-')}.png"
-        image.save(path)
-        print(f"{path.relative_to(ROOT)}  {image.size[0]}x{image.size[1]}  "
+        print(f"{path.relative_to(ROOT)}  {frames[0].size[0]}x{frames[0].size[1]}  "
               f"{path.stat().st_size / 1024:.0f} KB  {took:.2f} s")

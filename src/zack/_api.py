@@ -1,11 +1,13 @@
 """The public API: parts that hold the scene, and render() that takes the picture."""
 
+import os
+
 import numpy as np
 
 from . import _core, _image
 from . import _core as core
 
-__all__ = ["load", "render", "translate", "rotate", "Camera", "Image", "Part", "Parts",
+__all__ = ["load", "render", "animate", "translate", "rotate", "Camera", "Image", "Part", "Parts",
            "PartNotFound"]
 
 translate = core.translate
@@ -457,6 +459,27 @@ class Image(_image.Image):
                 self.pixels[y0:y1, x0:x1][mask[y0 - y:y1 - y, x0 - x:x1 - x]] = rgba
             x += 6 * scale
         return self
+
+
+def animate(frames, path, fps=20):
+    """Write images as one GIF that plays them in order, `fps` a second, and loops.
+
+    The frames must be the same size. They share a palette of 255 colors, so
+    shading is a little coarser than in a PNG."""
+    try:
+        frames = [frame if isinstance(frame, _image.Image) else Image(frame) for frame in frames]
+    except TypeError:
+        raise TypeError("frames must be a list of images") from None
+    if not frames:
+        raise ValueError("frames must hold at least one image")
+    sizes = {frame.size for frame in frames}
+    if len(sizes) > 1:
+        raise ValueError(f"the frames must all be the same size, got {sorted(sizes)}")
+    if isinstance(fps, bool) or not isinstance(fps, (int, float, np.integer, np.floating)) or not 0 < fps <= 50:
+        raise ValueError(f"fps must be a number above 0 and up to 50, which is as fast as a GIF plays, got {fps!r}")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(_image.gif([frame.pixels for frame in frames], fps))
 
 
 # ------------------------------------------------------------------ render

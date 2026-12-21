@@ -11,7 +11,7 @@ zack.render(parts).save("motor.png")
 
 ![A robot arm carries a crate from a conveyor to a pallet, the poses it came through fading out behind it](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place.png)
 
-zack loads a 3D model and renders it to PNG images. There is no window and no CAD application.
+zack loads a 3D model and renders it to PNG images, or to an animated GIF. There is no window and no CAD application.
 
 zack provides building blocks, not presets. The scene is a set of parts, and everything about a part is a number you can read and set. There is no built-in exploded view or contact sheet: a script, or an LLM, composes those from the calls below.
 
@@ -117,6 +117,7 @@ Pass one camera to several renders to keep the framing fixed while the parts cha
 | `zack.Image(pixels)` | An image from an array, for example several renders joined with `np.hstack` |
 | `image.locate(point)` | The pixel `(x, y)` where a point in the model appears. An `(N, 3)` array of points gives an `(N, 2)` array of pixels |
 | `image.text(string, position, color=(0.15, 0.15, 0.15), scale=3)` | Draw a label with its top-left corner at a pixel |
+| `zack.animate(frames, path, fps=20)` | Write a list of same-sized images as one looping GIF |
 
 ## Examples
 
@@ -191,6 +192,18 @@ for lift in (0, 10, 20, 30):
 zack.Image(np.hstack([frame.pixels for frame in frames])).save("lift.png")
 ```
 
+Or play the same frames as an animation:
+
+```python
+zack.animate(frames, "lift.gif", fps=10)
+```
+
+A GIF holds 255 colors, so its shading is a little coarser than a PNG's. Frames with a transparent background stay transparent.
+
+![The robot arm carries a crate to the pallet and goes back for the next](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place-motion.gif)
+
+This one is 80 frames of the robot in `examples/robot.step`, each posed by turning its joints. Rendering them and writing the GIF takes about a second.
+
 Label a part where it appears in the picture:
 
 ```python
@@ -262,7 +275,7 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `computer.step` | 5.6 MB | A single-board computer laid out like a Raspberry Pi 5: chips, hollow sockets, a 40-pin header, 220 small components |
 | `watch.step` | 12.4 MB | A mechanical watch movement: barrel, a train of wheels, escapement, balance, jeweled bridges |
 
-About 410 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
+About 420 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
 
 ```bash
 pip install -e ".[dev]"

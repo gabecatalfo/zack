@@ -1,4 +1,4 @@
-"""Pixels and PNG writing, with NumPy and zlib only."""
+"""Pixels, and PNG and GIF writing, with NumPy and zlib only."""
 
 import os
 import struct
@@ -98,3 +98,108 @@ def png(pixels):
     header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", _deflate(rows))
             + chunk(b"IEND", b""))
+
+
+# ------------------------------------------------------------------- GIF
+def _palette(colors, counts, size):
+    """Up to `size` colors that stand for `colors`, an (N, 3) array seen
+    `counts` times each: median cut, which keeps splitting the busiest box of
+    colors in two along its longest side."""
+    boxes = [np.arange(len(colors))]
+    while len(boxes) < size:
+        spread = [(counts[box].sum() * np.ptp(colors[box], axis=0).max(), i) for i, box in enumerate(boxes)]
+        weight, i = max(spread)
+        if weight == 0:                       # every box holds one color
+            break
+        box = boxes.pop(i)
+        side = np.ptp(colors[box], axis=0).argmax()
+        box = box[np.argsort(colors[box, side], kind="stable")]
+        half = np.searchsorted(np.cumsum(counts[box]), counts[box].sum() / 2)
+        cut = min(max(half, 0) + 1, len(box) - 1)
+        while cut < len(box) - 1 and colors[box[cut], side] == colors[box[cut - 1], side]:
+            cut += 1                          # never split one value of the side across two boxes
+        if colors[box[cut], side] == colors[box[0], side]:
+            cut = np.argmax(colors[box, side] != colors[box[0], side])
+        boxes += [box[:cut], box[cut:]]
+    return np.array([np.average(colors[box], axis=0, weights=counts[box]) for box in boxes]).round().astype(np.uint8)
+
+
+def _lzw(indices, clear=256):
+    """GIF's LZW compression of a run of 8-bit palette indices, as bytes."""
+    codes, widths = [clear], [9]
+    table, size, width = {}, clear + 2, 9
+    data = indices.tobytes()
+    prefix = data[0]
+    for byte in data[1:]:
+        key = (prefix << 8) | byte
+        found = table.get(key)
+        if found is not None:
+            prefix = found
+            continue
+        codes.append(prefix)
+        widths.append(width)
+        prefix = byte
+        if size == 4096:                      # the table is full: start again
+            codes.append(clear)
+            widths.append(width)
+            table, size, width = {}, clear + 2, 9
+            continue
+        table[key] = size
+        if size == 1 << width:
+            width += 1
+        size += 1
+    codes += [prefix, clear + 1]
+    widths += [width, width]
+    codes, widths = np.array(codes, np.uint32), np.array(widths)
+    bits = (codes[:, None] >> np.arange(12, dtype=np.uint32)) & 1    # each code, low bit first
+    return np.packbits(bits[np.arange(12) < widths[:, None]].astype(np.uint8), bitorder="little").tobytes()
+
+
+def gif(frames, fps):
+    """Encode same-sized (height, width, 4) uint8 RGBA frames as a looping GIF.
+
+    All frames share one palette of up to 255 colors. Pixels under half opaque
+    are transparent, and the rest are drawn as over white. When nothing is
+    transparent, each frame after the first holds only what changed."""
+    height, width = frames[0].shape[:2]
+    clear = any((frame[:, :, 3] < 128).any() for frame in frames)
+
+    def bins(frame):  # each pixel over white, as 5 bits a channel packed in one number
+        alpha = frame[:, :, 3:].astype(np.uint16)
+        rgb = ((frame[:, :, :3] * alpha + 255 * (255 - alpha) + 127) // 255).astype(np.uint16) >> 3
+        return (rgb[:, :, 0] << 10) | (rgb[:, :, 1] << 5) | rgb[:, :, 2]
+
+    binned = [bins(frame) for frame in frames]
+    counts = np.zeros(1 << 15, np.int64)
+    for frame, packed in zip(frames, binned):
+        counts += np.bincount(packed[frame[:, :, 3] >= 128], minlength=1 << 15)
+    seen = np.flatnonzero(counts)
+    if not len(seen):
+        seen = np.array([0x7fff])
+    colors = np.column_stack([seen >> 10, (seen >> 5) & 31, seen & 31]).astype(np.int32) * 8 + 4
+    palette = _palette(colors, np.maximum(counts[seen], 1), 255)
+    nearest = np.zeros(1 << 15, np.uint8)
+    nearest[seen] = ((colors[:, None, :] - palette[None].astype(np.int32)) ** 2).sum(axis=2).argmin(axis=1)
+
+    table = np.zeros((256, 3), np.uint8)
+    table[:len(palette)] = palette
+    delay = max(2, round(100 / fps))
+    out = [b"GIF89a", struct.pack("<HHBBB", width, height, 0xF7, 0, 0), table.tobytes(),
+           b"\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"]            # loop forever
+    shown = None
+    for frame, packed in zip(frames, binned):
+        indexed = nearest[packed]
+        indexed[frame[:, :, 3] < 128] = 255
+        x0, y0, x1, y1, piece = 0, 0, width, height, indexed
+        if shown is not None and not clear:   # keep only what changed, as a box of pixels
+            changed = indexed != shown
+            rows, columns = np.flatnonzero(changed.any(axis=1)), np.flatnonzero(changed.any(axis=0))
+            y0, y1, x0, x1 = (rows[0], rows[-1] + 1, columns[0], columns[-1] + 1) if len(rows) else (0, 1, 0, 1)
+            piece = np.where(changed, indexed, 255)[y0:y1, x0:x1]
+        shown = indexed
+        data = _lzw(np.ascontiguousarray(piece))
+        out += [struct.pack("<BBBBHBB", 0x21, 0xF9, 4, 0x09 if clear else 0x05, delay, 255, 0),
+                struct.pack("<BHHHHB", 0x2C, x0, y0, x1 - x0, y1 - y0, 0), b"\x08"]
+        out += [bytes([len(data[i:i + 255])]) + data[i:i + 255] for i in range(0, len(data), 255)]
+        out.append(b"\x00")
+    return b"".join(out) + b"\x3b"

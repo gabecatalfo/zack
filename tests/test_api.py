@@ -16,7 +16,7 @@ from conftest import EXAMPLES, MESH, WHITE, drawn, load, pixel
 # ------------------------------------------------------------- the surface
 def test_public_names():
     assert sorted(n for n in dir(zack) if not n.startswith("_")) == [
-        "Camera", "Image", "Part", "PartNotFound", "Parts", "load", "render", "rotate", "translate"]
+        "Camera", "Image", "Part", "PartNotFound", "Parts", "animate", "load", "render", "rotate", "translate"]
     assert zack.__version__.count(".") == 2
 
 
@@ -720,3 +720,77 @@ def test_boxes_of_moved_and_turned_parts_agree_with_the_vertices():
     assert parts.low == pytest.approx(np.min([p.low for p in parts], axis=0))
     inside = drawn(zack.render(parts, size=(400, 300)))
     assert inside.any() and not inside[0].any() and not inside[-1].any()       # still framed
+
+
+# ---------------------------------------------------------------- animate
+def flat(color, size=(40, 30)):
+    return zack.Image(np.full((size[1], size[0], 4), color, np.uint8))
+
+
+def test_animate_writes_a_gif_that_plays_the_frames_back(tmp_path):
+    from conftest import read_gif
+    colors = [(200, 30, 30, 255), (30, 200, 30, 255), (30, 30, 200, 255)]
+    frames = [flat(color) for color in colors]
+    frames[1].pixels[5:10, 8:20] = (250, 250, 0, 255)            # a patch, so a frame holds two colors
+    zack.animate(frames, tmp_path / "deep" / "three.gif", fps=10)
+    played, delays = read_gif(tmp_path / "deep" / "three.gif")
+    assert delays == [10, 10, 10]                                # hundredths of a second
+    for frame, back in zip(frames, played):
+        assert np.abs(back.astype(int) - frame.pixels).max() <= 4    # colors are kept to 5 bits a channel
+
+
+def test_animate_keeps_only_what_changed_between_frames(tmp_path):
+    from conftest import read_gif
+    rng = np.random.default_rng(1)
+    noise = rng.integers(0, 255, (120, 160, 3)).astype(np.uint8) // 64 * 64       # 64 colors, hard to compress
+    still = zack.Image(noise)
+    moved = zack.Image(noise)
+    moved.pixels[50:60, 70:90, :3] = 255
+    zack.animate([still] * 10, tmp_path / "still.gif")
+    zack.animate([still, moved] * 5, tmp_path / "moved.gif")
+    one = os.path.getsize(tmp_path / "still.gif")
+    zack.animate([still], tmp_path / "one.gif")
+    assert one - os.path.getsize(tmp_path / "one.gif") < 400     # nine frames in which nothing changed cost almost nothing
+    played, _ = read_gif(tmp_path / "moved.gif")
+    assert len(played) == 10 and (played[1][50:60, 70:90, :3] > 250).all() and (played[2] == played[0]).all()
+
+
+def test_animate_keeps_a_transparent_background(tmp_path):
+    from conftest import read_gif
+    parts = zack.load(EXAMPLES / "bracket.step")
+    frames = []
+    for degrees in (0, 30, 60):
+        turned = parts.copy()
+        turned.matrix = zack.rotate("z", degrees)
+        frames.append(zack.render(turned, size=(200, 150), background=None))
+    zack.animate(frames, tmp_path / "turn.gif")
+    played, _ = read_gif(tmp_path / "turn.gif")
+    for frame, back in zip(frames, played):
+        assert ((back[:, :, 3] == 255) == (frame.pixels[:, :, 3] >= 128)).all()
+        solid = frame.pixels[:, :, 3] == 255
+        assert np.abs(back[solid].astype(int) - frame.pixels[solid]).mean() < 6   # 255 colors for the whole animation
+
+
+def test_animate_handles_more_colors_than_a_gif_holds(tmp_path):
+    from conftest import read_gif
+    y, x = np.mgrid[0:256, 0:256]
+    sweep = zack.Image(np.dstack([x, y, 255 - x]).astype(np.uint8))             # tens of thousands of colors
+    zack.animate([sweep], tmp_path / "sweep.gif")
+    (back,), _ = read_gif(tmp_path / "sweep.gif")
+    assert np.abs(back[:, :, :3].astype(int) - sweep.pixels[:, :, :3]).mean() < 12
+
+
+def test_animate_refuses_what_it_cannot_write(tmp_path):
+    path = tmp_path / "no.gif"
+    with pytest.raises(ValueError, match="at least one"):
+        zack.animate([], path)
+    with pytest.raises(ValueError, match="same size"):
+        zack.animate([flat((0, 0, 0, 255)), flat((0, 0, 0, 255), (41, 30))], path)
+    for fps in (0, -5, 60, "fast", True, None):
+        with pytest.raises(ValueError, match="fps"):
+            zack.animate([flat((0, 0, 0, 255))], path, fps=fps)
+    with pytest.raises(TypeError, match="list of images"):
+        zack.animate(5, path)
+    with pytest.raises(ValueError, match="pixels"):
+        zack.animate(["not an image"], path)
+    assert not path.exists()
