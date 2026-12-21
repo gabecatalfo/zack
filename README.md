@@ -11,7 +11,7 @@ zack.render(parts).save("motor.png")
 
 ![A robot arm carries a crate from a conveyor to a pallet, the poses it came through fading out behind it](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place.png)
 
-zack loads a 3D model and renders it to PNG images, or to an animated GIF. There is no window and no CAD application.
+zack loads a 3D model and renders it to PNG images, or to an animation: a GIF, an animated PNG or a video. There is no window and no CAD application.
 
 zack provides building blocks, not presets. The scene is a set of parts, and everything about a part is a number you can read and set. There is no built-in exploded view or contact sheet: a script, or an LLM, composes those from the calls below.
 
@@ -117,7 +117,7 @@ Pass one camera to several renders to keep the framing fixed while the parts cha
 | `zack.Image(pixels)` | An image from an array, for example several renders joined with `np.hstack` |
 | `image.locate(point)` | The pixel `(x, y)` where a point in the model appears. An `(N, 3)` array of points gives an `(N, 2)` array of pixels |
 | `image.text(string, position, color=(0.15, 0.15, 0.15), scale=3)` | Draw a label with its top-left corner at a pixel |
-| `zack.animate(frames, path, fps=20)` | Write a list of same-sized images as one looping GIF |
+| `zack.animate(frames, path, fps=20)` | Write a list of same-sized images as one animation: `.gif`, `.png` or a video such as `.mp4` |
 
 ## Examples
 
@@ -198,7 +198,15 @@ Or play the same frames as an animation:
 zack.animate(frames, "lift.gif", fps=10)
 ```
 
-A GIF holds 255 colors, so its shading is a little coarser than a PNG's. Frames with a transparent background stay transparent.
+The end of the file's name picks the format:
+
+| Name | What is written |
+|---|---|
+| `.gif` | A looping GIF, which plays anywhere. It holds 255 colors, so its shading is a little coarser than a PNG's. A transparent background stays transparent |
+| `.png` | A looping animated PNG. Nothing is lost: every color and all transparency are kept. It is the quickest to write and plays in every current browser, but the file is larger than a GIF |
+| `.mp4`, `.mov`, `.webm`, `.mkv` | A video, written by the `ffmpeg` program, which must be installed. A video has no transparency, so the frames are drawn over white |
+
+A GIF and an animated PNG need nothing beyond zack.
 
 ![One robot arm stacks crates in twos on a belt, and a second wraps each stack as a turntable spins it, in a loop](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/pick-and-place-motion.gif)
 
@@ -275,7 +283,7 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `computer.step` | 5.6 MB | A single-board computer laid out like a Raspberry Pi 5: chips, hollow sockets, a 40-pin header, 220 small components |
 | `watch.step` | 12.4 MB | A mechanical watch movement: barrel, a train of wheels, escapement, balance, jeweled bridges |
 
-About 420 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
+About 430 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
 
 ```bash
 pip install -e ".[dev]"

@@ -89,3 +89,48 @@ def read_gif(path):
         frames.append(canvas.copy())
         delays.append(delay)
     return frames, delays
+
+
+def read_apng(path):
+    """The frames of an animated PNG as zack writes it, (height, width, 4) arrays, and the delay of
+    the last frame as (numerator, denominator) of a second."""
+    import struct
+    import zlib
+    import numpy as np
+    data = Path(path).read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    at, frames, canvas, box, packed, sequence = 8, [], None, None, b"", 0
+
+    def show():
+        if box is not None:
+            wide, high, x, y, over = box
+            rows = np.frombuffer(zlib.decompress(packed), np.uint8).reshape(high, 1 + 4 * wide)
+            piece, region = rows[:, 1:].reshape(high, wide, 4), canvas[y:y + high, x:x + wide]
+            drawn = piece[:, :, 3] == 255 if over else np.ones((high, wide), bool)
+            region[drawn] = piece[drawn]
+            frames.append(canvas.copy())
+
+    while at < len(data):
+        size, tag = struct.unpack_from(">I4s", data, at)
+        body = data[at + 8:at + 8 + size]
+        assert zlib.crc32(tag + body) == struct.unpack_from(">I", data, at + 8 + size)[0]
+        at += 12 + size
+        if tag == b"IHDR":
+            width, height = struct.unpack_from(">II", body)
+            canvas = np.zeros((height, width, 4), np.uint8)
+        elif tag == b"acTL":
+            count, plays = struct.unpack(">II", body)
+            assert plays == 0                 # forever
+        elif tag == b"fcTL":
+            show()
+            number, wide, high, x, y, top, bottom, dispose, over = struct.unpack(">IIIIIHHBB", body)
+            assert number == sequence and dispose == 0
+            sequence, box, packed = sequence + 1, (wide, high, x, y, over), b""
+        elif tag == b"IDAT":
+            packed += body
+        elif tag == b"fdAT":
+            assert struct.unpack_from(">I", body)[0] == sequence
+            sequence, packed = sequence + 1, packed + body[4:]
+    show()
+    assert len(frames) == count
+    return frames, (top, bottom)

@@ -197,8 +197,8 @@ def process_tests(model, wanted, between_rounds):
     # ---- scene: what a script does around the render
     image = zack.render(parts)
     turned = variant(lambda s: setattr(s, "matrix", zack.rotate("x", 30, origin=tuple(center)) @ s.matrix))
-    tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
-    tmp.close()
+    folder = tempfile.TemporaryDirectory()
+    tmp = Path(folder.name)
     test("scene/load again", lambda: zack.load(str(model)))
     test("scene/copy", lambda: parts.copy())
     test("scene/find by pattern", lambda: parts.find("*"))
@@ -213,15 +213,17 @@ def process_tests(model, wanted, between_rounds):
     test("scene/fit a camera", lambda: zack.Camera.fit(parts, (1.0, -1.3, 0.8)))
     test("scene/move every part", exploded)
     test("scene/explode and render", lambda: zack.render(exploded()))
-    test("scene/save png", lambda: image.save(tmp.name))
+    test("scene/save png", lambda: image.save(tmp / "image.png"))
     test("scene/locate and label", lambda: image.text("label", image.locate(center)))
     test("scene/join four images", lambda: zack.Image(np.hstack([image.pixels] * 4)))
 
     def turntable():
-        for angle in np.linspace(0, 2 * np.pi, 8, endpoint=False):
-            last = zack.render(parts, view=(np.cos(angle), np.sin(angle), 0.5), size=(700, 550))
-        return last
-    test("scene/turntable of 8 views", turntable)
+        return [zack.render(parts, view=(np.cos(angle), np.sin(angle), 0.5), size=(700, 550))
+                for angle in np.linspace(0, 2 * np.pi, 8, endpoint=False)]
+    test("scene/turntable of 8 views", lambda: turntable()[-1])
+    views = turntable()
+    test("scene/8 views as a gif", lambda: zack.animate(views, tmp / "views.gif"))
+    test("scene/8 views as an animated png", lambda: zack.animate(views, tmp / "views.png"))
 
     checks, times = {}, {label: [] for label in tests}
     for label, work in tests.items():
@@ -232,7 +234,7 @@ def process_tests(model, wanted, between_rounds):
         between_rounds()
         for label, work in tests.items():
             times[label].append(repeat(work))
-    os.unlink(tmp.name)
+    folder.cleanup()
     return {label: summary(times[label], checks.get(label)) for label in tests}
 
 

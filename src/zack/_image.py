@@ -1,6 +1,5 @@
-"""Pixels, and PNG and GIF writing, with NumPy and zlib only."""
+"""PNG, animated PNG and GIF writing with NumPy and zlib only, and video through ffmpeg."""
 
-import os
 import struct
 import threading
 import zlib
@@ -29,29 +28,6 @@ _FONT = bytes.fromhex(
 PIECES = 4  # threads used to compress one PNG
 
 
-class Image:
-    """Finished pixels: a (height, width, 4) uint8 RGBA array, row 0 at the top."""
-
-    def __init__(self, pixels):
-        pixels = np.asarray(pixels, np.uint8)
-        if pixels.shape[2] == 3:
-            pixels = np.dstack([pixels, np.full(pixels.shape[:2], 255, np.uint8)])
-        self.pixels = np.ascontiguousarray(pixels)
-
-    @property
-    def size(self):
-        return (self.pixels.shape[1], self.pixels.shape[0])
-
-    def __array__(self, dtype=None, copy=None):
-        return self.pixels if dtype is None else self.pixels.astype(dtype)
-
-    def save(self, path):
-        """Write a PNG, making the folder it goes in if need be."""
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        with open(path, "wb") as f:
-            f.write(png(self.pixels))
-
-
 def _in_parallel(work, count):
     """[work(0), ..., work(count - 1)], each on its own thread. For NumPy and
     zlib calls on large buffers, which release the GIL."""
@@ -69,14 +45,14 @@ def _in_parallel(work, count):
     return out
 
 
-def _deflate(data, pieces=PIECES):
+def _deflate(data, level=1, pieces=PIECES):
     """zlib-compress a buffer on several threads: each piece becomes an
     independent run of deflate blocks, and the runs are joined into one stream."""
     data = memoryview(data).cast("B")
     step = -(-len(data) // pieces)
 
     def work(i):
-        deflater = zlib.compressobj(1, zlib.DEFLATED, -15)
+        deflater = zlib.compressobj(level, zlib.DEFLATED, -15)
         return (deflater.compress(data[i * step:(i + 1) * step])
                 + deflater.flush(zlib.Z_FINISH if i == pieces - 1 else zlib.Z_FULL_FLUSH))
 
@@ -84,20 +60,100 @@ def _deflate(data, pieces=PIECES):
             + struct.pack(">I", zlib.adler32(data)))
 
 
+def _chunk(tag, data):
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(data, zlib.crc32(tag)))
+
+
+def _packed(pixels, level=1):
+    """(height, width, 4) uint8 as PNG stores it: compressed rows, each led by its filter type (none)."""
+    height, width, channels = pixels.shape
+    rows = np.zeros((height, 1 + width * channels), np.uint8)
+    rows[:, 1:] = pixels.reshape(height, width * channels)
+    return _deflate(rows, level)
+
+
+def _header(width, height):
+    return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+
+
 def png(pixels):
     """Encode (height, width, 4) uint8 RGBA as PNG bytes."""
-    height, width, channels = pixels.shape
-    rows = np.empty((height, 1 + width * channels), np.uint8)
-    rows[:, 0] = 0  # filter type of each row: none
-    rows[:, 1:] = pixels.reshape(height, width * channels)
+    height, width = pixels.shape[:2]
+    return _header(width, height) + _chunk(b"IDAT", _packed(pixels)) + _chunk(b"IEND", b"")
 
-    def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data
-                + struct.pack(">I", zlib.crc32(data, zlib.crc32(tag))))
 
-    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", _deflate(rows))
-            + chunk(b"IEND", b""))
+def _changed(frame, shown):
+    """(x0, y0, x1, y1, where): the box of pixels in which `frame` differs from `shown`,
+    and which pixels inside it do. With no frame shown yet, that is all of them."""
+    if shown is None:
+        return 0, 0, frame.shape[1], frame.shape[0], None
+    differs = frame != shown
+    if differs.ndim == 3:
+        differs = differs.any(axis=2)
+    rows, columns = np.flatnonzero(differs.any(axis=1)), np.flatnonzero(differs.any(axis=0))
+    if not len(rows):                         # nothing changed: one pixel, which a frame must have
+        return 0, 0, 1, 1, differs[:1, :1]
+    x0, y0, x1, y1 = columns[0], rows[0], columns[-1] + 1, rows[-1] + 1
+    return x0, y0, x1, y1, differs[y0:y1, x0:x1]
+
+
+def apng(frames, fps):
+    """Encode same-sized (height, width, 4) uint8 RGBA frames as a looping animated PNG.
+
+    Nothing is lost: every color and all transparency are kept. Each frame
+    after the first holds only the box of pixels that changed, and when every
+    frame is opaque, the unchanged pixels inside that box are left clear."""
+    height, width = frames[0].shape[:2]
+    opaque = all((frame[:, :, 3] == 255).all() for frame in frames)
+    out = [_header(width, height), _chunk(b"acTL", struct.pack(">II", len(frames), 0))]
+    sequence, shown = 0, None
+    for frame in frames:
+        x0, y0, x1, y1, where = _changed(frame, shown)
+        piece = frame[y0:y1, x0:x1]
+        if opaque and where is not None:
+            piece = piece * where[:, :, None]
+        out.append(_chunk(b"fcTL", struct.pack(">IIIIIHHBB", sequence, x1 - x0, y1 - y0, x0, y0,
+                                               round(1000 / fps), 1000, 0, opaque and where is not None)))
+        data = _packed(piece, 6)  # smaller than a still's level 1, and frames are mostly alike: little slower
+        out.append(_chunk(b"IDAT", data) if shown is None
+                   else _chunk(b"fdAT", struct.pack(">I", sequence + 1) + data))
+        sequence += 1 if shown is None else 2
+        shown = frame
+    return b"".join(out) + _chunk(b"IEND", b"")
+
+
+def _over_white(frame):
+    """(height, width, 3) uint8: the frame as it looks on a white page."""
+    if (frame[:, :, 3] == 255).all():
+        return frame[:, :, :3]
+    alpha = frame[:, :, 3:].astype(np.uint16)
+    return ((frame[:, :, :3] * alpha + 255 * (255 - alpha) + 127) // 255).astype(np.uint8)
+
+
+def video(frames, path, fps):
+    """Write same-sized (height, width, 4) uint8 RGBA frames as a video with the
+    ffmpeg program, which picks the format from the name of the file. A video
+    has no transparency: the frames are drawn over white."""
+    import shutil
+    import subprocess
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        raise RuntimeError("a video is written with the ffmpeg program, which is not installed. "
+                           "A .gif or an animated .png needs nothing installed")
+    height, width = frames[0].shape[:2]
+    command = [ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+               "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-an",
+               "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2:color=white",  # most players want even sides
+               "-pix_fmt", "yuv420p", path]
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+        try:
+            for frame in frames:
+                process.stdin.write(_over_white(frame).tobytes())
+        except BrokenPipeError:               # ffmpeg stopped early: its message says why
+            pass
+        message = process.communicate()[1].decode(errors="replace").strip()
+    if process.returncode:
+        raise RuntimeError(f"ffmpeg could not write {path}: {message or 'no reason given'}")
 
 
 # ------------------------------------------------------------------- GIF
@@ -165,8 +221,7 @@ def gif(frames, fps):
     clear = any((frame[:, :, 3] < 128).any() for frame in frames)
 
     def bins(frame):  # each pixel over white, as 5 bits a channel packed in one number
-        alpha = frame[:, :, 3:].astype(np.uint16)
-        rgb = ((frame[:, :, :3] * alpha + 255 * (255 - alpha) + 127) // 255).astype(np.uint16) >> 3
+        rgb = (_over_white(frame) >> 3).astype(np.uint16)
         return (rgb[:, :, 0] << 10) | (rgb[:, :, 1] << 5) | rgb[:, :, 2]
 
     binned = [bins(frame) for frame in frames]
@@ -190,12 +245,9 @@ def gif(frames, fps):
     for frame, packed in zip(frames, binned):
         indexed = nearest[packed]
         indexed[frame[:, :, 3] < 128] = 255
-        x0, y0, x1, y1, piece = 0, 0, width, height, indexed
-        if shown is not None and not clear:   # keep only what changed, as a box of pixels
-            changed = indexed != shown
-            rows, columns = np.flatnonzero(changed.any(axis=1)), np.flatnonzero(changed.any(axis=0))
-            y0, y1, x0, x1 = (rows[0], rows[-1] + 1, columns[0], columns[-1] + 1) if len(rows) else (0, 1, 0, 1)
-            piece = np.where(changed, indexed, 255)[y0:y1, x0:x1]
+        # When nothing is transparent, keep only what changed, as a box of pixels.
+        x0, y0, x1, y1, where = _changed(indexed, None if clear else shown)
+        piece = indexed[y0:y1, x0:x1] if where is None else np.where(where, indexed[y0:y1, x0:x1], 255)
         shown = indexed
         data = _lzw(np.ascontiguousarray(piece))
         out += [struct.pack("<BBBBHBB", 0x21, 0xF9, 4, 0x09 if clear else 0x05, delay, 255, 0),

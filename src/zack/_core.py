@@ -99,14 +99,14 @@ def open_model(path, tolerance=0.05, angle=0.5):
     A build123d object is meshed as it is, and not cached."""
     from ._load import load_mesh
     if not isinstance(path, (str, os.PathLike)):
-        return Model(load_mesh(path, tolerance, angle, "auto"))
+        return Model(load_mesh(path, tolerance, angle))
     real = os.path.realpath(path)
     if not os.path.isfile(real):
         raise FileNotFoundError(f"no such file: {os.fspath(path)!r}")
     stat = os.stat(real)
     key = (real, stat.st_size, stat.st_mtime_ns, tolerance, angle)
     if key not in _models:
-        _models[key] = Model(load_mesh(real, tolerance, angle, "auto"))
+        _models[key] = Model(load_mesh(real, tolerance, angle))
     return _models[key]
 
 
@@ -147,7 +147,7 @@ def translate(x, y, z):
 def rotate(axis, degrees, origin=(0, 0, 0)):
     """A 4x4 matrix that turns by `degrees` about `axis` through `origin`."""
     axis = axis_vector(axis)
-    if not isinstance(degrees, (int, float, np.integer, np.floating)) or isinstance(degrees, bool):
+    if not _number(degrees):
         raise TypeError(f"degrees must be a number, not {type(degrees).__name__}")
     if not np.isfinite(degrees):
         raise ValueError(f"degrees must be a finite number, got {degrees!r}")
@@ -256,7 +256,7 @@ def draw(model, matrices, colors, opacity, visible, box, camera,
             quad = middle - target + reach * np.array([-u - v, u - v, v - u, u + v])
             caps += [(i, -1, kind, abs(normal @ forward), quad) for kind in kinds]
         caps.sort(key=lambda cap: cap[2])
-    return _render.render(mesh, bodies, uniform, caps, (width, height), True,
+    return _render.render(mesh, bodies, uniform, caps, (width, height),
                           BACKGROUNDS[background] if isinstance(background, str) else background)
 
 
@@ -365,10 +365,3 @@ def check_size(size):
     if not ok:
         raise ValueError(f"size must be (width, height) in whole pixels, each from 1 to 8192, got {size!r}")
     return int(size[0]), int(size[1])
-
-
-def check_background(background):
-    if not isinstance(background, str) or background not in BACKGROUNDS:
-        raise ValueError(f"background must be one of {', '.join(map(repr, BACKGROUNDS))}, "
-                         f"got {background!r}")
-    return background

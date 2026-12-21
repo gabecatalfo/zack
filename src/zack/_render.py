@@ -261,6 +261,8 @@ def _shader(cut):
     drop = "// PLAIN" if cut else "// CUT"
     lines = [line for line in SHADER.split("\n") if drop not in line]
     return "\n".join(lines).replace("SHADED", "Shaded" if cut else "@location(0) vec4f")
+
+
 _gpu = None
 
 
@@ -401,7 +403,7 @@ class _MeshBuffers:
             {"binding": 1, "resource": {"buffer": self.bodies}}])
 
 
-def render(mesh, bodies, uniform, caps, size, edges, background):
+def render(mesh, bodies, uniform, caps, size, background):
     """Draw one view and return (height, width, 4) uint8 RGBA pixels.
 
     background  (r, g, b), or None for a transparent one
@@ -488,13 +490,13 @@ def render(mesh, bodies, uniform, caps, size, edges, background):
         if scene == "opaque":
             if buf.n_index:
                 draw_faces(drawing, "face")
-            if edges and buf.n_segs:
+            if buf.n_segs:
                 draw_edges(drawing, "edge")
         elif scene == "ghost":
             if buf.n_index:
                 draw_faces(drawing, "ghost_depth")
                 draw_faces(drawing, "ghost")
-            if edges and buf.n_segs:
+            if buf.n_segs:
                 draw_edges(drawing, "ghost_edge")
         if cap is not None:
             drawing.set_pipeline(gpu.pipeline("cap"))

@@ -1,8 +1,7 @@
 """STEP / build123d -> flat NumPy mesh arrays, plus the on-disk cache.
 
-The STEP
-file is read with OpenCascade directly (the same XCAF calls build123d.import_step
-makes), so build123d is never imported. Every OpenCascade name comes from a
+The STEP file is read with OpenCascade directly (the same XCAF calls
+build123d.import_step makes), so build123d is never imported. Every OpenCascade name comes from a
 kernel object (see _occ.py), `occ` below, so either binding will do.
 """
 
@@ -207,7 +206,7 @@ def _is_array(children):
     return len(children) > 4 and len(stems) == 1
 
 
-def _walk(root, group_mode):
+def _walk(root):
     """[(path, rgba, group name, shape)] for every leaf of the tree."""
     leaves = []
 
@@ -217,8 +216,7 @@ def _walk(root, group_mode):
         color = node.color if node.color is not None else color
         if node.children:
             plain = all(not c.children for c in node.children)
-            if (group_mode == "auto" and group is None and depth > 0
-                    and (plain or _is_array(node.children))):
+            if group is None and depth > 0 and (plain or _is_array(node.children)):
                 group = "/".join(names[1:])
             for i, child in enumerate(node.children):
                 if not child.label:
@@ -444,15 +442,15 @@ def _tessellate(occ, leaves, tolerance, angle):
                 tris=tris.astype("u4"), seg=seg, sbody=rec_body[seg_rec].astype("u4")), solids, unmeshed[0]
 
 
-def _build(root, tolerance, angle, group_mode):
+def _build(root, tolerance, angle):
     occ = root.occ
     # A leaf with no faces (a wire, a point, an empty shape) has nothing to draw:
     # leave it out, or it becomes a part with no box that cannot be framed.
-    leaves = [leaf for leaf in _walk(root, group_mode)
+    leaves = [leaf for leaf in _walk(root)
               if leaf[3] is not None and occ.TopExp_Explorer(leaf[3], occ.TopAbs_FACE).More()]
     if not leaves:
         raise ValueError("there are no faces to draw in this model")
-    arrays, solids, unmeshed = _tessellate(root.occ, leaves, tolerance, angle)
+    arrays, solids, unmeshed = _tessellate(occ, leaves, tolerance, angle)
     groups, bodies = [], []
     for (path, rgba, group, _), solid in zip(leaves, solids):
         if group not in groups:
@@ -473,10 +471,10 @@ def _build(root, tolerance, angle, group_mode):
 
 
 # ----------------------------------------------------------------- cache
-def _cache_key(path, tolerance, angle, group_mode, binding):
+def _cache_key(path, tolerance, angle, binding):
     stat = os.stat(path)
     return repr((path, stat.st_size, stat.st_mtime_ns, float(tolerance), float(angle),
-                 group_mode, binding, CACHE_VERSION))
+                 "auto", binding, CACHE_VERSION))  # "auto": so that the files of earlier versions still match
 
 
 def _cache_file(key):
@@ -522,22 +520,21 @@ def _read_cache(file, key):
         return None
 
 
-def load_mesh(source, tolerance, angle, group_mode):
-    if group_mode not in ("auto", "none"):
-        raise ValueError(f"group must be 'auto' or 'none', not {group_mode!r}")
+def load_mesh(source, tolerance, angle):
+    """The Mesh of a STEP file, from the cache if it is there, or of a build123d object."""
     if not isinstance(source, (str, os.PathLike)):
-        return _build(_from_build123d(source), tolerance, angle, group_mode)
+        return _build(_from_build123d(source), tolerance, angle)
     path = os.path.realpath(source)
     if not os.path.isfile(path):
         raise FileNotFoundError(str(source))
     occ = _occ.default()  # named in the key: the two do not mesh quite alike
-    key = _cache_key(path, tolerance, angle, group_mode, occ.binding)
+    key = _cache_key(path, tolerance, angle, occ.binding)
     file = _cache_file(key)
     mesh = _read_cache(file, key)
     if mesh is None:
-        mesh = _build(_read_step(path, occ, _SKIPPED_REPAIRS), tolerance, angle, group_mode)
+        mesh = _build(_read_step(path, occ, _SKIPPED_REPAIRS), tolerance, angle)
         if mesh.unmeshed:  # perhaps a face that needed the repairs we skip: read it the slow way
-            slow = _build(_read_step(path, occ), tolerance, angle, group_mode)
+            slow = _build(_read_step(path, occ), tolerance, angle)
             if slow.unmeshed < mesh.unmeshed:
                 mesh = slow
         _write_cache(file, key, mesh)

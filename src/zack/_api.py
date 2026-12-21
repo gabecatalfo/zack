@@ -4,8 +4,8 @@ import os
 
 import numpy as np
 
-from . import _core, _image
 from . import _core as core
+from . import _image
 
 __all__ = ["load", "render", "animate", "translate", "rotate", "Camera", "Image", "Part", "Parts",
            "PartNotFound"]
@@ -104,17 +104,13 @@ class _Selection:
     def center(self):
         """The center (x, y, z) of the box around this, after `matrix`."""
         box = self._box()
-        center = (box[0] + box[1]) / 2
-        center.setflags(write=False)
-        return center
+        return _frozen((box[0] + box[1]) / 2)
 
     @property
     def size(self):
         """The (x, y, z) extent of the box around this, after `matrix`."""
         box = self._box()
-        size = box[1] - box[0]
-        size.setflags(write=False)
-        return size
+        return _frozen(box[1] - box[0])
 
 
 class Part(_Selection):
@@ -211,8 +207,8 @@ class Parts(_Selection):
             return NotImplemented
         if other._state is not self._state:
             raise ValueError("parts of two different loads cannot be combined")
-        rows = list(self._rows) + [r for r in other._rows if r not in set(self._rows.tolist())]
-        return Parts(self._state, rows)
+        mine = set(self._rows.tolist())
+        return Parts(self._state, [*self._rows, *(row for row in other._rows if row not in mine)])
 
     @property
     def names(self):
@@ -222,9 +218,8 @@ class Parts(_Selection):
         """The parts whose names match any of the patterns, as a group."""
         if not patterns:
             raise TypeError("find needs at least one pattern, such as 'rotor' or 'rotor/*'")
-        names, rows = self.names, []
-        for pattern in patterns:
-            rows += [i for i in core.match(names, pattern) if i not in rows]
+        names = self.names
+        rows = {i for pattern in patterns for i in core.match(names, pattern)}
         return Parts(self._state, self._rows[sorted(rows)])
 
     def copy(self):
@@ -265,17 +260,20 @@ class Parts(_Selection):
         else:
             self._state.colors[self._rows] = core.check_color(value, "color")
 
+    def _set(self, array, value, check, what):
+        """One value for every part, or a list with one for each: all or nothing."""
+        if np.ndim(value) == 1 and len(value) == len(self):
+            array[self._rows] = [check(each, what) for each in value]
+        else:
+            array[self._rows] = check(value, what)
+
     @property
     def opacity(self):
         return _frozen(self._state.opacity[self._rows])
 
     @opacity.setter
     def opacity(self, value):
-        if np.ndim(value) == 1 and len(value) == len(self):
-            checked = [core.check_opacity(float(v), "opacity") for v in value]
-            self._state.opacity[self._rows] = checked
-        else:
-            self._state.opacity[self._rows] = core.check_opacity(value, "opacity")
+        self._set(self._state.opacity, value, core.check_opacity, "opacity")
 
     @property
     def visible(self):
@@ -283,11 +281,7 @@ class Parts(_Selection):
 
     @visible.setter
     def visible(self, value):
-        if np.ndim(value) == 1 and len(value) == len(self):
-            for row, v in zip(self._rows, value):
-                self._state.visible[row] = core.check_visible(bool(v) if isinstance(v, np.bool_) else v, "visible")
-        else:
-            self._state.visible[self._rows] = core.check_visible(value, "visible")
+        self._set(self._state.visible, value, core.check_visible, "visible")
 
     @property
     def cut(self):
@@ -295,11 +289,7 @@ class Parts(_Selection):
 
     @cut.setter
     def cut(self, value):
-        if np.ndim(value) == 1 and len(value) == len(self):
-            for row, v in zip(self._rows, value):
-                self._state.cut[row] = core.check_visible(bool(v) if isinstance(v, np.bool_) else v, "cut")
-        else:
-            self._state.cut[self._rows] = core.check_visible(value, "cut")
+        self._set(self._state.cut, value, core.check_visible, "cut")
 
 
 def load(source, tolerance=0.05, angle=0.5):
@@ -307,7 +297,7 @@ def load(source, tolerance=0.05, angle=0.5):
 
     tolerance is the chord error in mm, angle the radians between facets."""
     for name, value in (("tolerance", tolerance), ("angle", angle)):
-        if not _core._number(value) or not value > 0 or not np.isfinite(value):
+        if not core._number(value) or not value > 0 or not np.isfinite(value):
             raise ValueError(f"{name} must be a positive number, got {value!r}")
     model = core.open_model(source, tolerance, angle)
     return Parts(_State(model), np.arange(len(model)))
@@ -315,7 +305,7 @@ def load(source, tolerance=0.05, angle=0.5):
 
 # ------------------------------------------------------------------ camera
 def _box_of(what, name):
-    """(state or None, box (2, 3)) for a part, a group, or a (low, high) box."""
+    """The box (low, high) of a part or a group, or the box that was given."""
     if isinstance(what, _Selection):
         box = what._state.box(what._rows, visible_only=True)
         if box is None:
@@ -352,7 +342,7 @@ class Camera:
             value = core.check_height(value)
         elif name == "width":
             if value is not None:
-                if not _core._number(value) or not value > 0:
+                if not core._number(value) or not value > 0:
                     raise ValueError(f"width must be a positive number of mm or None, got {value!r}")
                 value = float(value)
         else:
@@ -372,11 +362,11 @@ class Camera:
         lo, hi = _box_of(what, "what")
         view = core.vector(view, "view", nonzero=True)
         up = core.vector(up, "up", nonzero=True)
-        if not _core._number(margin) or margin < 0:
+        if not core._number(margin) or margin < 0:
             raise ValueError(f"margin must be a number of 0 or more, such as 0.08, got {margin!r}")
         target = (lo + hi) / 2
-        _, upward, right = _core._frame(view, up)
-        corners = _core._corners(lo, hi) - target
+        _, upward, right = core._frame(view, up)
+        corners = core._corners(lo, hi) - target
         grow = 1 + float(margin)
         width = max(2 * grow * np.abs(corners @ right).max(), 1e-9)
         height = max(2 * grow * np.abs(corners @ upward).max(), 1e-9)
@@ -393,21 +383,34 @@ class Camera:
 
 
 # ------------------------------------------------------------------- image
-class Image(_image.Image):
+class Image:
     """Pixels: a (height, width, 4) uint8 RGBA array, row 0 at the top."""
 
     def __init__(self, pixels, camera=None):
         try:
-            pixels = np.asarray(pixels, np.uint8)
+            pixels = np.array(pixels, np.uint8)
         except (TypeError, ValueError):
             pixels = None
         if pixels is None or pixels.ndim != 3 or pixels.shape[2] not in (3, 4) or pixels.size == 0:
             raise ValueError("pixels must be a (height, width, 3 or 4) array of 0 to 255")
-        super().__init__(pixels.copy())
+        if pixels.shape[2] == 3:
+            pixels = np.dstack([pixels, np.full(pixels.shape[:2], 255, np.uint8)])
+        self.pixels = np.ascontiguousarray(pixels)
         self.camera = camera
 
     def __repr__(self):
         return f"Image({self.size[0]}x{self.size[1]})"
+
+    def __array__(self, dtype=None, copy=None):
+        return self.pixels if dtype is None else self.pixels.astype(dtype)
+
+    @property
+    def size(self):
+        return (self.pixels.shape[1], self.pixels.shape[0])
+
+    def save(self, path):
+        """Write a PNG, making the folder it goes in if need be."""
+        _write(path, _image.png(self.pixels))
 
     def locate(self, point):
         """The pixel (x, y) where a point (x, y, z) in mm appears in this render.
@@ -416,25 +419,17 @@ class Image(_image.Image):
         if self.camera is None:
             raise ValueError("only an image that zack.render returned can locate points")
         try:
-            many = np.array(point, float)
+            points = np.array(point, float)
         except (TypeError, ValueError):
-            many = None
-        if many is not None and many.ndim == 2 and many.shape[1] == 3 and np.isfinite(many).all():
-            width, height = self.size
-            eye, target, up, view_height = self.camera._for(self.size)
-            _, upward, right = _core._frame(eye - target, up)
-            scale = height / view_height
-            offset = many - target
-            return np.column_stack([width / 2 + (offset @ right) * scale,
-                                    height / 2 - (offset @ upward) * scale])
-        point = core.vector(point, "point")
+            points = None
+        if points is None or points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
+            points = core.vector(point, "point")  # one point, or the message that says what is wrong
         width, height = self.size
         eye, target, up, view_height = self.camera._for(self.size)
-        _, upward, right = _core._frame(eye - target, up)
-        scale = height / view_height
-        offset = point - target
-        return (float(width / 2 + (offset @ right) * scale),
-                float(height / 2 - (offset @ upward) * scale))
+        _, upward, right = core._frame(eye - target, up)
+        offset = (points - target) * (height / view_height)
+        pixels = np.stack([width / 2 + offset @ right, height / 2 - offset @ upward], axis=-1)
+        return pixels if points.ndim == 2 else tuple(pixels.tolist())
 
     def text(self, string, position, color=(0.15, 0.15, 0.15), scale=3):
         """Draw text with its top-left corner at pixel (x, y)."""
@@ -461,13 +456,27 @@ class Image(_image.Image):
         return self
 
 
-def animate(frames, path, fps=20):
-    """Write images as one GIF that plays them in order, `fps` a second, and loops.
+def _write(path, data):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
 
-    The frames must be the same size. They share a palette of 255 colors, so
-    shading is a little coarser than in a PNG."""
+
+VIDEOS = (".mp4", ".mov", ".webm", ".mkv")
+
+
+def animate(frames, path, fps=20):
+    """Write images as one animation that plays them in order, `fps` a second.
+
+    The frames must be the same size. The end of the file's name picks the format:
+
+    .gif   loops, and plays anywhere. The frames share a palette of 255 colors,
+           so shading is a little coarser than in a PNG.
+    .png   an animated PNG: loops, and keeps every color and all transparency.
+    .mp4   a video, as are .mov, .webm and .mkv. These are written by the ffmpeg
+           program, which must be installed, and are drawn over white."""
     try:
-        frames = [frame if isinstance(frame, _image.Image) else Image(frame) for frame in frames]
+        frames = [frame if isinstance(frame, Image) else Image(frame) for frame in frames]
     except TypeError:
         raise TypeError("frames must be a list of images") from None
     if not frames:
@@ -475,11 +484,20 @@ def animate(frames, path, fps=20):
     sizes = {frame.size for frame in frames}
     if len(sizes) > 1:
         raise ValueError(f"the frames must all be the same size, got {sorted(sizes)}")
-    if isinstance(fps, bool) or not isinstance(fps, (int, float, np.integer, np.floating)) or not 0 < fps <= 50:
-        raise ValueError(f"fps must be a number above 0 and up to 50, which is as fast as a GIF plays, got {fps!r}")
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "wb") as f:
-        f.write(_image.gif([frame.pixels for frame in frames], fps))
+    path = os.fspath(path)
+    kind = os.path.splitext(path)[1].lower()
+    if kind not in (".gif", ".png", *VIDEOS):
+        raise ValueError(f"the file must end in .gif, .png or one of {', '.join(VIDEOS)}, got {path!r}")
+    fastest = 50 if kind == ".gif" else 240
+    if not core._number(fps) or not 0 < fps <= fastest:
+        raise ValueError(f"fps must be a number above 0 and up to {fastest}"
+                         + (", which is as fast as a GIF plays" if kind == ".gif" else "") + f", got {fps!r}")
+    pixels = [frame.pixels for frame in frames]
+    if kind in VIDEOS:
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        _image.video(pixels, os.path.abspath(path), fps)
+    else:
+        _write(path, _image.gif(pixels, fps) if kind == ".gif" else _image.apng(pixels, fps))
 
 
 # ------------------------------------------------------------------ render
@@ -502,7 +520,7 @@ def _background(background):
     if background is None:
         return None
     if isinstance(background, str):
-        if background not in _core.BACKGROUNDS:
+        if background not in core.BACKGROUNDS:
             raise ValueError('background must be "white", "black", (r, g, b), or None for a '
                              f"transparent image, got {background!r}")
         return background
@@ -510,7 +528,7 @@ def _background(background):
 
 
 def render(parts, view=None, up=None, focus=None, margin=None, cut=None, keep="all",
-           camera=None, size=(1400, 1100), background="white"):
+           camera=None, size=core.DEFAULT_SIZE, background="white"):
     """Draw parts and return an Image.
 
     The picture is framed from the direction `view`, around `focus` (by default
