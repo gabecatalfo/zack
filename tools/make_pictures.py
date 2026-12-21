@@ -28,15 +28,6 @@ def sheet(rows):
     return zack.Image(np.vstack([np.hstack([image.pixels for image in row]) for row in rows]))
 
 
-def explode(parts, factor, axes=(0, 1, 2)):
-    """Spread the parts away from the middle of them all, along some axes."""
-    middle = parts.center
-    for part in parts:
-        offset = np.zeros(3)
-        offset[list(axes)] = factor * (part.center - middle)[list(axes)]
-        part.matrix = zack.translate(*offset) @ part.matrix
-
-
 def closer(camera, zoom):
     """The same camera, showing `zoom` times as much: under 1 moves in."""
     return zack.Camera(camera.eye, camera.target, camera.up, camera.height * zoom)
@@ -133,16 +124,13 @@ def pick_and_place():
 
 
 def robot_views():
-    """One model three ways: whole, cut in half, and pulled apart."""
-    size, view = (800, 700), (0.75, -1.2, 0.45)
+    """The robot whole, and cut in half to show what is inside."""
+    size, view = (1000, 760), (0.75, -1.2, 0.45)
     whole = robot()
     camera = zack.Camera.fit(whole, view=view, margin=0.04)
-    apart = robot()
-    explode(apart, 0.55)
     return sheet([[
         zack.render(whole, camera=camera, size=size, background=None),
         zack.render(whole, camera=camera, cut=((0, -2, 0), (0, 1, 0)), size=size, background=None),
-        zack.render(apart, view=view, margin=0.04, size=size, background=None),
     ]])
 
 

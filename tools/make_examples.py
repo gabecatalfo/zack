@@ -537,7 +537,11 @@ def actuator(place, label, r, motor_r, motor_l, gap=10.0):
     body = tube(motor_r, motor_r - 4, gap + motor_l, 25)
     for k in range(int(motor_l // 8)):
         body += tube(motor_r + 4, motor_r - 1, 3, start + 4 + 8 * k)
-    windings = fused(ring(12, Pos(motor_r - 7.8, 0, mid) * Cylinder(2.8, motor_l - 5)))
+    # The stator: an iron ring with twelve teeth pointing in, and a coil wound around each tooth.
+    iron = tube(motor_r - 4.5, motor_r - 8, motor_l - 12, start + 6) \
+        + fused(ring(12, Pos(motor_r - 9.7, 0, mid) * Box(3.8, 3.2, motor_l - 12)))
+    coil = Rot(0, 90, 0) * (rounded_box(motor_l - 5, 9, 2.6, 3) - rounded_box(motor_l - 12, 3.2, 2.6, 1))
+    windings = fused(ring(12, Pos(motor_r - 9.9, 0, mid) * coil))
     wide = 2 * math.pi * (motor_r - 13.5) / 10 * 0.8
     magnets = fused(ring(10, Pos(motor_r - 13.6, 0, mid) * Box(2.4, wide, motor_l - 14)))
     end = start + motor_l
@@ -555,7 +559,7 @@ def actuator(place, label, r, motor_r, motor_l, gap=10.0):
                                  group("balls", balls)]),
         put(tube(shaft, shaft - 2.5, end + 6, 0), "shaft", steel),
         put(body, "housing", (0.24, 0.26, 0.3)),
-        put(tube(motor_r - 4.5, motor_r - 11, motor_l - 12, start + 6), "stator", (0.3, 0.31, 0.34)),
+        put(iron, "stator", (0.3, 0.31, 0.34)),
         put(windings, "windings", copper),
         put(tube(motor_r - 14.8, shaft, motor_l - 12, start + 6), "rotor", (0.5, 0.52, 0.55)),
         put(magnets, "magnets", (0.75, 0.15, 0.12)),

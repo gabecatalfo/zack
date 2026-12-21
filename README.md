@@ -120,13 +120,13 @@ Pass one camera to several renders to keep the framing fixed while the parts cha
 
 ## Examples
 
-![The robot arm whole, cut in half, and pulled apart](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/robot-views.png)
+![The robot arm whole and cut in half](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/robot-views.png)
 
-One model three ways: whole, cut in half, and pulled apart. Each is a few lines, and each render takes a few milliseconds.
+The same model whole and cut in half, which shows the actuators inside the castings. The cut is one argument to `render`.
 
 ![The robot's shoulder actuator with a quarter cut out, and its pieces set out in a row](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/actuator.png)
 
-`find` picks out one of the robot's three actuators. On the left two cutting planes take a quarter out of it. On the right each piece is moved along the axis: bearing, strain wave gear, rotor, windings, housing, brake and encoder.
+`find` picks out one of the robot's three actuators. On the left two cutting planes take a quarter out of it. On the right each piece is moved along the axis: bearing, strain wave gear, rotor, coils, housing, brake and encoder.
 
 Hide a group and look from another side:
 
@@ -255,7 +255,7 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `far.step` | 28 KB | A small assembly two thousand kilometers from the origin |
 | `instances.step` | 43 KB | One shape used twelve times over, as CAD systems write it |
 | `loose.step` | 34 KB | Things that are not solids: a lone face, a wire, an open shell |
-| `robot.step` | 9.9 MB | A six-axis arm in a work cell: joints nested for posing, and three actuators with every piece a part |
+| `robot.step` | 12.9 MB | A six-axis arm in a work cell: joints nested for posing, and three actuators with every piece a part |
 | `turbofan.step` | 1.3 MB | A jet engine: twisted blades, twelve bladed stages, a nacelle to cut away |
 | `radial.step` | 380 KB | A seven-cylinder radial engine with cooling fins and a propeller |
 | `drone.step` | 900 KB | A quadcopter: frame, motors, propellers, battery, camera |
