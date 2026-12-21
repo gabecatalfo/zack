@@ -51,7 +51,7 @@ And four to look at, which make the pictures in the README:
 import math
 from pathlib import Path
 
-from build123d import (Axis, Box, FontStyle, Text, Circle, Color, Compound, Cone, Cylinder, Edge, Ellipse, Face, Helix,
+from build123d import (Axis, Box, Text, Circle, Color, Compound, Cone, Cylinder, Edge, Ellipse, Face, Helix,
                        Plane, Polygon, Polyline, Pos, Rectangle, RegularPolygon, Rot, Sphere, Spline,
                        Torus, Wire, export_step, extrude, fillet, loft, make_face, revolve, sweep)
 
@@ -635,7 +635,7 @@ def robot():
     label = part(Pos(0, -22.5, 330) * Box(34, 1.5, 110), "label", white)
     # The name reads up the arm, raised 0.4 mm from the label.
     face = Plane(origin=(0, -23.25, 330), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
-    word = extrude(face * Text("MINIMIZED", font_size=20, font_style=FontStyle.BOLD), 0.4)
+    word = extrude(face * Text("MINIMIZED", font_size=20), 0.4)
     lettering = part(fused(word.solids()), "lettering", dark)
     cable1 = part(Pos(-48, 6, 315) * Cylinder(5, 250) + Pos(-48, -6, 315) * Cylinder(4, 250), "arm cable", black)
     clamps1 = part(fused([Pos(-46, 0, z) * Box(14, 30, 10) for z in (215, 315, 415)]), "arm clamps", steel)
