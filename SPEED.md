@@ -26,7 +26,7 @@ the scripts that made them were throwaway, `bench/bench.py` is the lasting check
 | Cut planes worked out at the vertices; fragments shaded once a pixel with a coverage mask, not once a sample; the tally drawn before the scene so both share a pass | a cut of the gearbox, quickest of 300: 8.6 ms, 16.5 ms at 2800 x 2200 | 7.3 ms, 11.9 ms (bolts: 8.7 to 5.9 ms) |
 | A second copy of the shader for views with no cut, with none of the cut code and no `discard` | plain render at 2800 x 2200: 5.2 ms | 3.0 ms |
 
-## Done since 0.3.0
+## Done in 0.3.1
 
 | Change | Before | After |
 |---|---|---|
