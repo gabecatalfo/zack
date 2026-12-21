@@ -99,6 +99,21 @@ def test_turning_a_part_turns_its_box():
         shaft.matrix[0, 3] = 1.0              # a matrix is assigned, not edited in place
 
 
+def test_a_turned_part_is_shaded_like_a_turned_camera():
+    # Turning the part and the camera together must leave the picture as it was.
+    parts = load("bracket")
+    center, view, up = parts.center, np.array((1.0, -1.3, 0.8)), np.array((0.0, 0.0, 1.0))
+    still = zack.render(parts, camera=zack.Camera(center + 300 * view, center, up, 150), size=(300, 300))
+    for axis, degrees in (("z", 40), ("y", 35), ((1, 2, 3), 70)):
+        turn = zack.rotate(axis, degrees, origin=center)
+        turned = parts.copy()
+        turned.matrix = turn
+        camera = zack.Camera(center + 300 * turn[:3, :3] @ view, center, turn[:3, :3] @ up, 150)
+        moved = zack.render(turned, camera=camera, size=(300, 300))
+        differ = np.abs(still.pixels.astype(int) - moved.pixels.astype(int)).max(axis=2) > 8
+        assert differ.mean() < 0.005
+
+
 def test_copy_is_independent():
     parts = load("actuator")
     other = parts.copy()

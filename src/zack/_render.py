@@ -110,8 +110,9 @@ fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
     out.pos = cam.view_proj * vec4f(out.world, 1.0);
     if (!shown) { out.pos = NOWHERE; }
     // Normals turn with the cofactor matrix, which is right for any matrix.
-    out.normal = normal.x * cross(b.m1.xyz, b.m2.xyz) + normal.y * cross(b.m2.xyz, b.m0.xyz)
-               + normal.z * cross(b.m0.xyz, b.m1.xyz);
+    // m0, m1 and m2 are its rows.
+    out.normal = vec3f(dot(normal, cross(b.m1.xyz, b.m2.xyz)), dot(normal, cross(b.m2.xyz, b.m0.xyz)),
+                       dot(normal, cross(b.m0.xyz, b.m1.xyz)));
     out.body = body;
     return out;
 }
