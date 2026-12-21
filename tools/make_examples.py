@@ -35,14 +35,23 @@ And more kinds of geometry and of trouble:
   far.step        a small assembly two thousand kilometers from the origin
   instances.step  one shape used twelve times over, as CAD systems do
   loose.step      things that are not solids: a lone face, a wire, and a box
+
+And four to look at, which make the pictures in the README:
+
+  robot.step     a six-axis arm with drives inside its hollow castings, in a
+                 work cell: a conveyor, a pallet and crates
+  turbofan.step  a jet engine: twisted fan blades, twelve bladed stages, a
+                 nacelle to cut away
+  radial.step    a seven-cylinder radial engine with cooling fins and a propeller
+  drone.step     a quadcopter: frame, motors, propellers, battery, camera
 """
 
 import math
 from pathlib import Path
 
-from build123d import (Axis, Box, Circle, Color, Compound, Cone, Cylinder, Edge, Face, Helix, Plane,
-                       Polygon, Polyline, Pos, Rectangle, RegularPolygon, Rot, Sphere, Spline, Torus,
-                       Wire, export_step, extrude, fillet, make_face, revolve, sweep)
+from build123d import (Axis, Box, Circle, Color, Compound, Cone, Cylinder, Edge, Ellipse, Face, Helix,
+                       Plane, Polygon, Polyline, Pos, Rectangle, RegularPolygon, Rot, Sphere, Spline,
+                       Torus, Wire, export_step, extrude, fillet, loft, make_face, revolve, sweep)
 
 OUT = Path(__file__).parent.parent / "examples"
 
@@ -392,12 +401,253 @@ def loose():
     return group("loose", [part(Pos(0, 0, 5) * Box(10, 10, 10), "solid", (0.8, 0.8, 0.2)), sheet, wire, cup])
 
 
+# ------------------------------------------------------------ showpieces
+def ring(count, shape, start=0.0):
+    return [Rot(0, 0, start + 360 * i / count) * shape for i in range(count)]
+
+
+def blade(root, tip, chord, thick, twist, sections=3):
+    """A twisted blade along +X from radius `root` to `tip`. chord, thick and
+    twist are (at the root, at the tip); twist is degrees from the Z axis."""
+    faces = []
+    for k in range(sections):
+        t = k / (sections - 1)
+        mix = lambda pair: pair[0] + t * (pair[1] - pair[0])
+        faces.append(Plane.YZ.offset(root + t * (tip - root)) * Rot(0, 0, mix(twist))
+                     * Ellipse(mix(chord) / 2, mix(thick) / 2))
+    return loft(faces)
+
+
+def shell(points):
+    """A solid of revolution about Z from (radius, z) points."""
+    return revolve(Plane.XZ * Polygon(*points, align=None), Axis.Z)
+
+
+def stage(label, z, hub, tip, count, color, disk_color, width=8.0, twist=(25, 50), start=0.0):
+    disk = part(Pos(0, 0, z) * Cylinder(hub, width), "disk", disk_color)
+    one = Pos(0, 0, z) * blade(hub - 1, tip, (width * 1.1, width * 0.9), (1.6, 0.8), twist, 2)
+    blades = [part(b, f"blade {i + 1}", color) for i, b in enumerate(ring(count, one, start))]
+    return group(label, [disk, group("blades", blades)])
+
+
+def turbofan():
+    """A two-spool turbofan, 330 mm long, its axis along Z (front at z = 0)."""
+    titanium, steel, dark = (0.78, 0.8, 0.84), (0.55, 0.58, 0.62), (0.17, 0.18, 0.2)
+    blue, white = (0.08, 0.25, 0.55), (0.93, 0.94, 0.95)
+
+    # The nacelle: a thick-lipped duct around the fan.
+    lip = part(shell([(96, 0), (104, -6), (112, 4), (113, 22), (93, 22), (92, 8)]), "inlet lip", (0.8, 0.82, 0.85))
+    cowl = part(shell([(93, 22), (113, 22), (116, 70), (112, 130), (98, 185), (94, 185), (93, 130)]),
+                "cowl", blue)
+    # The fan.
+    profile = Spline((0, 0, -38), (9, 0, -30), (20, 0, -12), (27, 0, 10), tangents=((1, 0, 0.3), (0.2, 0, 1)))
+    spinner_face = make_face(Wire([*profile.edges(), *Polyline((27, 0, 10), (0, 0, 10), (0, 0, -38)).edges()]))
+    spinner = part(revolve(spinner_face, Axis.Z), "spinner", white)
+    fan_hub = part(Pos(0, 0, 24) * Cylinder(27, 28), "hub", steel)
+    fan_blade = Pos(0, 0, 24) * blade(25, 91, (34, 26), (5, 1.6), (22, 62), 4)
+    fan = group("fan", [spinner, fan_hub, group("blades", [
+        part(b, f"blade {i + 1}", titanium) for i, b in enumerate(ring(20, fan_blade))])])
+    # Guide vanes hold the core in the duct.
+    vane = Pos(0, 0, 70) * blade(44, 94, (22, 22), (2, 2), (8, 8), 2)
+    vanes = group("guide vanes", [part(v, f"vane {i + 1}", steel) for i, v in enumerate(ring(36, vane, 5))])
+    # The core: a casing around compressor, burner and turbine.
+    casing = part(shell([(40, 50), (46, 56), (48, 120), (44, 190), (50, 235), (52, 270), (49, 270),
+                         (47, 236), (41, 190), (45, 120), (43, 58)]), "casing", dark)
+    shaft = part(Pos(0, 0, 160) * Cylinder(7, 250), "shaft", steel)
+    compressor = group("compressor", [
+        stage(f"stage {i + 1}", 66 + 13 * i, 30 - 1.6 * i, 42.5 - 0.2 * i, 28 + 2 * i,
+              (0.6, 0.68, 0.78), steel, 7.0, (30, 50), 6 * i) for i in range(8)])
+    burner = part(Pos(0, 0, 185) * Torus(29, 10), "burner", (0.95, 0.45, 0.1))
+    injectors = group("injectors", [part(Pos(0, 0, 172) * b, f"injector {i + 1}", (0.85, 0.7, 0.2))
+                                    for i, b in enumerate(ring(12, Pos(29, 0, 0) * Cylinder(2.5, 10)))])
+    turbine = group("turbine", [
+        stage(f"stage {i + 1}", 208 + 15 * i, 26 + 2 * i, 43 + 2.2 * i, 34, (0.85, 0.62, 0.3),
+              (0.6, 0.42, 0.25), 9.0, (-30, -55), 5 * i) for i in range(4)])
+    plug = part(Pos(0, 0, 295) * Cone(30, 4, 60), "exhaust cone", dark)
+    nozzle = part(shell([(49, 270), (52, 270), (44, 310), (42, 310)]), "nozzle", (0.35, 0.36, 0.38))
+    return group("turbofan", [group("nacelle", [lip, cowl]), fan, vanes,
+                              group("core", [casing, nozzle, shaft, compressor, burner, injectors, turbine, plug])])
+
+
+def radial():
+    """A seven-cylinder radial engine with a propeller, its shaft along -Y."""
+    alloy, dark, steel = (0.72, 0.74, 0.77), (0.15, 0.16, 0.18), (0.55, 0.57, 0.6)
+    case = part(Rot(90, 0, 0) * (Cylinder(62, 70) + Pos(0, 0, 40) * Cone(50, 26, 30)), "crankcase", alloy)
+    # One cylinder pointing up (+Z), from the case out to its head.
+    barrel = Pos(0, 0, 100) * Cylinder(24, 90)
+    for k in range(12):
+        barrel += Pos(0, 0, 66 + 6.5 * k) * Cylinder(36 - 0.25 * k, 2.2)
+    head = Pos(0, 0, 152) * Cylinder(33, 16) + Pos(0, 0, 164) * rounded_box(52, 40, 12, 8)
+    for k in range(5):
+        head += Pos(0, -16 + 8 * k, 176) * Box(50, 2.2, 14)
+    rocker = Pos(0, 0, 168) * Box(18, 62, 14)
+    rod = Pos(0, -30, 110) * Cylinder(2.5, 110)
+    pipe = Pos(16, 26, 150) * Rot(0, 0, 0) * Cylinder(6, 40) + Pos(16, 26, 128) * Sphere(6)
+    cylinders = []
+    for i in range(7):
+        turn = Rot(0, 360 * i / 7, 0)
+        cylinders.append(group(f"cylinder {i + 1}", [
+            part(turn * barrel, "barrel", dark),
+            part(turn * head, "head", alloy),
+            part(turn * rocker, "rocker cover", (0.75, 0.12, 0.1)),
+            part(turn * rod, "pushrod", steel),
+            part(turn * pipe, "exhaust stub", (0.72, 0.45, 0.25)),
+        ]))
+    collector = part(Pos(0, 30, 0) * Rot(90, 0, 0) * Torus(128, 7), "exhaust ring", (0.72, 0.45, 0.25))
+    shaft = part(Pos(0, -75, 0) * Rot(90, 0, 0) * Cylinder(9, 60), "shaft", steel)
+    hub = part(Pos(0, -98, 0) * Rot(90, 0, 0) * (Cylinder(22, 26) + Pos(0, 0, 22) * Cone(22, 6, 26)), "hub", steel)
+    one = Pos(0, -98, 0) * Rot(90, 0, 0) * blade(14, 250, (40, 20), (9, 3), (-50, -78), 5)
+    prop = group("propeller", [hub] + [part(Rot(0, 180 * i + 25, 0) * one, f"blade {i + 1}", (0.4, 0.26, 0.14))
+                                       for i in range(2)])
+    return group("radial engine", [case, group("cylinders", cylinders), collector, shaft, prop])
+
+
+def yring(count, radius, y, z, bolt=3.0, length=5.0, x=0.0):
+    """Bolt heads in a circle about a Y axis through (x, ., z), on the face at y."""
+    return [Pos(x + radius * math.cos(2 * math.pi * i / count), y, z + radius * math.sin(2 * math.pi * i / count))
+            * Rot(90, 0, 0) * Cylinder(bolt, length) for i in range(count)]
+
+
+def fused(shapes):
+    out = shapes[0]
+    for shape in shapes[1:]:
+        out += shape
+    return out
+
+
+def robot():
+    """A six-axis arm in its zero pose, upright and reaching along +X, in a
+    small work cell. Each joint nests everything after it, so turning `j1/j2`
+    moves the rest of the arm. The castings are hollow, with drives inside.
+    `cell` holds what stands around the robot, and `crate` is a box at the
+    origin to be put in the gripper."""
+    orange, dark, steel = (0.95, 0.45, 0.08), (0.16, 0.17, 0.19), (0.72, 0.74, 0.77)
+    black, white, yellow = (0.07, 0.07, 0.08), (0.94, 0.94, 0.92), (0.95, 0.8, 0.1)
+    brass, blue = (0.85, 0.68, 0.3), (0.25, 0.4, 0.65)
+
+    base = group("base", [
+        part(Pos(0, 0, 6) * Cylinder(98, 12), "plate", dark),
+        part(Pos(0, 0, 42) * Cylinder(68, 60) - Pos(0, 0, 40) * Cylinder(58, 48)
+             + fused(ring(6, Pos(76, 0, 28) * Box(22, 8, 32))), "pedestal", dark),
+        part(Pos(0, 0, 36) * Cylinder(26, 36) + fused([Pos(0, 0, 24 + 6 * k) * Cylinder(30, 2.5) for k in range(5)]),
+             "base motor", (0.25, 0.4, 0.65)),
+        part(Pos(0, 0, 59) * Cylinder(52, 6), "base gear", brass),
+        part(fused(ring(8, Pos(86, 0, 14) * Cylinder(5, 6), 22.5)), "bolts", steel),
+        part(Pos(-80, 0, 40) * Box(26, 56, 40), "connector box", (0.3, 0.33, 0.38)),
+        part(fused([Pos(-96, dy, 44) * Rot(0, 90, 0) * Cylinder(5, 14) for dy in (-15, 0, 15)]), "sockets", steel),
+    ])
+    turret = part(Pos(0, 0, 100) * rounded_box(130, 130, 56, 30) - Pos(0, -6, 98) * rounded_box(112, 100, 44, 22)
+                  + Pos(0, 45, 165) * Rot(90, 0, 0) * Cylinder(52, 40) + Pos(0, 45, 130) * Box(104, 40, 60),
+                  "turret", orange)
+    drive1 = part(Pos(0, -6, 92) * Cylinder(40, 14) + Pos(0, -6, 106) * Cylinder(14, 16), "turret drive", brass)
+    ring1 = part(Pos(0, 0, 74) * Cylinder(72, 6), "slew ring", steel)
+    cover1 = part(Pos(0, 67, 165) * Rot(90, 0, 0) * Cylinder(40, 5), "shoulder cover", dark)
+    bolts1 = part(fused(yring(10, 33, 70, 165)), "shoulder bolts", steel)
+    motor1 = part(Pos(0, -52, 165) * Rot(90, 0, 0) * Cylinder(36, 64)
+                  + fused([Pos(0, -40 - 7 * k, 165) * Rot(90, 0, 0) * Cylinder(41, 3) for k in range(6)])
+                  + Pos(0, -88, 165) * Rot(90, 0, 0) * Cylinder(30, 8), "shoulder motor", dark)
+    # Upper arm: from the shoulder (0, 0, 165) up to the elbow (0, 0, 465).
+    arm = Pos(0, 0, 315) * rounded_box(84, 44, 300, 20) + Pos(0, 0, 165) * Rot(90, 0, 0) * Cylinder(56, 44) \
+        + Pos(0, 0, 465) * Rot(90, 0, 0) * Cylinder(46, 44)
+    arm -= Pos(0, 22, 315) * Rot(90, 0, 0) * rounded_box(56, 200, 8, 14)
+    arm -= Pos(0, -22, 315) * Rot(90, 0, 0) * rounded_box(56, 200, 8, 14)
+    arm -= Pos(0, 0, 315) * rounded_box(66, 26, 300, 12) + Pos(0, 0, 165) * Rot(90, 0, 0) * Cylinder(48, 26) \
+        + Pos(0, 0, 465) * Rot(90, 0, 0) * Cylinder(38, 26)
+    upper = part(Pos(0, -4, 0) * arm, "upper arm", orange)
+    gears = part(Pos(0, -4, 165) * Rot(90, 0, 0) * (Cylinder(44, 14) - Cylinder(16, 14))
+                 + Pos(0, -4, 465) * Rot(90, 0, 0) * (Cylinder(34, 14) - Cylinder(12, 14)), "arm gears", brass)
+    shafts = part(Pos(0, -4, 165) * Rot(90, 0, 0) * Cylinder(10, 22) + Pos(0, -4, 465) * Rot(90, 0, 0) * Cylinder(8, 22),
+                  "arm shafts", steel)
+    loom = part(fused([Pos(dx, -4, 315) * Cylinder(4, 190) for dx in (-22, -11, 0)]), "arm wiring", blue)
+    belt = part(Pos(20, -4, 315) * Box(6, 12, 215), "arm belt", black)
+    label = part(Pos(0, -22.5, 330) * Box(34, 1.5, 110), "label", white)
+    cover2 = part(Pos(0, -29, 465) * Rot(90, 0, 0) * Cylinder(34, 6), "elbow cover", dark)
+    bolts2 = part(fused(yring(8, 27, -32, 465)), "elbow bolts", steel)
+    cable1 = part(Pos(-48, 6, 315) * Cylinder(5, 250) + Pos(-48, -6, 315) * Cylinder(4, 250), "arm cable", black)
+    clamps1 = part(fused([Pos(-46, 0, z) * Box(14, 30, 10) for z in (215, 315, 415)]), "arm clamps", steel)
+    motor2 = part(Pos(0, 52, 465) * Rot(90, 0, 0) * Cylinder(32, 60)
+                  + fused([Pos(0, 40 + 7 * k, 465) * Rot(90, 0, 0) * Cylinder(37, 3) for k in range(5)])
+                  + Pos(0, 86, 465) * Rot(90, 0, 0) * Cylinder(26, 8), "elbow motor", dark)
+    # Forearm: from the elbow along +X to the wrist (335, 0, 465).
+    fore = part(Pos(40, 45, 465) * rounded_box(170, 60, 86, 22) + Pos(190, 45, 465) * Rot(0, 90, 0) * Cone(40, 30, 140),
+                "forearm", orange)
+    bands = part(Pos(128, 45, 465) * Rot(0, 90, 0) * Cylinder(41.5, 8) + Pos(252, 45, 465) * Rot(0, 90, 0) * Cylinder(32.5, 8),
+                 "bands", dark)
+    cable2 = part(Pos(70, 45, 513) * Rot(0, 90, 0) * Cylinder(5, 180), "forearm cable", black)
+    clamps2 = part(fused([Pos(x, 45, 511) * Box(10, 24, 12) for x in (0, 70, 140)]), "forearm clamps", steel)
+    stripe = part(Pos(40, 14.5, 465) * Box(120, 1.5, 22), "stripe", white)
+    wrist = part(Pos(285, 45, 465) * Rot(0, 90, 0) * Cylinder(30, 50), "wrist roll", dark)
+    hand = part(Pos(335, 45, 465) * Rot(90, 0, 0) * Cylinder(30, 64) + Pos(335, 45, 465) * Sphere(30), "wrist", orange)
+    caps = part(Pos(335, 79, 465) * Rot(90, 0, 0) * Cylinder(22, 5) + Pos(335, 11, 465) * Rot(90, 0, 0) * Cylinder(22, 5),
+                "wrist caps", dark)
+    flange = part(Pos(372, 45, 465) * Rot(0, 90, 0) * Cylinder(24, 14), "flange", steel)
+    palm = part(Pos(394, 45, 465) * Box(30, 104, 46), "palm", dark)
+    rail = part(Pos(411, 45, 465) * Box(6, 100, 14), "rail", steel)
+    fittings = part(Pos(394, 45, 492) * Cylinder(4, 10) + Pos(394, 65, 492) * Cylinder(4, 10), "fittings", yellow)
+    fingers = [part(Pos(418, 45 + side * 38, 465) * Box(12, 18, 40) + Pos(446, 45 + side * 42, 465) * Box(60, 8, 30),
+                    f"finger {n}", steel) for n, side in ((1, -1), (2, 1))]
+    pads = [part(Pos(456, 45 + side * 37, 465) * Box(36, 3, 26), f"pad {n}", black) for n, side in ((1, -1), (2, 1))]
+    j6 = group("j6", [flange, group("gripper", [palm, rail, fittings, *fingers, *pads])])
+    j5 = group("j5", [hand, caps, j6])
+    j4 = group("j4", [wrist, j5])
+    j3 = group("j3", [fore, bands, stripe, cable2, clamps2, motor2, j4])
+    j2 = group("j2", [upper, gears, shafts, loom, belt, label, cover2, bolts2, cable1, clamps1, j3])
+    j1 = group("j1", [turret, drive1, ring1, cover1, bolts1, motor1, j2])
+
+    # The cell: a floor, a roller conveyor along Y at x = 520, and a pallet at y = 480.
+    floor = part(Pos(150, 120, -5) * Box(1250, 1250, 10), "floor", (0.86, 0.87, 0.88))
+    rollers = fused([Pos(520, y, 108) * Rot(0, 90, 0) * Cylinder(11, 150) for y in range(-430, 191, 31)])
+    frame = fused([Pos(520 + side * 82, -120, 100) * Box(10, 660, 36) for side in (-1, 1)]
+                  + [Pos(520 + sx * 82, y, 41) * Box(10, 10, 82) for sx in (-1, 1) for y in (-420, -120, 180)])
+    conveyor = group("conveyor", [part(rollers, "rollers", steel), part(frame, "frame", (0.2, 0.35, 0.6))])
+    slats = fused([Pos(0, 480 + dy, 26) * Box(300, 44, 8) for dy in (-110, -55, 0, 55, 110)]
+                  + [Pos(dx, 480, 11) * Box(30, 264, 22) for dx in (-130, 0, 130)])
+    pallet = part(slats, "pallet", (0.72, 0.56, 0.36))
+    cardboard = (0.78, 0.6, 0.38)
+    stack = part(fused([Pos(dx, 480 + dy, 65 + 72 * level) * Box(70, 70, 70)
+                        for dx, dy, level in ((-90, -70, 0), (0, -70, 0), (90, -70, 0), (-90, 15, 0), (90, 15, 0),
+                                              (-90, -70, 1))]), "stacked crates", cardboard)
+    waiting = part(fused([Pos(520, y, 154) * Box(70, 70, 70) for y in (-330, -170)]), "waiting crates", cardboard)
+    crate = part(Box(70, 70, 70), "crate", cardboard)
+    return group("robot", [base, j1, group("cell", [floor, conveyor, pallet, stack, waiting]), crate])
+
+
+def drone():
+    """A quadcopter, 360 mm between motors, sitting on its skids."""
+    carbon, red, steel, white = (0.13, 0.14, 0.15), (0.85, 0.15, 0.12), (0.72, 0.74, 0.77), (0.93, 0.93, 0.92)
+    arm = Pos(90, 0, 60) * Box(180, 16, 8) + Pos(180, 0, 60) * Cylinder(20, 8)
+    arms = part(fused([Rot(0, 0, 45 + 90 * i) * arm for i in range(4)]), "arms", carbon)
+    plates = group("plates", [part(Pos(0, 0, 53) * rounded_box(120, 70, 3, 20), "bottom plate", carbon),
+                              part(Pos(0, 0, 80) * rounded_box(120, 70, 3, 20), "top plate", carbon)])
+    posts = part(fused([Pos(dx, dy, 66.5) * Cylinder(3, 24) for dx in (-50, 50) for dy in (-26, 26)]), "standoffs", red)
+    board = part(Pos(0, 0, 66) * Box(44, 44, 3), "flight controller", (0.1, 0.4, 0.2))
+    chips = part(Pos(0, 0, 69) * Box(14, 14, 3) + Pos(-14, 12, 68.5) * Box(8, 6, 2) + Pos(14, -12, 68.5) * Box(8, 6, 2),
+                 "chips", carbon)
+    battery = part(Pos(0, 0, 96) * rounded_box(96, 44, 28, 6), "battery", (0.2, 0.35, 0.75))
+    strap = part(Pos(0, 0, 96) * Box(18, 46, 30) - Pos(0, 0, 96) * Box(18, 44, 28), "strap", red)
+    motors, props = [], []
+    one = blade(6, 62, (17, 9), (3, 1.2), (62, 80), 4)
+    for i in range(4):
+        spot = Rot(0, 0, 45 + 90 * i) * Pos(180, 0, 0)
+        motors.append(part(spot * (Pos(0, 0, 76) * Cylinder(15, 22) + Pos(0, 0, 90) * Cylinder(4, 10)),
+                           f"motor {i + 1}", red if i < 2 else steel))
+        pair = Pos(0, 0, 93) * (Cylinder(7, 6) + one + Rot(0, 0, 180) * one)
+        props.append(part(spot * Rot(0, 0, 35 + 50 * i) * pair, f"propeller {i + 1}", white))
+    leg = Pos(0, 0, 26) * Box(6, 6, 52) + Pos(0, 0, 3) * Rot(0, 90, 0) * Cylinder(4, 70)
+    skids = part(fused([Pos(dx, dy, 0) * leg for dx in (-40, 40) for dy in (-30, 30)]), "skids", carbon)
+    camera = group("camera", [part(Pos(72, 0, 40) * Sphere(15), "gimbal", carbon),
+                              part(Pos(84, 0, 40) * Rot(0, 90, 0) * Cylinder(8, 10), "lens", (0.3, 0.5, 0.8))])
+    return group("drone", [arms, plates, posts, group("electronics", [board, chips]), battery, strap,
+                           group("motors", motors), group("propellers", props), skids, camera])
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     import time
     import sys
     every = (shapes, bracket, actuator, oddities, plate, bolts, gearbox, enclosure, heatsink, spring,
-             bottle, pipes, pcb, scales, far, instances, loose)
+             bottle, pipes, pcb, scales, far, instances, loose,
+             robot, turbofan, radial, drone)
     for make in every:
         if sys.argv[1:] and make.__name__ not in sys.argv[1:]:
             continue

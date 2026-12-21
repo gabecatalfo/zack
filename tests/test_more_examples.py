@@ -11,8 +11,9 @@ EVERY = sorted(path.stem for path in EXAMPLES.glob("*.step"))
 
 # ------------------------------------------------------------ every example
 def test_all_the_examples_are_here():
-    assert EVERY == ["actuator", "bolts", "bottle", "bracket", "enclosure", "far", "gearbox", "heatsink",
-                     "instances", "loose", "oddities", "pcb", "pipes", "plate", "scales", "shapes", "spring"]
+    assert EVERY == ["actuator", "bolts", "bottle", "bracket", "drone", "enclosure", "far", "gearbox",
+                     "heatsink", "instances", "loose", "oddities", "pcb", "pipes", "plate", "radial", "robot",
+                     "scales", "shapes", "spring", "turbofan"]
 
 
 @pytest.mark.parametrize("name", EVERY)
@@ -328,3 +329,13 @@ def test_an_open_shell_shows_its_inside():
     assert g > r + 40 and g > b + 40
     cut = zack.render(parts, cut=((0, 0, 5), (0, 0, -1)))      # cutting things that are not solid
     assert drawn(cut).any()
+
+
+def test_a_robot_joint_carries_what_comes_after_it():
+    parts = load("robot")
+    tip = parts["j1/j2/j3/j4/j5/j6/gripper"]
+    assert tip.center == pytest.approx((427.5, 45, 469.5), abs=1)
+    elbow = parts.find("j1/j2/j3")             # the forearm and everything past it
+    elbow.matrix = zack.rotate("y", 90, origin=(0, 0, 465)) @ elbow.matrix
+    assert tip.center == pytest.approx((4.5, 45, 37.5), abs=1)   # the arm now points straight down
+    assert parts["j1/j2/upper arm"].center[2] == pytest.approx(310, abs=10)   # and the upper arm stayed
