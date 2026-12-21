@@ -3,6 +3,6 @@
 from ._api import (Camera, Image, Part, PartNotFound, Parts, load, render, rotate,
                    translate)
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 __all__ = ["load", "render", "translate", "rotate", "Camera", "Image", "Part", "Parts",
            "PartNotFound"]
