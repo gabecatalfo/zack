@@ -120,9 +120,13 @@ Pass one camera to several renders to keep the framing fixed while the parts cha
 
 ## Examples
 
-![The robot arm whole, cut in half, pulled apart, and with see-through castings](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/robot-views.png)
+![The robot arm whole, cut in half, and pulled apart](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/robot-views.png)
 
-One model four ways: whole, cut in half, pulled apart, and with see-through castings. Each is a few lines, and each render takes a few milliseconds.
+One model three ways: whole, cut in half, and pulled apart. Each is a few lines, and each render takes a few milliseconds.
+
+![The robot's shoulder actuator with a quarter cut out, and its pieces set out in a row](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/actuator.png)
+
+`find` picks out one of the robot's three actuators. On the left two cutting planes take a quarter out of it. On the right each piece is moved along the axis: bearing, strain wave gear, rotor, windings, housing, brake and encoder.
 
 Hide a group and look from another side:
 
@@ -226,9 +230,9 @@ PNG files are written with Python's standard library. build123d is not required;
 
 ## Examples and tests
 
-`examples/` holds 21 STEP files made for testing zack. `tools/make_examples.py` builds them from scratch with build123d, so their sizes are known exactly.
+`examples/` holds 22 STEP files made for testing zack. `tools/make_examples.py` builds them from scratch with build123d, so their sizes are known exactly.
 
-![Six of the example files: a jet engine cut open, a radial engine, a quadcopter pulled apart, a gearbox with a see-through case, a circuit board and an enclosure](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gallery.png)
+![Six of the example files: a jet engine cut open, a radial engine, a quadcopter, a gearbox with a see-through case, a single-board computer and an enclosure](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gallery.png)
 
 Every picture in this README is rendered by `tools/make_pictures.py` from these files. The one at the top is seven renders of the robot, posed by turning its joints, blended with NumPy.
 
@@ -251,12 +255,13 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `far.step` | 28 KB | A small assembly two thousand kilometers from the origin |
 | `instances.step` | 43 KB | One shape used twelve times over, as CAD systems write it |
 | `loose.step` | 34 KB | Things that are not solids: a lone face, a wire, an open shell |
-| `robot.step` | 2.0 MB | A six-axis arm in a work cell: joints nested for posing, drives inside hollow castings |
+| `robot.step` | 9.9 MB | A six-axis arm in a work cell: joints nested for posing, and three actuators with every piece a part |
 | `turbofan.step` | 1.3 MB | A jet engine: twisted blades, twelve bladed stages, a nacelle to cut away |
 | `radial.step` | 380 KB | A seven-cylinder radial engine with cooling fins and a propeller |
-| `drone.step` | 850 KB | A quadcopter: frame, motors, propellers, battery, camera |
+| `drone.step` | 900 KB | A quadcopter: frame, motors, propellers, battery, camera |
+| `computer.step` | 1.5 MB | A single-board computer: chips, a heatsink, sockets, a 40-pin header |
 
-About 390 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
+About 400 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
 
 ```bash
 pip install -e ".[dev]"

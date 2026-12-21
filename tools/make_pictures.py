@@ -133,22 +133,37 @@ def pick_and_place():
 
 
 def robot_views():
-    """One model four ways: whole, cut in half, pulled apart, and see-through."""
-    size, view = (700, 640), (0.75, -1.2, 0.45)
+    """One model three ways: whole, cut in half, and pulled apart."""
+    size, view = (800, 700), (0.75, -1.2, 0.45)
     whole = robot()
     camera = zack.Camera.fit(whole, view=view, margin=0.04)
-
     apart = robot()
     explode(apart, 0.55)
-
-    ghost = robot()
-    ghost.find("base", "j1/turret", "j1/j2/upper arm").opacity = 0.22
-
     return sheet([[
         zack.render(whole, camera=camera, size=size, background=None),
-        zack.render(whole, camera=camera, cut=((0, -4, 0), (0, 1, 0)), size=size, background=None),
+        zack.render(whole, camera=camera, cut=((0, -2, 0), (0, 1, 0)), size=size, background=None),
         zack.render(apart, view=view, margin=0.04, size=size, background=None),
-        zack.render(ghost, camera=camera, size=size, background=None),
+    ]])
+
+
+def actuator():
+    """The robot's shoulder actuator: a quarter cut out of it, and its pieces
+    set out along its axis in the order they stack."""
+    whole = load("robot").find("j1/j2/shoulder actuator")
+    quarter = [((0, 0, 165), (0, 0, -1)), ((0, 0, 0), (-1, 0, 0))]
+
+    pieces = whole.copy()
+    order = ("output flange", "output bearing", "circular spline", "flexspline", "wave generator", "shaft",
+             "rotor", "magnets", "windings", "stator", "housing", "brake", "encoder", "cap")
+    steps = (0, 30, 62, 92, 122, 215, 215, 215, 305, 305, 400, 470, 495, 525)
+    for name, step in zip(order, steps):
+        piece = pieces.find("*/shoulder actuator/" + name)
+        piece.matrix = zack.translate(0, -step, 0) @ piece.matrix
+
+    return sheet([[
+        zack.render(whole, view=(1.0, -0.9, 0.5), cut=quarter, keep="any", margin=0.06, size=(640, 600),
+                    background=None),
+        zack.render(pieces, view=(1.0, -0.3, 0.35), margin=0.03, size=(1360, 600), background=None),
     ]])
 
 
@@ -166,9 +181,6 @@ def gallery():
     turbofan.find("nacelle", "core/casing", "core/nozzle").cut = True
     corner = [((0, 0, 0), (-1, 0, 0)), ((0, 0, 0), (0, -1, 0))]
 
-    drone = load("drone")
-    explode(drone, 1.6, axes=(2,))
-
     gearbox = load("gearbox")
     gearbox.find("case").opacity = 0.18
     gearbox.find("carrier").opacity = 0.35
@@ -181,18 +193,18 @@ def gallery():
         [
             shot(turbofan, (1.0, 0.55, -1.15), 0.78, up=(0, 1, 0), cut=corner, keep="any"),
             shot(load("radial"), (-0.75, -1.0, 0.4), 0.85),
-            shot(drone, (1.0, -1.1, 0.55), 0.9),
+            shot(load("drone"), (1.0, -1.1, 0.6), 1.05),
         ],
         [
             shot(gearbox, VIEW, 0.9),
-            shot(load("pcb"), (0.7, -1.2, 1.1)),
+            shot(load("computer"), (-0.7, -1.2, 1.0)),
             shot(enclosure, VIEW),
         ],
     ])
 
 
 if __name__ == "__main__":
-    for make in (pick_and_place, robot_views, gallery):
+    for make in (pick_and_place, robot_views, actuator, gallery):
         if sys.argv[1:] and make.__name__ not in sys.argv[1:]:
             continue
         start = time.perf_counter()

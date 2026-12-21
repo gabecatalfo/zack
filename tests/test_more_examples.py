@@ -11,7 +11,7 @@ EVERY = sorted(path.stem for path in EXAMPLES.glob("*.step"))
 
 # ------------------------------------------------------------ every example
 def test_all_the_examples_are_here():
-    assert EVERY == ["actuator", "bolts", "bottle", "bracket", "drone", "enclosure", "far", "gearbox",
+    assert EVERY == ["actuator", "bolts", "bottle", "bracket", "computer", "drone", "enclosure", "far", "gearbox",
                      "heatsink", "instances", "loose", "oddities", "pcb", "pipes", "plate", "radial", "robot",
                      "scales", "shapes", "spring", "turbofan"]
 
@@ -339,3 +339,19 @@ def test_a_robot_joint_carries_what_comes_after_it():
     elbow.matrix = zack.rotate("y", 90, origin=(0, 0, 465)) @ elbow.matrix
     assert tip.center == pytest.approx((4.5, 45, 37.5), abs=1)   # the arm now points straight down
     assert parts["j1/j2/upper arm"].center[2] == pytest.approx(310, abs=10)   # and the upper arm stayed
+
+
+def test_a_robot_actuator_comes_apart_into_its_pieces():
+    actuator = load("robot").find("j1/j2/shoulder actuator")
+    names = [name.split("shoulder actuator/")[1] for name in actuator.names]
+    assert names == ["output flange", "circular spline", "flexspline", "wave generator", "output bearing/inner race",
+                     "output bearing/outer race", "output bearing/balls", "shaft", "housing", "stator", "windings",
+                     "rotor", "magnets", "brake", "encoder", "cap"]
+    assert np.allclose(actuator.find("*/windings").color[:3], (0.82, 0.45, 0.2), atol=0.01)
+    assert np.allclose(actuator.center[[0, 2]], (0, 165), atol=0.5)        # it sits on the shoulder axis
+
+
+def test_the_computer_is_the_size_of_its_board():
+    parts = load("computer")
+    assert np.allclose(parts.find("board").size, (85, 56, 1.6), atol=0.01)
+    assert len(parts) == 9

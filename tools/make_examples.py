@@ -44,6 +44,7 @@ And four to look at, which make the pictures in the README:
                  nacelle to cut away
   radial.step    a seven-cylinder radial engine with cooling fins and a propeller
   drone.step     a quadcopter: frame, motors, propellers, battery, camera
+  computer.step  a single-board computer: chips, a heatsink, sockets, a pin header
 """
 
 import math
@@ -515,10 +516,60 @@ def fused(shapes):
     return out
 
 
+def actuator(place, label, r, motor_r, motor_l, gap=10.0):
+    """A robot joint drive along +Z, its output face at z = 0 and `place`
+    putting it where it goes: a strain wave gear of radius r and its output
+    bearing in the first 25 mm, then a brushless motor, a brake and an encoder."""
+    steel, dark, brass, copper = (0.72, 0.74, 0.77), (0.16, 0.17, 0.19), (0.85, 0.68, 0.3), (0.82, 0.45, 0.2)
+
+    def put(shape, name, color):  # several solids are placed one by one, or they lose their color
+        solids = shape.solids()
+        return part(place * shape if len(solids) == 1 else fused([place * solid for solid in solids]), name, color)
+
+    def tube(outer, inner, length, z):
+        return Pos(0, 0, z + length / 2) * (Cylinder(outer, length) - Cylinder(inner, length))
+
+    teeth = 2 * int(0.8 * r - 1.2)
+    bore, shaft = teeth / 2 - 3.5, 0.16 * r
+    flex = Pos(0, 0, 3) * extrude(Polygon(*gear_outline(teeth, steps=2), align=None) - Circle(bore), 10)
+    wave = Pos(0, 0, 4) * extrude(Ellipse(bore - 0.4, bore - 2.6) - Circle(shaft + 3), 8)
+    start, mid = 25 + gap, 25 + gap + motor_l / 2       # where the motor begins, and its middle
+    body = tube(motor_r, motor_r - 4, gap + motor_l, 25)
+    for k in range(int(motor_l // 8)):
+        body += tube(motor_r + 4, motor_r - 1, 3, start + 4 + 8 * k)
+    windings = fused(ring(12, Pos(motor_r - 7.8, 0, mid) * Cylinder(2.8, motor_l - 5)))
+    wide = 2 * math.pi * (motor_r - 13.5) / 10 * 0.8
+    magnets = fused(ring(10, Pos(motor_r - 13.6, 0, mid) * Box(2.4, wide, motor_l - 14)))
+    end = start + motor_l
+    cap = tube(motor_r, motor_r - 3, 12, end) + Pos(0, 0, end + 13.5) * Cylinder(motor_r, 3)
+    race = (r - 0.5 * r) / 2 * 0.2                      # the bearing: two races and the balls between
+    balls = [put(Rot(0, 0, 360 * i / 16) * Pos(0.75 * r, 0, 19.5) * Sphere(0.125 * r), f"ball {i + 1}",
+                 (0.9, 0.9, 0.93)) for i in range(16)]
+    return group(label, [
+        put(Pos(0, 0, 1.25) * Cylinder(0.5 * r, 2.5), "output flange", steel),
+        put(tube(r, 0.8 * r, 12, 2), "circular spline", (0.45, 0.47, 0.5)),
+        put(flex, "flexspline", brass),
+        put(wave, "wave generator", steel),
+        group("output bearing", [put(tube(0.5 * r + race * 2.5, 0.5 * r, 10, 14.5), "inner race", steel),
+                                 put(tube(r, r - race * 2.5, 10, 14.5), "outer race", steel),
+                                 group("balls", balls)]),
+        put(tube(shaft, shaft - 2.5, end + 6, 0), "shaft", steel),
+        put(body, "housing", (0.24, 0.26, 0.3)),
+        put(tube(motor_r - 4.5, motor_r - 11, motor_l - 12, start + 6), "stator", (0.3, 0.31, 0.34)),
+        put(windings, "windings", copper),
+        put(tube(motor_r - 14.8, shaft, motor_l - 12, start + 6), "rotor", (0.5, 0.52, 0.55)),
+        put(magnets, "magnets", (0.75, 0.15, 0.12)),
+        put(tube(motor_r - 8, shaft, 4, end + 1), "brake", (0.2, 0.35, 0.6)),
+        put(tube(motor_r - 6, shaft, 1.6, end + 7), "encoder", (0.1, 0.45, 0.22)),
+        put(cap, "cap", (0.24, 0.26, 0.3)),
+    ])
+
+
 def robot():
     """A six-axis arm in its zero pose, upright and reaching along +X, in a
     small work cell. Each joint nests everything after it, so turning `j1/j2`
-    moves the rest of the arm. The castings are hollow, with drives inside.
+    moves the rest of the arm. The castings are hollow, and the base, shoulder
+    and elbow each hold an actuator() with every piece a part of its own.
     `cell` holds what stands around the robot, and `crate` is a box at the
     origin to be put in the gripper."""
     orange, dark, steel = (0.95, 0.45, 0.08), (0.16, 0.17, 0.19), (0.72, 0.74, 0.77)
@@ -527,25 +578,21 @@ def robot():
 
     base = group("base", [
         part(Pos(0, 0, 6) * Cylinder(98, 12), "plate", dark),
-        part(Pos(0, 0, 42) * Cylinder(68, 60) - Pos(0, 0, 40) * Cylinder(58, 48)
+        part(Pos(0, 0, 42) * Cylinder(68, 60) - Pos(0, 0, 44) * Cylinder(58, 60)
              + fused(ring(6, Pos(76, 0, 28) * Box(22, 8, 32))), "pedestal", dark),
-        part(Pos(0, 0, 36) * Cylinder(26, 36) + fused([Pos(0, 0, 24 + 6 * k) * Cylinder(30, 2.5) for k in range(5)]),
-             "base motor", (0.25, 0.4, 0.65)),
-        part(Pos(0, 0, 59) * Cylinder(52, 6), "base gear", brass),
+        part(Pos(0, 0, 30) * (Cylinder(69.5, 10) - Cylinder(67, 10)), "warning band", yellow),
         part(fused(ring(8, Pos(86, 0, 14) * Cylinder(5, 6), 22.5)), "bolts", steel),
         part(Pos(-80, 0, 40) * Box(26, 56, 40), "connector box", (0.3, 0.33, 0.38)),
         part(fused([Pos(-96, dy, 44) * Rot(0, 90, 0) * Cylinder(5, 14) for dy in (-15, 0, 15)]), "sockets", steel),
     ])
-    turret = part(Pos(0, 0, 100) * rounded_box(130, 130, 56, 30) - Pos(0, -6, 98) * rounded_box(112, 100, 44, 22)
+    turret = part(Pos(0, 0, 100) * rounded_box(130, 130, 56, 30) - Pos(0, 0, 96) * rounded_box(112, 112, 40, 22)
+                  - Pos(0, 0, 74) * Cylinder(40, 8)
                   + Pos(0, 45, 165) * Rot(90, 0, 0) * Cylinder(52, 40) + Pos(0, 45, 130) * Box(104, 40, 60),
                   "turret", orange)
-    drive1 = part(Pos(0, -6, 92) * Cylinder(40, 14) + Pos(0, -6, 106) * Cylinder(14, 16), "turret drive", brass)
-    ring1 = part(Pos(0, 0, 74) * Cylinder(72, 6), "slew ring", steel)
+    drive1 = actuator(Pos(0, 0, 114) * Rot(180, 0, 0), "base actuator", 46, 34, 36)
+    ring1 = part(Pos(0, 0, 74) * (Cylinder(72, 6) - Cylinder(40, 6)), "slew ring", steel)
     cover1 = part(Pos(0, 67, 165) * Rot(90, 0, 0) * Cylinder(40, 5), "shoulder cover", dark)
     bolts1 = part(fused(yring(10, 33, 70, 165)), "shoulder bolts", steel)
-    motor1 = part(Pos(0, -52, 165) * Rot(90, 0, 0) * Cylinder(36, 64)
-                  + fused([Pos(0, -40 - 7 * k, 165) * Rot(90, 0, 0) * Cylinder(41, 3) for k in range(6)])
-                  + Pos(0, -88, 165) * Rot(90, 0, 0) * Cylinder(30, 8), "shoulder motor", dark)
     # Upper arm: from the shoulder (0, 0, 165) up to the elbow (0, 0, 465).
     arm = Pos(0, 0, 315) * rounded_box(84, 44, 300, 20) + Pos(0, 0, 165) * Rot(90, 0, 0) * Cylinder(56, 44) \
         + Pos(0, 0, 465) * Rot(90, 0, 0) * Cylinder(46, 44)
@@ -553,21 +600,14 @@ def robot():
     arm -= Pos(0, -22, 315) * Rot(90, 0, 0) * rounded_box(56, 200, 8, 14)
     arm -= Pos(0, 0, 315) * rounded_box(66, 26, 300, 12) + Pos(0, 0, 165) * Rot(90, 0, 0) * Cylinder(48, 26) \
         + Pos(0, 0, 465) * Rot(90, 0, 0) * Cylinder(38, 26)
+    arm -= Pos(0, -17, 165) * Rot(90, 0, 0) * Cylinder(37, 12) + Pos(0, -17, 465) * Rot(90, 0, 0) * Cylinder(31, 12)
     upper = part(Pos(0, -4, 0) * arm, "upper arm", orange)
-    gears = part(Pos(0, -4, 165) * Rot(90, 0, 0) * (Cylinder(44, 14) - Cylinder(16, 14))
-                 + Pos(0, -4, 465) * Rot(90, 0, 0) * (Cylinder(34, 14) - Cylinder(12, 14)), "arm gears", brass)
-    shafts = part(Pos(0, -4, 165) * Rot(90, 0, 0) * Cylinder(10, 22) + Pos(0, -4, 465) * Rot(90, 0, 0) * Cylinder(8, 22),
-                  "arm shafts", steel)
-    loom = part(fused([Pos(dx, -4, 315) * Cylinder(4, 190) for dx in (-22, -11, 0)]), "arm wiring", blue)
-    belt = part(Pos(20, -4, 315) * Box(6, 12, 215), "arm belt", black)
+    shoulder = actuator(Pos(0, 9, 165) * Rot(90, 0, 0), "shoulder actuator", 46, 36, 52)
+    elbow = actuator(Pos(0, 9, 465) * Rot(90, 0, 0), "elbow actuator", 36, 30, 44)
+    loom = part(fused([Pos(dx, -4, 315) * Cylinder(3.5, 180) for dx in (-20, -10, 0, 10, 20)]), "arm wiring", blue)
     label = part(Pos(0, -22.5, 330) * Box(34, 1.5, 110), "label", white)
-    cover2 = part(Pos(0, -29, 465) * Rot(90, 0, 0) * Cylinder(34, 6), "elbow cover", dark)
-    bolts2 = part(fused(yring(8, 27, -32, 465)), "elbow bolts", steel)
     cable1 = part(Pos(-48, 6, 315) * Cylinder(5, 250) + Pos(-48, -6, 315) * Cylinder(4, 250), "arm cable", black)
     clamps1 = part(fused([Pos(-46, 0, z) * Box(14, 30, 10) for z in (215, 315, 415)]), "arm clamps", steel)
-    motor2 = part(Pos(0, 52, 465) * Rot(90, 0, 0) * Cylinder(32, 60)
-                  + fused([Pos(0, 40 + 7 * k, 465) * Rot(90, 0, 0) * Cylinder(37, 3) for k in range(5)])
-                  + Pos(0, 86, 465) * Rot(90, 0, 0) * Cylinder(26, 8), "elbow motor", dark)
     # Forearm: from the elbow along +X to the wrist (335, 0, 465).
     fore = part(Pos(40, 45, 465) * rounded_box(170, 60, 86, 22) + Pos(190, 45, 465) * Rot(0, 90, 0) * Cone(40, 30, 140),
                 "forearm", orange)
@@ -576,10 +616,22 @@ def robot():
     cable2 = part(Pos(70, 45, 513) * Rot(0, 90, 0) * Cylinder(5, 180), "forearm cable", black)
     clamps2 = part(fused([Pos(x, 45, 511) * Box(10, 24, 12) for x in (0, 70, 140)]), "forearm clamps", steel)
     stripe = part(Pos(40, 14.5, 465) * Box(120, 1.5, 22), "stripe", white)
+    spots = ((45, 489), (27, 453), (63, 453))
+    wrist_motors = part(fused([Pos(-66, y, z) * Rot(0, 90, 0) * Cylinder(14, 42) for y, z in spots]
+                              + [Pos(-60 + 7 * k, y, z) * Rot(0, 90, 0) * Cylinder(16, 2.5)
+                                 for y, z in spots for k in range(-2, 2)]), "wrist motors", dark)
+    motor_caps = part(fused([Pos(-90, y, z) * Rot(0, 90, 0) * Cylinder(11, 6) for y, z in spots]), "wrist motor caps", blue)
+    valves = part(Pos(150, 45, 505) * Box(46, 30, 14), "valve block", (0.3, 0.33, 0.38))
+    valve_ports = part(fused([Pos(134 + 11 * k, 45, 514) * Cylinder(3, 6) for k in range(4)]), "valve ports", yellow)
+    cover2 = part(Pos(0, 77, 465) * Rot(90, 0, 0) * Cylinder(34, 5), "elbow cover", dark)
+    bolts2 = part(fused(yring(8, 27, 80, 465)), "elbow bolts", steel)
     wrist = part(Pos(285, 45, 465) * Rot(0, 90, 0) * Cylinder(30, 50), "wrist roll", dark)
     hand = part(Pos(335, 45, 465) * Rot(90, 0, 0) * Cylinder(30, 64) + Pos(335, 45, 465) * Sphere(30), "wrist", orange)
     caps = part(Pos(335, 79, 465) * Rot(90, 0, 0) * Cylinder(22, 5) + Pos(335, 11, 465) * Rot(90, 0, 0) * Cylinder(22, 5),
                 "wrist caps", dark)
+    cap_bolts = part(fused(yring(6, 16, 82, 465, 2.2, 4, 335) + yring(6, 16, 8, 465, 2.2, 4, 335)), "wrist bolts", steel)
+    flange_bolts = part(fused([Pos(380, 45 + 17 * math.cos(a), 465 + 17 * math.sin(a)) * Rot(0, 90, 0) * Cylinder(2.5, 4)
+                               for a in (math.pi / 3 * k for k in range(6))]), "flange bolts", dark)
     flange = part(Pos(372, 45, 465) * Rot(0, 90, 0) * Cylinder(24, 14), "flange", steel)
     palm = part(Pos(394, 45, 465) * Box(30, 104, 46), "palm", dark)
     rail = part(Pos(411, 45, 465) * Box(6, 100, 14), "rail", steel)
@@ -587,12 +639,13 @@ def robot():
     fingers = [part(Pos(418, 45 + side * 38, 465) * Box(12, 18, 40) + Pos(446, 45 + side * 42, 465) * Box(60, 8, 30),
                     f"finger {n}", steel) for n, side in ((1, -1), (2, 1))]
     pads = [part(Pos(456, 45 + side * 37, 465) * Box(36, 3, 26), f"pad {n}", black) for n, side in ((1, -1), (2, 1))]
-    j6 = group("j6", [flange, group("gripper", [palm, rail, fittings, *fingers, *pads])])
-    j5 = group("j5", [hand, caps, j6])
+    j6 = group("j6", [flange, flange_bolts, group("gripper", [palm, rail, fittings, *fingers, *pads])])
+    j5 = group("j5", [hand, caps, cap_bolts, j6])
     j4 = group("j4", [wrist, j5])
-    j3 = group("j3", [fore, bands, stripe, cable2, clamps2, motor2, j4])
-    j2 = group("j2", [upper, gears, shafts, loom, belt, label, cover2, bolts2, cable1, clamps1, j3])
-    j1 = group("j1", [turret, drive1, ring1, cover1, bolts1, motor1, j2])
+    j3 = group("j3", [fore, bands, stripe, cable2, clamps2, wrist_motors, motor_caps, valves, valve_ports,
+                      cover2, bolts2, j4])
+    j2 = group("j2", [upper, shoulder, elbow, loom, label, cable1, clamps1, j3])
+    j1 = group("j1", [turret, drive1, ring1, cover1, bolts1, j2])
 
     # The cell: a floor, a roller conveyor along Y at x = 520, and a pallet at y = 480.
     floor = part(Pos(150, 120, -5) * Box(1250, 1250, 10), "floor", (0.86, 0.87, 0.88))
@@ -614,31 +667,75 @@ def robot():
 
 def drone():
     """A quadcopter, 360 mm between motors, sitting on its skids."""
-    carbon, red, steel, white = (0.13, 0.14, 0.15), (0.85, 0.15, 0.12), (0.72, 0.74, 0.77), (0.93, 0.93, 0.92)
+    frame, dark, metal = (0.3, 0.32, 0.35), (0.16, 0.17, 0.19), (0.75, 0.77, 0.8)
+    orange, light = (0.95, 0.45, 0.08), (0.88, 0.89, 0.9)
     arm = Pos(90, 0, 60) * Box(180, 16, 8) + Pos(180, 0, 60) * Cylinder(20, 8)
-    arms = part(fused([Rot(0, 0, 45 + 90 * i) * arm for i in range(4)]), "arms", carbon)
-    plates = group("plates", [part(Pos(0, 0, 53) * rounded_box(120, 70, 3, 20), "bottom plate", carbon),
-                              part(Pos(0, 0, 80) * rounded_box(120, 70, 3, 20), "top plate", carbon)])
-    posts = part(fused([Pos(dx, dy, 66.5) * Cylinder(3, 24) for dx in (-50, 50) for dy in (-26, 26)]), "standoffs", red)
-    board = part(Pos(0, 0, 66) * Box(44, 44, 3), "flight controller", (0.1, 0.4, 0.2))
+    arms = part(fused([Rot(0, 0, 45 + 90 * i) * arm for i in range(4)]), "arms", frame)
+    plates = group("plates", [part(Pos(0, 0, 53) * rounded_box(120, 70, 3, 20), "bottom plate", frame),
+                              part(Pos(0, 0, 80) * rounded_box(120, 70, 3, 20), "top plate", frame)])
+    posts = part(fused([Pos(dx, dy, 66.5) * Cylinder(3, 24) for dx in (-50, 50) for dy in (-26, 26)]), "standoffs", metal)
+    board = part(Pos(0, 0, 66) * Box(44, 44, 3), "flight controller", (0.1, 0.4, 0.22))
     chips = part(Pos(0, 0, 69) * Box(14, 14, 3) + Pos(-14, 12, 68.5) * Box(8, 6, 2) + Pos(14, -12, 68.5) * Box(8, 6, 2),
-                 "chips", carbon)
-    battery = part(Pos(0, 0, 96) * rounded_box(96, 44, 28, 6), "battery", (0.2, 0.35, 0.75))
-    strap = part(Pos(0, 0, 96) * Box(18, 46, 30) - Pos(0, 0, 96) * Box(18, 44, 28), "strap", red)
-    motors, props = [], []
+                 "chips", dark)
+    battery = part(Pos(0, 0, 96) * rounded_box(96, 44, 28, 6), "battery", dark)
+    strap = part(Pos(0, 0, 96) * Box(18, 46, 30) - Pos(0, 0, 96) * Box(18, 44, 28), "strap", orange)
     one = blade(6, 62, (17, 9), (3, 1.2), (62, 80), 4)
+    motors, props = [], []
     for i in range(4):
         spot = Rot(0, 0, 45 + 90 * i) * Pos(180, 0, 0)
-        motors.append(part(spot * (Pos(0, 0, 76) * Cylinder(15, 22) + Pos(0, 0, 90) * Cylinder(4, 10)),
-                           f"motor {i + 1}", red if i < 2 else steel))
+        motors.append(group(f"motor {i + 1}", [
+            part(spot * Pos(0, 0, 69) * Cylinder(15, 10), "stator", dark),
+            part(spot * (Pos(0, 0, 81) * Cylinder(15, 12) + Pos(0, 0, 90) * Cylinder(4, 10)), "bell", orange)]))
         pair = Pos(0, 0, 93) * (Cylinder(7, 6) + one + Rot(0, 0, 180) * one)
-        props.append(part(spot * Rot(0, 0, 35 + 50 * i) * pair, f"propeller {i + 1}", white))
+        props.append(part(spot * Rot(0, 0, 35 + 50 * i) * pair, f"propeller {i + 1}", light))
     leg = Pos(0, 0, 26) * Box(6, 6, 52) + Pos(0, 0, 3) * Rot(0, 90, 0) * Cylinder(4, 70)
-    skids = part(fused([Pos(dx, dy, 0) * leg for dx in (-40, 40) for dy in (-30, 30)]), "skids", carbon)
-    camera = group("camera", [part(Pos(72, 0, 40) * Sphere(15), "gimbal", carbon),
-                              part(Pos(84, 0, 40) * Rot(0, 90, 0) * Cylinder(8, 10), "lens", (0.3, 0.5, 0.8))])
+    skids = part(fused([Pos(dx, dy, 0) * leg for dx in (-40, 40) for dy in (-30, 30)]), "skids", frame)
+    camera = group("camera", [part(Pos(72, 0, 40) * Sphere(15), "gimbal", dark),
+                              part(Pos(84, 0, 40) * Rot(0, 90, 0) * Cylinder(8, 10), "lens", (0.2, 0.3, 0.45))])
     return group("drone", [arms, plates, posts, group("electronics", [board, chips]), battery, strap,
                            group("motors", motors), group("propellers", props), skids, camera])
+
+
+def computer():
+    """A single-board computer, 85 x 56 mm: a processor under a heatsink,
+    memory, a row of sockets along one edge, and a 40-pin header."""
+    green, black, metal, gold = (0.07, 0.38, 0.22), (0.07, 0.07, 0.08), (0.78, 0.8, 0.83), (0.85, 0.7, 0.25)
+    plate = Pos(42.5, 28, 0.8) * rounded_box(85, 56, 1.6, 3)
+    for x, y in ((3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)):
+        plate -= Pos(x, y, 0.8) * Cylinder(1.4, 2)
+    board = part(plate, "board", green)
+    sink = Pos(30, 30, 3.1) * Box(16, 16, 3)
+    for k in range(7):
+        sink += Pos(23.2 + 2.27 * k, 30, 8.1) * Box(1.1, 16, 7)
+    heatsink = part(sink, "heatsink", (0.25, 0.27, 0.3))
+    chips = group("chips", [
+        part(Pos(30, 30, 2.1) * Box(15, 15, 1), "processor", black),
+        part(Pos(48, 31, 2.2) * Box(11, 13, 1.2), "memory", black),
+        part(Pos(58, 44, 2.1) * Box(6, 6, 1), "network chip", black),
+        part(Pos(15, 44, 2.1) * Box(7, 7, 1), "power chip", black),
+        part(Pos(46, 14, 2.0) * Box(5, 4, 0.8), "usb chip", black),
+    ])
+    sockets = group("sockets", [
+        part(Pos(75, 10.5, 8.4) * Box(21, 16, 13.6), "ethernet", metal),
+        part(Pos(76, 29, 9.6) * Box(18, 13.5, 16), "usb 1", metal),
+        part(Pos(76, 46, 9.6) * Box(18, 13.5, 16), "usb 2", metal),
+        part(Pos(11, 2.2, 3.2) * Box(9, 7.5, 3.2), "power in", metal),
+        part(Pos(26, 2.8, 3.1) * Box(7, 7.5, 3), "video 1", metal),
+        part(Pos(39.5, 2.8, 3.1) * Box(7, 7.5, 3), "video 2", metal),
+        part(Pos(54, 4.5, 4.6) * (Box(7, 12, 6) + Pos(0, -7, 0) * Rot(90, 0, 0) * Cylinder(3, 2.5)), "audio", black),
+        part(Pos(4, 28, 2.4) * Box(3, 22, 1.6), "display ribbon", (0.9, 0.9, 0.88)),
+        part(Pos(66, 12, 2.4) * Box(3, 18, 1.6), "camera ribbon", (0.9, 0.9, 0.88)),
+    ])
+    header = part(Pos(32.5, 52.5, 2.85) * Box(51, 5.1, 2.5), "header base", black)
+    pins = part(fused([Pos(8.37 + 2.54 * i, 51.23 + 2.54 * row, 5.6) * Box(0.64, 0.64, 8)
+                       for i in range(20) for row in range(2)]), "header pins", gold)
+    cans = part(fused([Pos(x, y, 4.1) * Cylinder(2.5, 5) for x, y in ((8, 18), (15, 18), (8, 28))]), "capacitors", metal)
+    passives = part(fused([Pos(18 + 3.2 * (i % 9), 14 + 3 * (i // 9), 1.9) * Box(1.6, 0.8, 0.6) for i in range(18)]
+                          + [Pos(52 + 3.2 * (i % 4), 20 + 3 * (i // 4), 1.9) * Box(1.6, 0.8, 0.6) for i in range(8)]),
+                    "passives", (0.72, 0.58, 0.4))
+    leds = group("lights", [part(Pos(2.5, 12, 1.95) * Box(1.6, 0.8, 0.7), "power light", (0.9, 0.15, 0.1)),
+                            part(Pos(2.5, 15, 1.95) * Box(1.6, 0.8, 0.7), "activity light", (0.2, 0.8, 0.3))])
+    return group("computer", [board, heatsink, chips, sockets, header, pins, cans, passives, leds])
 
 
 if __name__ == "__main__":
@@ -647,7 +744,7 @@ if __name__ == "__main__":
     import sys
     every = (shapes, bracket, actuator, oddities, plate, bolts, gearbox, enclosure, heatsink, spring,
              bottle, pipes, pcb, scales, far, instances, loose,
-             robot, turbofan, radial, drone)
+             robot, turbofan, radial, drone, computer)
     for make in every:
         if sys.argv[1:] and make.__name__ not in sys.argv[1:]:
             continue
