@@ -45,6 +45,7 @@ And four to look at, which make the pictures in the README:
   radial.step    a seven-cylinder radial engine with cooling fins and a propeller
   drone.step     a quadcopter: frame, motors, propellers, battery, camera
   computer.step  a single-board computer laid out like a Raspberry Pi 5
+  watch.step     a mechanical watch movement: barrel, wheels, escapement, balance, bridges
 """
 
 import math
@@ -826,13 +827,141 @@ def computer():
                               slot, card, capacitors, resistors])
 
 
+def watch():
+    """A mechanical watch movement, 30 mm across: the mainspring barrel, a
+    train of four wheels, the escapement and the balance on a dark plate,
+    under bridges set with jewels and held by blued screws."""
+    brass, steel, silver = (0.85, 0.68, 0.3), (0.72, 0.74, 0.77), (0.84, 0.85, 0.87)
+    dark, blue, ruby = (0.24, 0.25, 0.29), (0.1, 0.2, 0.62), (0.78, 0.08, 0.2)
+
+    def at(center, z=0.0):
+        return Pos(center[0], center[1], z)
+
+    def off(center, distance, degrees):          # the point `distance` from center, at an angle
+        a = math.radians(degrees)
+        return (center[0] + distance * math.cos(a), center[1] + distance * math.sin(a))
+
+    def sector(outer, inner, start, end, height):  # a piece of a ring, between two angles
+        angles = [math.radians(start + (end - start) * i / 8) for i in range(9)]
+        wedge = Polygon((0, 0), *[(2 * outer * math.cos(a), 2 * outer * math.sin(a)) for a in angles], align=None)
+        return extrude((Circle(outer) - Circle(inner) if inner else Circle(outer)) & wedge, height)
+
+    def toothed(teeth, module, thick):
+        return extrude(Polygon(*gear_outline(teeth, module, steps=1), align=None), thick)
+
+    def wheel(teeth, module, thick=0.3, spokes=5):  # a toothed rim on spokes
+        r = module * teeth / 2
+        shape = toothed(teeth, module, thick)
+        for k in range(spokes):
+            turn = 360 / spokes
+            shape -= Rot(0, 0, k * turn) * sector(r - 0.75, 0.8, 9, turn - 9, thick)
+        return shape
+
+    def arbor(center, low, high, radius=0.22):
+        return at(center, low) * extrude(Circle(radius), high - low)
+
+    def geared(name, center, teeth, module, z, pinion, pinion_z):  # a wheel and its pinion on one arbor
+        return group(name, [part(at(center, z) * wheel(teeth, module), "wheel", brass),
+                            part(at(center, pinion_z) * toothed(pinion, module if pinion_z > 2 else 0.17, 0.7)
+                                 + arbor(center, 1.2, 4.3), "pinion", steel)])
+
+    # Where each arbor stands. Every pair that meshes is the sum of its pitch radii apart.
+    C = (0.0, 0.0)
+    B = off(C, 0.17 * (70 + 12) / 2, 135)            # barrel, driving the center pinion
+    T = off(C, 0.12 * (64 + 8) / 2, -50)             # third wheel
+    F = off(T, 0.12 * (60 + 8) / 2, 20)              # fourth wheel
+    E = off(F, 0.12 * (56 + 7) / 2, -100)            # escape wheel
+    BAL = (-3.0, -8.5)                               # balance
+    FORK = (E[0] + (BAL[0] - E[0]) * 0.36, E[1] + (BAL[1] - E[1]) * 0.36)
+
+    plate = part(Cylinder(15, 1.2, align=None) - at(BAL, 0.7) * Cylinder(5.2, 0.5, align=None), "plate", dark)
+    barrel = group("barrel", [part(at(B, 1.4) * toothed(70, 0.17, 0.4), "barrel teeth", brass),
+                              part(at(B, 1.8) * Cylinder(5.3, 1.3, align=None), "barrel drum", brass),
+                              part(arbor(B, 1.2, 5.1, 0.5), "barrel arbor", steel)])
+    train = [geared("center wheel", C, 64, 0.12, 3.5, 12, 1.25),
+             geared("third wheel", T, 60, 0.12, 2.6, 8, 3.3),
+             geared("fourth wheel", F, 56, 0.12, 1.9, 8, 2.4)]
+
+    hooks = []
+    for k in range(15):
+        a = 2 * math.pi * k / 15
+        hooks += [(1.45 * math.cos(a), 1.45 * math.sin(a)), (2.0 * math.cos(a + 0.06), 2.0 * math.sin(a + 0.06)),
+                  (1.45 * math.cos(a + 0.26), 1.45 * math.sin(a + 0.26))]
+    escape = extrude(Polygon(*hooks, align=None), 0.25)
+    for k in range(4):
+        escape -= Rot(0, 0, 90 * k) * sector(1.2, 0.45, 12, 78, 0.25)
+    escapement = group("escapement", [
+        part(at(E, 3.3) * escape, "escape wheel", steel),
+        part(at(E, 1.7) * toothed(7, 0.12, 0.7) + arbor(E, 1.2, 4.3), "escape pinion", steel)])
+    lean = math.degrees(math.atan2(BAL[1] - E[1], BAL[0] - E[0]))
+    long = math.dist(E, BAL)
+    lever = Pos(0.2 * long, 0, 0) * Box(0.52 * long, 0.4, 0.25) + Pos(-0.05 * long, 0, 0) * Box(0.4, 3.0, 0.25) \
+        + Pos(0.46 * long, 0, 0) * (Box(0.9, 1.3, 0.25) - Pos(0.3, 0, 0) * Box(0.6, 0.5, 0.3))
+    stones = [Pos(-0.05 * long - 0.35, side * 1.3, 0) * Box(0.9, 0.35, 0.3) for side in (-1, 1)]
+    fork = group("pallet fork", [
+        part(at(FORK, 3.42) * Rot(0, 0, lean) * lever + arbor(FORK, 1.2, 4.3, 0.18), "lever", steel),
+        part(fused([at(FORK, 3.42) * Rot(0, 0, lean) * stone for stone in stones]), "pallet stones", ruby)])
+
+    # The balance: a rim on three spokes, with weights around it and a spiral spring above.
+    rim = extrude(Circle(4.6) - Circle(4.0), 0.5) + extrude(Circle(0.7), 0.5) \
+        + fused([Rot(0, 0, 120 * k) * Pos(2.2, 0, 0.15) * Box(4.2, 0.55, 0.3) for k in range(3)])
+    weights = [at(BAL, 4.45) * Rot(0, 0, 30 * k + 15) * Pos(4.75, 0, 0) * Rot(0, 90, 0) * Cylinder(0.22, 0.4)
+               for k in range(12)]
+    coil, turns = [], 5.5
+    for i in range(int(turns * 36) + 1):
+        a = 2 * math.pi * i / 36
+        coil.append((0.75 + 0.36 * a / (2 * math.pi), a))
+    spiral = [((r + 0.05) * math.cos(a), (r + 0.05) * math.sin(a)) for r, a in coil] \
+        + [((r - 0.05) * math.cos(a), (r - 0.05) * math.sin(a)) for r, a in reversed(coil)]
+    balance = group("balance", [
+        part(at(BAL, 4.2) * rim + arbor(BAL, 0.7, 5.5, 0.25), "balance wheel", brass),
+        part(fused(weights), "balance weights", (0.95, 0.8, 0.35)),
+        part(at(BAL, 4.9) * extrude(Polygon(*spiral, align=None), 0.25), "hairspring", blue)])
+
+    # Bridges over the works, the winding wheels on top, and a crown on its stem.
+    over, thick = 4.3, 0.8
+    cock = at(BAL, 5.5) * (Cylinder(1.5, 0.7, align=None) + Rot(0, 0, 232) * Pos(3.2, 0, 0.35) * Box(6.4, 2.2, 0.7)) \
+        + Pos(0, 0, 1.2) * sector(14.6, 10.4, 205, 228, 5.0)
+    bridges = [part(Pos(0, 0, over) * sector(14.6, 0, 62, 198, thick) + Pos(0, 0, 1.2) * sector(14.6, 12.4, 62, 198, over - 1.2),
+                    "barrel bridge", silver),
+               part(Pos(0, 0, over) * sector(14.6, 1.6, -78, 28, thick) + Pos(0, 0, 1.2) * sector(14.6, 12.4, -78, 28, over - 1.2),
+                    "train bridge", silver),
+               part(cock, "balance cock", silver)]
+    top = over + thick
+    CROWN = off(B, 0.2 * (44 + 22) / 2, 52)
+    winding = group("winding wheels", [
+        part(at(B, top) * (toothed(44, 0.2, 0.4) - Cylinder(0.5, 2)), "ratchet wheel", steel),
+        part(at(CROWN, top) * (toothed(22, 0.2, 0.4) - Cylinder(0.5, 2)), "crown wheel", steel)])
+
+    def jewel(center, z):
+        return [part(at(center, z) * Cylinder(0.8, 0.12, align=None), "setting", (0.95, 0.8, 0.35)),
+                part(at(center, z) * (Cylinder(0.52, 0.2, align=None) - Pos(0, 0, 0.2) * Sphere(0.2)), "stone", ruby)]
+    spots = [(T, top), (F, top), (E, top), (FORK, top), (BAL, 6.2), (C, top)]
+    settings = [piece for center, z in spots for piece in jewel(center, z)]
+    jewels = group("jewels", [part(fused([p for p in settings[0::2]]), "settings", (0.95, 0.8, 0.35)),
+                              part(fused([p for p in settings[1::2]]), "stones", ruby)])
+
+    def screw(center, z, turn=0.0, radius=0.75):
+        return at(center, z) * (Cylinder(radius, 0.35, align=None) - Pos(0, 0, 0.3) * Rot(0, 0, turn) * Box(2 * radius + 0.2, 0.22, 0.2))
+    holds = [(off(C, 13.5, a), top, 37 * i) for i, a in enumerate((70, 130, 190, -70, -25, 20))] \
+        + [(off(C, 12.5, 216), 6.2, 20), (B, top + 0.4, 65), (CROWN, top + 0.4, 10),
+           (off(C, 6.5, 80), top, 50), (off(C, 9.5, -22), top, 80)]
+    screws = part(fused([screw(*hold) for hold in holds]), "screws", blue)
+
+    stem = Pos(CROWN[0], 13.2, 3.0) * Rot(90, 0, 0) * Cylinder(0.6, 8.4)
+    crown = Pos(CROWN[0], 18.6, 3.0) * Rot(90, 0, 0) * (Pos(0, 0, -1.4) * toothed(40, 0.14, 2.8) + Cylinder(2.2, 3.2))
+    winder = group("winder", [part(stem, "stem", steel), part(crown, "crown", (0.95, 0.8, 0.35))])
+
+    return group("watch", [plate, barrel, *train, escapement, fork, balance, *bridges, winding, jewels, screws, winder])
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     import time
     import sys
     every = (shapes, bracket, actuator, oddities, plate, bolts, gearbox, enclosure, heatsink, spring,
              bottle, pipes, pcb, scales, far, instances, loose,
-             robot, turbofan, radial, drone, computer)
+             robot, turbofan, radial, drone, computer, watch)
     for make in every:
         if sys.argv[1:] and make.__name__ not in sys.argv[1:]:
             continue

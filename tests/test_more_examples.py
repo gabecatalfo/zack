@@ -13,7 +13,7 @@ EVERY = sorted(path.stem for path in EXAMPLES.glob("*.step"))
 def test_all_the_examples_are_here():
     assert EVERY == ["actuator", "bolts", "bottle", "bracket", "computer", "drone", "enclosure", "far", "gearbox",
                      "heatsink", "instances", "loose", "oddities", "pcb", "pipes", "plate", "radial", "robot",
-                     "scales", "shapes", "spring", "turbofan"]
+                     "scales", "shapes", "spring", "turbofan", "watch"]
 
 
 @pytest.mark.parametrize("name", EVERY)
@@ -356,3 +356,11 @@ def test_the_computer_is_the_size_of_its_board():
     assert np.allclose(parts.find("board").size, (85, 56, 1.6), atol=0.01)
     assert len(parts) == 14
     assert np.allclose(parts.find("header pins").size, (48.9, 3.18, 11.6), atol=0.01)     # 2 x 20 pins, 2.54 mm apart
+
+
+def test_the_watch_wheels_stand_where_their_teeth_meet():
+    parts = load("watch")
+    assert len(parts) == 15
+    assert np.allclose(parts.find("plate").size, (30, 30, 1.2), atol=0.05)                # a meshed circle falls a little short
+    center, third = parts.find("center wheel").center, parts.find("third wheel").center
+    assert np.isclose(np.hypot(*(third - center)[:2]), 0.12 * (64 + 8) / 2, atol=0.05)   # the sum of the pitch radii

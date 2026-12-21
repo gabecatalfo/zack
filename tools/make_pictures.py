@@ -161,8 +161,14 @@ def gallery():
     size = (800, 600)
 
     def shot(parts, view, zoom=1.0, up=(0, 0, 1), **options):
-        camera = closer(zack.Camera.fit(parts, view=view, up=up, margin=0.04), zoom)
-        return zack.render(parts, camera=camera, size=size, background=None, **options)
+        """As close as `zoom` asks, then back a little at a time until nothing touches the frame."""
+        fit = zack.Camera.fit(parts, view=view, up=up, margin=0.04)
+        while True:
+            image = zack.render(parts, camera=closer(fit, zoom), size=size, background=None, **options)
+            alpha = image.pixels[:, :, 3]
+            if not (alpha[:8].any() or alpha[-8:].any() or alpha[:, :8].any() or alpha[:, -8:].any()):
+                return image
+            zoom *= 1.03
 
     turbofan = load("turbofan")  # its axis is Z, so look at it with Y up
     turbofan.cut = False
@@ -173,9 +179,8 @@ def gallery():
     gearbox.find("case").opacity = 0.18
     gearbox.find("carrier").opacity = 0.35
 
-    enclosure = load("enclosure")
-    lid = enclosure.find("lid", "lid screw *")
-    lid.matrix = zack.translate(0, 0, 45) @ lid.matrix
+    watch = load("watch")
+    watch.find("*bridge").opacity = 0.22
 
     return sheet([
         [
@@ -186,7 +191,7 @@ def gallery():
         [
             shot(gearbox, VIEW, 0.9),
             shot(load("computer"), (0.8, -1.1, 0.9), 0.9),
-            shot(enclosure, VIEW),
+            shot(watch, (0.4, -0.9, 1.1), 0.8),
         ],
     ])
 

@@ -230,9 +230,9 @@ PNG files are written with Python's standard library. build123d is not required;
 
 ## Examples and tests
 
-`examples/` holds 22 STEP files made for testing zack. `tools/make_examples.py` builds them from scratch with build123d, so their sizes are known exactly.
+`examples/` holds 23 STEP files made for testing zack. `tools/make_examples.py` builds them from scratch with build123d, so their sizes are known exactly.
 
-![Six of the example files: a jet engine cut open, a radial engine, a quadcopter, a gearbox with a see-through case, a single-board computer and an enclosure](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gallery.png)
+![Six of the example files: a jet engine cut open, a radial engine, a quadcopter, a gearbox with a see-through case, a single-board computer and a watch movement under see-through bridges](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gallery.png)
 
 Every picture in this README is rendered by `tools/make_pictures.py` from these files. The one at the top is four renders of the robot, posed by turning its joints, blended with NumPy.
 
@@ -260,8 +260,9 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `radial.step` | 380 KB | A seven-cylinder radial engine with cooling fins and a propeller |
 | `drone.step` | 900 KB | A quadcopter: frame, motors, propellers, battery, camera |
 | `computer.step` | 5.6 MB | A single-board computer laid out like a Raspberry Pi 5: chips, hollow sockets, a 40-pin header, 220 small components |
+| `watch.step` | 12.4 MB | A mechanical watch movement: barrel, a train of wheels, escapement, balance, jeweled bridges |
 
-About 400 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
+About 410 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
 
 ```bash
 pip install -e ".[dev]"
