@@ -9,6 +9,8 @@ parts = zack.load("motor_assembly.step")
 zack.render(parts).save("motor.png")
 ```
 
+![A planetary gearbox with a quarter of its case cut away](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gearbox-wedge.png)
+
 zack loads a 3D model and renders it to PNG images. There is no window and no CAD application.
 
 zack provides building blocks, not presets. The scene is a set of parts, and everything about a part is a number you can read and set. There is no built-in exploded view or contact sheet: a script, or an LLM, composes those from the calls below.
@@ -118,6 +120,10 @@ Pass one camera to several renders to keep the framing fixed while the parts cha
 
 ## Examples
 
+![The gearbox whole, cut in half, with a see-through case, and pulled apart](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gearbox-steps.png)
+
+One model four ways: whole, cut in half, with a see-through case, and pulled apart. Each is a few lines, and each render takes a few milliseconds.
+
 Hide a group and look from another side:
 
 ```python
@@ -221,6 +227,10 @@ PNG files are written with Python's standard library. build123d is not required;
 ## Examples and tests
 
 `examples/` holds 17 STEP files made for testing zack. `tools/make_examples.py` builds them from scratch with build123d, so their sizes are known exactly.
+
+![Six of the example files: a circuit board, an enclosure, a motor, a pipe run, a tray of bolts and a bottle](https://raw.githubusercontent.com/gabecatalfo/zack/main/docs/gallery.png)
+
+Every picture in this README is rendered by `tools/make_pictures.py` from these files.
 
 | File | Size | What it is for |
 |---|---|---|
