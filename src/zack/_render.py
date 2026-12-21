@@ -19,6 +19,8 @@ with the same opacity.
 
 import numpy as np
 
+from . import _wgpu
+
 MAX_PLANES = 8
 UNIFORM_FLOATS = 76   # the Camera struct below
 BODY_FLOATS = 20      # the Body struct below
@@ -52,8 +54,6 @@ struct FaceOut {
     @location(0) world: vec3f,
     @location(1) normal: vec3f,
     @location(2) @interpolate(flat) body: u32,
-    @location(3) near: vec4f,   // CUT how far this is onto the kept side of planes 0 to 3,
-    @location(4) far: vec4f,    // CUT   and of planes 4 to 7 (see `sides`)
 };
 
 fn shade(color: vec3f, d: f32) -> vec3f {
@@ -76,42 +76,31 @@ struct Shaded {
     @builtin(sample_mask) mask: u32,
 };
 
-// The signed distance of a point from each cut plane, worked out at the vertices
-// and interpolated, so a fragment only has to look at signs. A plane that is
-// not in use reads as far on the side that changes nothing.
-struct Sides {
-    near: vec4f,
-    far: vec4f,
-};
-
-fn sides(world: vec3f, body: u32) -> Sides {
-    let count = u32(cam.to_camera.w);
-    let unused = select(1e30, -1e30, cam.quad[0].w > 0.5);
-    var d = array<f32, 8>(unused, unused, unused, unused, unused, unused, unused, unused);
-    for (var i = 0u; i < count; i++) {
-        d[i] = dot(cam.planes[i].xyz, world) + cam.planes[i].w + bodies[body].extra.x;
+// How far a point is onto the kept side of the cut: below zero, it is cut away.
+// With several planes this is the least of the distances from them (keep what
+// every plane keeps) or the greatest (keep what any plane keeps).
+fn inside(world: vec3f, body: u32) -> f32 {
+    let any = cam.quad[0].w > 0.5;
+    var d = select(1e30, -1e30, any);
+    for (var i = 0u; i < u32(cam.to_camera.w); i++) {
+        let from_plane = dot(cam.planes[i].xyz, world) + cam.planes[i].w + bodies[body].extra.x;
+        d = select(min(d, from_plane), max(d, from_plane), any);
     }
-    return Sides(vec4f(d[0], d[1], d[2], d[3]), vec4f(d[4], d[5], d[6], d[7]));
+    return select(d, 1e30, u32(cam.to_camera.w) == 0u);
 }
 
-fn lowest(v: vec4f) -> f32 { return min(min(v.x, v.y), min(v.z, v.w)); }
-fn highest(v: vec4f) -> f32 { return max(max(v.x, v.y), max(v.z, v.w)); }
-
-// The samples of a pixel that are kept. `dx` and `dy` are how the distances
-// change from one pixel to the next.
-fn kept(near: vec4f, far: vec4f, near_dx: vec4f, near_dy: vec4f, far_dx: vec4f, far_dy: vec4f) -> u32 {
-    if (u32(cam.to_camera.w) == 0u) { return 15u; }
-    let any = cam.quad[0].w > 0.5;
-    var at = array<vec2f, 4>(vec2f(-0.125, -0.375), vec2f(0.375, -0.125),
-                             vec2f(-0.375, 0.125), vec2f(0.125, 0.375));
-    var mask = 0u;
-    for (var s = 0u; s < 4u; s++) {
-        let a = near + near_dx * at[s].x + near_dy * at[s].y;
-        let b = far + far_dx * at[s].x + far_dy * at[s].y;
-        let keep = select(min(lowest(a), lowest(b)) >= 0.0, max(highest(a), highest(b)) >= 0.0, any);
-        if (keep) { mask |= 1u << s; }
-    }
-    return mask;
+// The samples of a pixel where `d`, a distance known at the middle of the
+// pixel, is not below zero. `dpdx` and `dpdy` say how it changes from one pixel
+// to the next, and the samples lie where 4x multisampling puts them. Nearly
+// every pixel is wholly on one side, and is settled without looking at them.
+fn covered(d: f32) -> u32 {
+    let dx = dpdx(d);
+    let dy = dpdy(d);
+    let reach = 0.5 * (abs(dx) + abs(dy));
+    if (d >= reach) { return 15u; }
+    if (d < -reach) { return 0u; }
+    let at = vec4f(d) + dx * vec4f(-0.125, 0.375, -0.375, 0.125) + dy * vec4f(-0.375, -0.125, 0.125, 0.375);
+    return dot(vec4u(at >= vec4f(0.0)), vec4u(1u, 2u, 4u, 8u));
 }
 
 fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
@@ -124,9 +113,6 @@ fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
     out.normal = normal.x * cross(b.m1.xyz, b.m2.xyz) + normal.y * cross(b.m2.xyz, b.m0.xyz)
                + normal.z * cross(b.m0.xyz, b.m1.xyz);
     out.body = body;
-    let d = sides(out.world, body);   // CUT
-    out.near = d.near;                // CUT
-    out.far = d.far;                  // CUT
     return out;
 }
 
@@ -143,7 +129,7 @@ fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
 }
 
 @fragment fn fs_face(in: FaceOut) -> SHADED {
-    let mask = kept(in.near, in.far, dpdx(in.near), dpdy(in.near), dpdx(in.far), dpdy(in.far));  // CUT
+    let mask = covered(inside(in.world, in.body));  // CUT
     if (mask == 0u) { discard; }  // CUT
     let d = min(abs(dot(normalize(in.normal), cam.to_camera.xyz)), 1.0);
     let color = vec4f(shade(bodies[in.body].color.rgb, d), min(bodies[in.body].extra.z, 1.0));
@@ -160,18 +146,9 @@ fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
 }  // CUT
 
 @fragment fn fs_sum(in: FaceOut, @builtin(front_facing) front: bool) -> Shaded {  // CUT
-    // Only the plane being capped matters here: its distance, at each sample.  // CUT
-    let i = u32(cam.cap.x);  // CUT
-    let both = array<vec4f, 2>(in.near, in.far);  // CUT
-    let d = both[i / 4u][i % 4u];  // CUT
-    let dx = dpdx(d);  // CUT
-    let dy = dpdy(d);  // CUT
-    var at = array<vec2f, 4>(vec2f(-0.125, -0.375), vec2f(0.375, -0.125),  // CUT
-                             vec2f(-0.375, 0.125), vec2f(0.125, 0.375));  // CUT
-    var mask = 0u;  // CUT
-    for (var s = 0u; s < 4u; s++) {  // CUT
-        if (d + dx * at[s].x + dy * at[s].y >= 0.0) { mask |= 1u << s; }  // CUT
-    }  // CUT
+    // Only the plane being capped matters here.  // CUT
+    let plane = cam.planes[u32(cam.cap.x)];  // CUT
+    let mask = covered(dot(plane.xyz, in.world) + plane.w + bodies[in.body].extra.x);  // CUT
     if (mask == 0u) { discard; }  // CUT
     let id = in.body + 1u;  // as four base-16 digits, exact in 16-bit floats  // CUT
     let digits = vec4f(vec4u(id, id >> 4u, id >> 8u, id >> 12u) & vec4u(15u));  // CUT
@@ -228,8 +205,6 @@ struct EdgeOut {
     @builtin(position) pos: vec4f,
     @location(0) world: vec3f,
     @location(1) @interpolate(flat) body: u32,
-    @location(2) near: vec4f,   // CUT
-    @location(3) far: vec4f,    // CUT
 };
 
 fn edge(i: u32, a: vec3f, b: vec3f, body: u32, shown: bool) -> EdgeOut {
@@ -250,9 +225,6 @@ fn edge(i: u32, a: vec3f, b: vec3f, body: u32, shown: bool) -> EdgeOut {
     if (!shown) { out.pos = NOWHERE; }
     out.world = mix(wa, wb, end);
     out.body = body;
-    let d = sides(out.world, body);   // CUT
-    out.near = d.near;                // CUT
-    out.far = d.far;                  // CUT
     return out;
 }
 
@@ -267,7 +239,7 @@ fn edge(i: u32, a: vec3f, b: vec3f, body: u32, shown: bool) -> EdgeOut {
 }
 
 @fragment fn fs_edge(in: EdgeOut) -> SHADED {
-    let mask = kept(in.near, in.far, dpdx(in.near), dpdy(in.near), dpdx(in.far), dpdy(in.far));  // CUT
+    let mask = covered(inside(in.world, in.body));  // CUT
     if (mask == 0u) { discard; }  // CUT
     let color = vec4f(EDGE_COLOR, min(bodies[in.body].extra.z, 1.0));
     return Shaded(color, mask);  // CUT
@@ -303,7 +275,6 @@ class _Gpu:
     """The device, pipelines and render targets; created once per process."""
 
     def __init__(self):
-        from . import _wgpu
         self.wgpu = wgpu = _wgpu.load()
         adapter = wgpu.gpu.request_adapter_sync(power_preference="high-performance")
         self.device = device = adapter.request_device_sync()
@@ -538,11 +509,10 @@ def render(mesh, bodies, uniform, caps, size, edges, background):
          "rows_per_image": height}, (width, height, 1))
     device.queue.submit([encoder.finish()])
 
-    readback = targets["readback"]
-    readback.map_sync("READ")
-    rows = np.frombuffer(readback.read_mapped(copy=False), np.uint8)
-    pixels = rows.reshape(height, -1)[:, :4 * width].copy().reshape(height, width, 4)
-    readback.unmap()
+    def take(mapped):  # the rows are padded to the stride: keep the pixels only
+        rows = np.frombuffer(mapped, np.uint8).reshape(height, -1)
+        return rows[:, :4 * width].copy().reshape(height, width, 4)
+    pixels = _wgpu.read(device, targets["readback"], targets["stride"] * height, take)
     if background is None:  # the colors come out multiplied by alpha: divide it back out
         flat = pixels.reshape(-1, 4)
         alpha = flat[:, 3]

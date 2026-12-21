@@ -14,9 +14,12 @@ imported the normal, slower way.
 2. rubicon-objc (macOS). wgpu-py imports it to attach a Metal layer to a
    window, which costs about 15 ms and is never needed off screen. Its two
    names are given to wgpu-py as functions that import the real thing if called.
+
+`read` is the third use of wgpu-py's insides: see there.
 """
 
 import sys
+import time
 import types
 import zlib
 
@@ -71,3 +74,42 @@ def load():
         for name in stand_ins:  # so that a later `import rubicon` gets the real one
             sys.modules.pop(name, None)
     return wgpu
+
+
+def read(device, buffer, size, take):
+    """Wait for the GPU to finish what it was given, then return
+    take(the first `size` bytes of `buffer`, which may not be kept hold of).
+
+    wgpu's own wait sleeps a millisecond at a time on Metal, and macOS makes
+    that 1.3: a picture drawn in half a millisecond took two to fetch, and one
+    drawn in three took four or five. So ask for the buffer, and look every
+    tenth of a millisecond whether it has come. (Looking without a pause in
+    between is slower: it gets in the way of the thread that brings the news.)
+    """
+    try:
+        from wgpu.backends.wgpu_native._api import ffi, lib
+        raw_device, raw_buffer = device._internal, buffer._internal
+        map_async, poll = lib.wgpuBufferMapAsync, lib.wgpuDevicePoll
+        mapped_range, unmap = lib.wgpuBufferGetConstMappedRange, lib.wgpuBufferUnmap
+        arrived = []
+        callback = ffi.callback("void(WGPUMapAsyncStatus, WGPUStringView, void *, void *)",
+                                lambda status, *_: arrived.append(status))
+        info = ffi.new("WGPUBufferMapCallbackInfo *", {
+            "mode": lib.WGPUCallbackMode_AllowProcessEvents, "callback": callback})
+    except Exception:  # not the wgpu-py this was written for: its own, slower, way
+        buffer.map_sync("READ")
+        try:
+            return take(buffer.read_mapped(0, size, copy=False))
+        finally:
+            buffer.unmap()
+    map_async(raw_buffer, lib.WGPUMapMode_Read, 0, size, info[0])
+    while not arrived:
+        poll(raw_device, False, ffi.NULL)
+        if not arrived:
+            time.sleep(0.0001)
+    if arrived[0] != lib.WGPUMapAsyncStatus_Success:
+        raise RuntimeError(f"the picture could not be read back from the GPU (status {arrived[0]})")
+    try:
+        return take(ffi.buffer(mapped_range(raw_buffer, 0, size), size))
+    finally:
+        unmap(raw_buffer)
