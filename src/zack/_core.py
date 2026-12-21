@@ -27,6 +27,9 @@ class PartNotFound(LookupError):
 
 
 # ------------------------------------------------------------------ model
+_EYE3 = np.eye(3)
+
+
 class Model:
     """A loaded file: N named parts, each one or more bodies of the mesh.
 
@@ -47,22 +50,72 @@ class Model:
         box[:, 1] = -np.inf
         np.minimum.at(box[:, 0], self.part_of_body, mesh.bbox[:, 0])
         np.maximum.at(box[:, 1], self.part_of_body, mesh.bbox[:, 1])
-        self._box = box
+        self._box = box + mesh.origin  # the mesh is kept about its own middle
         self._points = {}   # part -> its vertices (K, 3) float64, made on first use
         self._placed = {}   # part -> (matrix bytes, box)
+        self._sorted = None  # (vertices in part order, where each part starts), made on first use
 
     def __len__(self):
         return len(self.names)
 
-    def bounds(self, matrices=None):
+    def bounds(self, matrices=None, rows=None):
         """(N, 2, 3): the low and high corner of each part's box after its
-        matrix. This is the box of the moved vertices, not a moved box."""
+        matrix. This is the box of the moved vertices, not a moved box.
+        With rows, only those parts: (len(rows), 2, 3), `matrices` still (N, 4, 4)."""
         if matrices is None:
-            return self._box.copy()
-        out = np.empty((len(self.names), 2, 3))
-        for i, matrix in enumerate(matrices):
-            out[i] = self._bounds_of(i, matrix)
+            return self._box.copy() if rows is None else self._box[rows]
+        if rows is None:
+            rows = np.arange(len(self.names))
+        if len(rows) <= 8:  # a few parts: the loop is quicker than the array work
+            out = np.empty((len(rows), 2, 3))
+            for k, i in enumerate(rows):
+                out[k] = self._bounds_of(int(i), matrices[i])
+            return out
+        rows = np.asarray(rows, np.int64)
+        chosen = matrices[rows]
+        # A part that has only been moved, not turned: its box moves with it.
+        # This is nearly every part of nearly every scene, so do them all at once.
+        out = self._box[rows] + chosen[:, None, :3, 3]
+        turned = np.flatnonzero((chosen[:, :3, :3] != _EYE3).any(axis=(1, 2)))
+        if len(turned) <= 4:
+            for k in turned:
+                out[k] = self._bounds_of(int(rows[k]), chosen[k])
+        else:
+            out[turned] = self._turned_bounds(rows[turned], chosen[turned, :3])
         return out
+
+    def _turned_bounds(self, parts, matrices):
+        """(K, 2, 3): the boxes of many turned parts at once. Their vertices are
+        moved in one NumPy call, and a part whose matrix has not changed since
+        it was last asked about keeps the box it had."""
+        if self._sorted is None:
+            of_vertex = self.part_of_body[self.mesh.vbody]
+            order = np.argsort(of_vertex, kind="stable")
+            self._sorted = (self.mesh.pos[order].astype(float) + self.mesh.origin,
+                            np.searchsorted(of_vertex[order], np.arange(len(self.names) + 1)))
+            self._last = (np.full((len(self.names), 3, 4), np.nan), np.empty((len(self.names), 2, 3)))
+        points, start = self._sorted
+        last_matrix, last_box = self._last
+        count = start[parts + 1] - start[parts]
+        new = (matrices != last_matrix[parts]).any(axis=(1, 2)) & (count > 0)
+        if new.any():
+            todo, m, n = parts[new], matrices[new], count[new]
+            if n.sum() > 200 * len(todo):  # large parts: a matrix product each is quickest
+                for part, matrix in zip(todo.tolist(), m):
+                    moved = points[start[part]:start[part + 1]] @ matrix[:, :3].T
+                    last_box[part, 0] = moved.min(axis=0) + matrix[:, 3]
+                    last_box[part, 1] = moved.max(axis=0) + matrix[:, 3]
+            else:                          # many small parts: all their vertices in one call
+                first = np.cumsum(n) - n
+                which = np.repeat(np.arange(len(todo)), n)
+                vertex = np.arange(n.sum()) + np.repeat(start[todo] - first, n)
+                moved = np.einsum("vij,vj->vi", m[which, :, :3], points[vertex]) + m[which, :, 3]
+                last_box[todo, 0] = np.minimum.reduceat(moved, first)
+                last_box[todo, 1] = np.maximum.reduceat(moved, first)
+            last_matrix[todo] = m
+        boxes = last_box[parts]
+        boxes[count == 0] = self._box[parts[count == 0]]  # nothing to move: still no box
+        return boxes
 
     def _bounds_of(self, i, matrix):
         box = self._box[i]
@@ -76,7 +129,7 @@ class Model:
         if cached is None or cached[0] != key:
             if i not in self._points:
                 of_vertex = self.part_of_body[self.mesh.vbody]
-                self._points[i] = self.mesh.pos[of_vertex == i].astype(float)
+                self._points[i] = self.mesh.pos[of_vertex == i].astype(float) + self.mesh.origin
             moved = self._points[i] @ turn.T + shift
             cached = self._placed[i] = (key, np.array([moved.min(axis=0), moved.max(axis=0)]))
         return cached[1].copy()
@@ -141,6 +194,8 @@ def rotate(axis, degrees, origin=(0, 0, 0)):
     axis = axis_vector(axis)
     if not isinstance(degrees, (int, float, np.integer, np.floating)) or isinstance(degrees, bool):
         raise TypeError(f"degrees must be a number, not {type(degrees).__name__}")
+    if not np.isfinite(degrees):
+        raise ValueError(f"degrees must be a finite number, got {degrees!r}")
     origin = vector(origin, "origin")
     angle = np.radians(float(degrees))
     x, y, z = axis
@@ -244,8 +299,10 @@ def draw(model, matrices=None, colors=None, opacity=None, visible=None, camera=N
     view_proj = np.zeros((4, 4))
     view_proj[0, :3], view_proj[1, :3] = right / half_w, up / half_h
     view_proj[2, :3] = forward / (far - near)
-    view_proj[:3, 3] = -view_proj[:3, :3] @ target
-    view_proj[2, 3] -= near / (far - near)
+    # The GPU works in 32-bit floats, in millimeters measured from the camera's
+    # target: every large number (where the model is in its file, where a part
+    # has been moved to) is subtracted here, in 64 bits, before it gets there.
+    view_proj[2, 3] = -near / (far - near)
     view_proj[3, 3] = 1.0
 
     uniform = np.zeros(_render.UNIFORM_FLOATS, "f4")
@@ -260,7 +317,9 @@ def draw(model, matrices=None, colors=None, opacity=None, visible=None, camera=N
     recolored = ~np.all(colors == model.colors, axis=1)
     bodies[:, :3] = np.where(recolored[part, None], colors[part], model.body_colors)
     bodies[:, 3] = drawn[part] * (1 + model.body_solid)
-    bodies[:, 4:16] = matrices[part, :3].reshape(-1, 12)
+    placed = matrices[part, :3].copy()
+    placed[:, :, 3] += placed[:, :, :3] @ mesh.origin - target
+    bodies[:, 4:16] = placed.reshape(-1, 12)
     bodies[:, 18] = opacity[part]
     if cuttable is not None:  # pushed far onto the kept side of every plane
         bodies[:, 16] = np.where(cuttable[part], 0.0, 1e9)
@@ -275,13 +334,13 @@ def draw(model, matrices=None, colors=None, opacity=None, visible=None, camera=N
         center = (lo + hi) / 2
         reach = np.linalg.norm(hi - lo) / 2 + 4 * view_height / height
         for i, (origin, normal) in enumerate(planes):
-            uniform[44 + 4 * i:48 + 4 * i] = (*normal, -(normal @ origin))
+            uniform[44 + 4 * i:48 + 4 * i] = (*normal, -(normal @ (origin - target)))
             # A quad in the plane, big enough to cover everything drawn.
             u = np.cross(normal, [1.0, 0, 0] if abs(normal[0]) < 0.9 else [0, 1.0, 0])
             u /= np.linalg.norm(u)
             v = np.cross(normal, u)
             middle = center - ((center - origin) @ normal) * normal
-            quad = middle + reach * np.array([-u - v, u - v, v - u, u + v])
+            quad = middle - target + reach * np.array([-u - v, u - v, v - u, u + v])
             caps += [(i, -1, kind, abs(normal @ forward), quad) for kind in kinds]
         caps.sort(key=lambda cap: cap[2])
     return Image(_render.render(mesh, bodies, uniform, caps, (width, height), True,
@@ -327,6 +386,9 @@ def check_matrix(value, what="matrix"):
                          + (f"shape {shape}" if shape is not None else repr(value)))
     if not np.isfinite(out).all():
         raise ValueError(f"{what} must hold finite numbers")
+    a, b, c, d = out[3].tolist()  # by hand: np.allclose costs more than the rest of this function
+    if abs(a) > 1e-9 or abs(b) > 1e-9 or abs(c) > 1e-9 or abs(d - 1) > 1e-9:
+        raise ValueError(f"the last row of {what} must be (0, 0, 0, 1), got {tuple(out[3].tolist())}")
     return out
 
 

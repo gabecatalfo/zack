@@ -17,13 +17,18 @@ from . import _occ
 
 CACHE_VERSION = 3
 DEFAULT_COLOR = (0.7, 0.7, 0.72, 1.0)
-_MAGIC = b"ZACKPY01"
-_ARRAYS = ("pos", "nrm", "vbody", "tris", "seg", "sbody", "bbox")
+_MAGIC = b"ZACKPY05"
+_ARRAYS = ("pos", "nrm", "vbody", "tris", "seg", "sbody", "bbox", "origin")
 
 
 class Mesh:
-    """Everything needed to render, in world coordinates. Shared between scenes.
+    """Everything needed to render. Shared between scenes.
 
+    Positions (pos, seg, bbox) are measured from `origin`, the middle of the
+    model, so that 32-bit floats keep their precision however far the model is
+    from the origin of its file.
+
+    origin    (3,) float64     where the middle of the model is in the file
     pos, nrm  (V, 3) float32   vertices and normals (smooth within a B-rep face)
     vbody     (V,)   uint32    body index of each vertex
     tris      (T, 3) uint32
@@ -52,7 +57,17 @@ class _Node:
         self.occ = occ
 
 
-def _read_step(path, occ):
+# OpenCascade repairs every face as it builds it. These checks, for outlines that
+# cross themselves or each other, take about half the time a large file takes to
+# open (their cost grows with the square of the edges round a face), and CAD
+# systems do not write such faces. Every other repair is left on: without them
+# faces on turned and swept surfaces do not mesh. If a face does fail to mesh,
+# the file is read again with every repair on.
+_SKIPPED_REPAIRS = ("FixSelfIntersectionMode", "FixIntersectingEdgesMode", "FixSelfIntersectingEdgeMode",
+                    "FixNonAdjacentIntersectingEdgesMode", "FixIntersectingWiresMode")
+
+
+def _read_step(path, occ, heal=True):
     """The assembly tree of a STEP file, as build123d.import_step returns it,
     except that nested assembly locations are composed into the leaf shapes."""
     import unicodedata
@@ -65,6 +80,14 @@ def _read_step(path, occ):
     reader.SetLayerMode(True)
     if reader.ReadFile(os.fsdecode(path)) != occ.IFSelect_RetDone:
         raise ValueError(f"cannot read STEP file {path}")
+    if heal is not True:
+        # Only now: the reader has nowhere to keep these until it has read a file.
+        import importlib
+        fix = importlib.import_module(f"{occ.binding}.DE").DE_ShapeFixParameters
+        params = fix()
+        for name in heal:
+            setattr(params, name, fix.FixMode.NotFix)
+        reader.SetShapeFixParameters(params)
     reader.Transfer(doc)
     kinds = (occ.XCAFDoc_ColorCurv, occ.XCAFDoc_ColorGen, occ.XCAFDoc_ColorSurf)
     srgb = occ.Quantity_TOC_sRGB
@@ -284,13 +307,24 @@ def _tessellate(occ, leaves, tolerance, angle):
     for leaf in leaves:
         if leaf[3] is not None:
             builder.Add(everything, leaf[3])
-    occ.BRepMesh_IncrementalMesh(everything, tolerance, False, angle, True)
+    try:
+        # Delabella's triangulation: the default one (Watson's) slows with the
+        # square of a face's outline, 2 s for one face with a thousand holes.
+        params = occ.IMeshTools_Parameters()
+        params.Deflection, params.Angle, params.InParallel = tolerance, angle, True
+        params.MeshAlgo = occ.IMeshTools_MeshAlgoType.IMeshTools_MeshAlgoType_Delabella
+    except AttributeError:  # an OpenCascade without it
+        occ.BRepMesh_IncrementalMesh(everything, tolerance, False, angle, True)
+    else:
+        occ.BRepMesh_IncrementalMesh(everything, params)
 
     origin = new_location()
     pool = occ.TopoDS_Compound()  # one triangulation-only face per unique B-rep face
     builder.MakeCompound(pool)
     pool_tris, pool_counts, face_index = [], [], {}
     node_offset = [0]
+
+    unmeshed = [0]  # faces the mesher gave up on
 
     def extract(shape):
         """One unique (unlocated) leaf: its faces as (pool face, matrix, reversed)
@@ -304,6 +338,7 @@ def _tessellate(occ, leaves, tolerance, angle):
             loc = new_location()
             tri = brep.Triangulation_s(face, loc)
             if tri is None:
+                unmeshed[0] += 1
                 continue
             key = hash(face.Located(origin))
             k = face_index.get(key)
@@ -367,8 +402,8 @@ def _tessellate(occ, leaves, tolerance, angle):
 
     if not pool_tris:
         empty = np.zeros((0, 3), "f4")
-        return dict(pos=empty, nrm=empty, vbody=np.zeros(0, "u4"), tris=np.zeros((0, 3), "u4"),
-                    seg=np.zeros((0, 6), "f4"), sbody=np.zeros(0, "u4")), solids
+        return dict(origin=np.zeros(3), pos=empty, nrm=empty, vbody=np.zeros(0, "u4"), tris=np.zeros((0, 3), "u4"),
+                    seg=np.zeros((0, 6), "f4"), sbody=np.zeros(0, "u4")), solids, unmeshed[0]
     try:
         nodes, normals, faces = _read_pool(occ, pool, pool_counts)
     except ValueError:
@@ -399,17 +434,25 @@ def _tessellate(occ, leaves, tolerance, angle):
     inside_out = (rec_flip != (np.linalg.det(rot) < 0))[trec]
     tris[inside_out] = tris[inside_out][:, ::-1]
 
+    origin = (pos.min(axis=0) + pos.max(axis=0)) / 2 if len(pos) else np.zeros(3)
+    pos -= origin
     seg_a, seg_b, seg_rec = map(np.concatenate, (seg_a, seg_b, seg_rec))
     seg = np.empty((len(seg_a), 6), "f4")
-    seg[:, :3] = np.einsum("vij,vj->vi", rot[seg_rec], nodes[seg_a]) + shift[seg_rec]
-    seg[:, 3:] = np.einsum("vij,vj->vi", rot[seg_rec], nodes[seg_b]) + shift[seg_rec]
-    return dict(pos=pos.astype("f4"), nrm=nrm.astype("f4"), vbody=rec_body[vrec].astype("u4"),
-                tris=tris.astype("u4"), seg=seg, sbody=rec_body[seg_rec].astype("u4")), solids
+    seg[:, :3] = np.einsum("vij,vj->vi", rot[seg_rec], nodes[seg_a]) + (shift[seg_rec] - origin)
+    seg[:, 3:] = np.einsum("vij,vj->vi", rot[seg_rec], nodes[seg_b]) + (shift[seg_rec] - origin)
+    return dict(origin=origin, pos=pos.astype("f4"), nrm=nrm.astype("f4"), vbody=rec_body[vrec].astype("u4"),
+                tris=tris.astype("u4"), seg=seg, sbody=rec_body[seg_rec].astype("u4")), solids, unmeshed[0]
 
 
 def _build(root, tolerance, angle, group_mode):
-    leaves = _walk(root, group_mode)
-    arrays, solids = _tessellate(root.occ, leaves, tolerance, angle)
+    occ = root.occ
+    # A leaf with no faces (a wire, a point, an empty shape) has nothing to draw:
+    # leave it out, or it becomes a part with no box that cannot be framed.
+    leaves = [leaf for leaf in _walk(root, group_mode)
+              if leaf[3] is not None and occ.TopExp_Explorer(leaf[3], occ.TopAbs_FACE).More()]
+    if not leaves:
+        raise ValueError("there are no faces to draw in this model")
+    arrays, solids, unmeshed = _tessellate(root.occ, leaves, tolerance, angle)
     groups, bodies = [], []
     for (path, rgba, group, _), solid in zip(leaves, solids):
         if group not in groups:
@@ -424,7 +467,9 @@ def _build(root, tolerance, angle, group_mode):
         bbox[present, 0] = np.minimum.reduceat(pos, start)
         bbox[present, 1] = np.maximum.reduceat(pos, start)
     arrays["bbox"] = bbox
-    return Mesh(bodies, groups, arrays)
+    mesh = Mesh(bodies, groups, arrays)
+    mesh.unmeshed = unmeshed
+    return mesh
 
 
 # ----------------------------------------------------------------- cache
@@ -490,6 +535,10 @@ def load_mesh(source, tolerance, angle, group_mode):
     file = _cache_file(key)
     mesh = _read_cache(file, key)
     if mesh is None:
-        mesh = _build(_read_step(path, occ), tolerance, angle, group_mode)
+        mesh = _build(_read_step(path, occ, _SKIPPED_REPAIRS), tolerance, angle, group_mode)
+        if mesh.unmeshed:  # perhaps a face that needed the repairs we skip: read it the slow way
+            slow = _build(_read_step(path, occ), tolerance, angle, group_mode)
+            if slow.unmeshed < mesh.unmeshed:
+                mesh = slow
         _write_cache(file, key, mesh)
     return mesh

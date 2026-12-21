@@ -49,9 +49,11 @@ const EDGE_COLOR = vec3f(0.1, 0.1, 0.1);
 
 struct FaceOut {
     @builtin(position) pos: vec4f,
-    @location(0) SAMPLING world: vec3f,
+    @location(0) world: vec3f,
     @location(1) normal: vec3f,
     @location(2) @interpolate(flat) body: u32,
+    @location(3) near: vec4f,   // CUT how far this is onto the kept side of planes 0 to 3,
+    @location(4) far: vec4f,    // CUT   and of planes 4 to 7 (see `sides`)
 };
 
 fn shade(color: vec3f, d: f32) -> vec3f {
@@ -64,17 +66,52 @@ fn placed(pos: vec3f, body: u32) -> vec3f {
                  dot(b.m2.xyz, pos) + b.m2.w);
 }
 
-fn behind(plane: vec4f, world: vec3f, body: u32) -> bool {
-    return dot(plane.xyz, world) + plane.w + bodies[body].extra.x < 0.0;
+// A fragment is shaded once, at the middle of its pixel, and says which of the
+// pixel's four samples it covers: those on the kept side of the cut, at the
+// places where the samples of 4x multisampling lie from the middle of a pixel.
+// This anti-aliases a cut, and lines it up with the caps, at a quarter of the
+// cost of shading every sample.
+struct Shaded {
+    @location(0) color: vec4f,
+    @builtin(sample_mask) mask: u32,
+};
+
+// The signed distance of a point from each cut plane, worked out at the vertices
+// and interpolated, so a fragment only has to look at signs. A plane that is
+// not in use reads as far on the side that changes nothing.
+struct Sides {
+    near: vec4f,
+    far: vec4f,
+};
+
+fn sides(world: vec3f, body: u32) -> Sides {
+    let count = u32(cam.to_camera.w);
+    let unused = select(1e30, -1e30, cam.quad[0].w > 0.5);
+    var d = array<f32, 8>(unused, unused, unused, unused, unused, unused, unused, unused);
+    for (var i = 0u; i < count; i++) {
+        d[i] = dot(cam.planes[i].xyz, world) + cam.planes[i].w + bodies[body].extra.x;
+    }
+    return Sides(vec4f(d[0], d[1], d[2], d[3]), vec4f(d[4], d[5], d[6], d[7]));
 }
 
-fn cut(world: vec3f, body: u32) -> bool {
-    let count = u32(cam.to_camera.w);
+fn lowest(v: vec4f) -> f32 { return min(min(v.x, v.y), min(v.z, v.w)); }
+fn highest(v: vec4f) -> f32 { return max(max(v.x, v.y), max(v.z, v.w)); }
+
+// The samples of a pixel that are kept. `dx` and `dy` are how the distances
+// change from one pixel to the next.
+fn kept(near: vec4f, far: vec4f, near_dx: vec4f, near_dy: vec4f, far_dx: vec4f, far_dy: vec4f) -> u32 {
+    if (u32(cam.to_camera.w) == 0u) { return 15u; }
     let any = cam.quad[0].w > 0.5;
-    for (var i = 0u; i < count; i++) {
-        if (behind(cam.planes[i], world, body) != any) { return !any; }
+    var at = array<vec2f, 4>(vec2f(-0.125, -0.375), vec2f(0.375, -0.125),
+                             vec2f(-0.375, 0.125), vec2f(0.125, 0.375));
+    var mask = 0u;
+    for (var s = 0u; s < 4u; s++) {
+        let a = near + near_dx * at[s].x + near_dy * at[s].y;
+        let b = far + far_dx * at[s].x + far_dy * at[s].y;
+        let keep = select(min(lowest(a), lowest(b)) >= 0.0, max(highest(a), highest(b)) >= 0.0, any);
+        if (keep) { mask |= 1u << s; }
     }
-    return any && count > 0u;
+    return mask;
 }
 
 fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
@@ -87,6 +124,9 @@ fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
     out.normal = normal.x * cross(b.m1.xyz, b.m2.xyz) + normal.y * cross(b.m2.xyz, b.m0.xyz)
                + normal.z * cross(b.m0.xyz, b.m1.xyz);
     out.body = body;
+    let d = sides(out.world, body);   // CUT
+    out.near = d.near;                // CUT
+    out.far = d.far;                  // CUT
     return out;
 }
 
@@ -102,30 +142,45 @@ fn face(pos: vec3f, normal: vec3f, body: u32, shown: bool) -> FaceOut {
     return face(pos, normal, body, b.color.a > 0.5 && b.extra.z < 1.0);
 }
 
-@fragment fn fs_face(in: FaceOut) -> @location(0) vec4f {
-    if (cut(in.world, in.body)) { discard; }
+@fragment fn fs_face(in: FaceOut) -> SHADED {
+    let mask = kept(in.near, in.far, dpdx(in.near), dpdy(in.near), dpdx(in.far), dpdy(in.far));  // CUT
+    if (mask == 0u) { discard; }  // CUT
     let d = min(abs(dot(normalize(in.normal), cam.to_camera.xyz)), 1.0);
-    return vec4f(shade(bodies[in.body].color.rgb, d), min(bodies[in.body].extra.z, 1.0));
+    let color = vec4f(shade(bodies[in.body].color.rgb, d), min(bodies[in.body].extra.z, 1.0));
+    return Shaded(color, mask);  // CUT
+    return color;  // PLAIN
 }
 
-// ---- section caps: signed body ids, summed per sample
-@vertex fn vs_sum(@location(0) pos: vec3f, @location(1) normal: vec3f,
-                  @location(2) body: u32) -> FaceOut {
-    let b = bodies[body];
-    return face(pos, normal, body, b.color.a > 1.5 && (cam.cap.y < 0.0 || b.extra.y == cam.cap.y)
-                                   && (b.extra.z < 1.0) == (cam.cap.z > 0.5));
-}
+// ---- section caps: signed body ids, summed per sample  // CUT
+@vertex fn vs_sum(@location(0) pos: vec3f, @location(1) normal: vec3f,  // CUT
+                  @location(2) body: u32) -> FaceOut {  // CUT
+    let b = bodies[body];  // CUT
+    return face(pos, normal, body, b.color.a > 1.5 && (cam.cap.y < 0.0 || b.extra.y == cam.cap.y)  // CUT
+                                   && (b.extra.z < 1.0) == (cam.cap.z > 0.5));  // CUT
+}  // CUT
 
-@fragment fn fs_sum(in: FaceOut, @builtin(front_facing) front: bool) -> @location(0) vec4f {
-    if (behind(cam.planes[u32(cam.cap.x)], in.world, in.body)) { discard; }
-    let id = in.body + 1u;  // as four base-16 digits, exact in 16-bit floats
-    let digits = vec4f(vec4u(id, id >> 4u, id >> 8u, id >> 12u) & vec4u(15u));
-    return select(digits, -digits, front);
-}
+@fragment fn fs_sum(in: FaceOut, @builtin(front_facing) front: bool) -> Shaded {  // CUT
+    // Only the plane being capped matters here: its distance, at each sample.  // CUT
+    let i = u32(cam.cap.x);  // CUT
+    let both = array<vec4f, 2>(in.near, in.far);  // CUT
+    let d = both[i / 4u][i % 4u];  // CUT
+    let dx = dpdx(d);  // CUT
+    let dy = dpdy(d);  // CUT
+    var at = array<vec2f, 4>(vec2f(-0.125, -0.375), vec2f(0.375, -0.125),  // CUT
+                             vec2f(-0.375, 0.125), vec2f(0.125, 0.375));  // CUT
+    var mask = 0u;  // CUT
+    for (var s = 0u; s < 4u; s++) {  // CUT
+        if (d + dx * at[s].x + dy * at[s].y >= 0.0) { mask |= 1u << s; }  // CUT
+    }  // CUT
+    if (mask == 0u) { discard; }  // CUT
+    let id = in.body + 1u;  // as four base-16 digits, exact in 16-bit floats  // CUT
+    let digits = vec4f(vec4u(id, id >> 4u, id >> 8u, id >> 12u) & vec4u(15u));  // CUT
+    return Shaded(select(digits, -digits, front), mask);  // CUT
+}  // CUT
 
 struct CapOut {
     @builtin(position) pos: vec4f,
-    @location(0) SAMPLING world: vec3f,
+    @location(0) @interpolate(perspective, sample) world: vec3f,
 };
 
 @vertex fn vs_cap(@builtin(vertex_index) i: u32) -> CapOut {
@@ -171,8 +226,10 @@ fn opacity_of(id: u32) -> f32 {
 // ---- B-rep edges: each segment is a screen-space quad, 1.5 px wide
 struct EdgeOut {
     @builtin(position) pos: vec4f,
-    @location(0) SAMPLING world: vec3f,
+    @location(0) world: vec3f,
     @location(1) @interpolate(flat) body: u32,
+    @location(2) near: vec4f,   // CUT
+    @location(3) far: vec4f,    // CUT
 };
 
 fn edge(i: u32, a: vec3f, b: vec3f, body: u32, shown: bool) -> EdgeOut {
@@ -193,6 +250,9 @@ fn edge(i: u32, a: vec3f, b: vec3f, body: u32, shown: bool) -> EdgeOut {
     if (!shown) { out.pos = NOWHERE; }
     out.world = mix(wa, wb, end);
     out.body = body;
+    let d = sides(out.world, body);   // CUT
+    out.near = d.near;                // CUT
+    out.far = d.far;                  // CUT
     return out;
 }
 
@@ -206,16 +266,28 @@ fn edge(i: u32, a: vec3f, b: vec3f, body: u32, shown: bool) -> EdgeOut {
     return edge(i, a, b, body, bodies[body].color.a > 0.5 && bodies[body].extra.z < 1.0);
 }
 
-@fragment fn fs_edge(in: EdgeOut) -> @location(0) vec4f {
-    if (cut(in.world, in.body)) { discard; }
-    return vec4f(EDGE_COLOR, min(bodies[in.body].extra.z, 1.0));
+@fragment fn fs_edge(in: EdgeOut) -> SHADED {
+    let mask = kept(in.near, in.far, dpdx(in.near), dpdy(in.near), dpdx(in.far), dpdy(in.far));  // CUT
+    if (mask == 0u) { discard; }  // CUT
+    let color = vec4f(EDGE_COLOR, min(bodies[in.body].extra.z, 1.0));
+    return Shaded(color, mask);  // CUT
+    return color;  // PLAIN
 }
 """
 
-SAMPLES = 4
-# A section view is shaded per sample, so that the cut is anti-aliased and lines
-# up with the per-sample caps; other views are shaded per pixel.
-PER_SAMPLE = "@interpolate(perspective, sample)"
+SAMPLES = 4  # the sample positions in the shader are those of 4
+
+
+def _shader(cut):
+    """The shader as it is compiled. There are two of it: lines marked CUT are
+    only in the one that draws section views, lines marked PLAIN only in the
+    other. A view with no cut planes then pays nothing for them: no distances
+    worked out at every vertex and carried to every fragment, no coverage mask,
+    and no `discard`, which stops a GPU from skipping the fragments it can tell
+    are hidden."""
+    drop = "// PLAIN" if cut else "// CUT"
+    lines = [line for line in SHADER.split("\n") if drop not in line]
+    return "\n".join(lines).replace("SHADED", "Shaded" if cut else "@location(0) vec4f")
 _gpu = None
 
 
@@ -248,7 +320,7 @@ class _Gpu:
 
     def pipeline(self, name, cut=False):
         """name: face | edge | ghost_depth | ghost | ghost_edge | sum | cap.
-        With cut planes the per-sample variant of the shader is used."""
+        With cut planes the variant of the shader that knows about them is used."""
         key = (name, bool(cut) or name in ("sum", "cap"))
         if key in self.pipelines:
             return self.pipelines[key]
@@ -289,11 +361,9 @@ class _Gpu:
             "cap": ("cap", "cap", "triangle-strip", [], [self.scene_layout, self.sums_layout],
                     blended, depth),
         }[name]
-        sampling = PER_SAMPLE if key[1] else ""
-        if sampling not in self.shaders:
-            self.shaders[sampling] = self.device.create_shader_module(
-                code=SHADER.replace("SAMPLING", sampling))
-        shader = self.shaders[sampling]
+        if key[1] not in self.shaders:
+            self.shaders[key[1]] = self.device.create_shader_module(code=_shader(key[1]))
+        shader = self.shaders[key[1]]
         self.pipelines[key] = self.device.create_render_pipeline(
             layout=self.device.create_pipeline_layout(bind_group_layouts=layouts),
             vertex={"module": shader, "entry_point": "vs_" + vertex, "buffers": vertex_buffers},
@@ -385,11 +455,22 @@ def render(mesh, bodies, uniform, caps, size, edges, background):
         ghosts = False
 
     # What to draw, in order: the opaque bodies, their caps, then the translucent
-    # bodies and theirs. Each cap needs its own uniforms, so its own submit.
+    # bodies and theirs. Each cap needs its own uniforms, so its own submit, but
+    # the first cap after a scene shares that scene's submit and its render pass:
+    # its tally is drawn before the scene, so the multisampled color and depth
+    # are not stored and loaded again in between (which costs more than drawing).
     steps = ["opaque"] + [c for c in caps if c[2] == 0]
     if ghosts:
         steps += ["ghost"] + [c for c in caps if c[2] == 1]
-    last = len(steps) - 1
+    units = []  # [scene or None, cap or None]: one submit and one color pass each
+    for step in steps:
+        if isinstance(step, str):
+            units.append([step, None])
+        elif units[-1][1] is None:
+            units[-1][1] = step
+        else:
+            units.append([None, step])
+    last = len(units) - 1
 
     def color_attachment(n):
         return {"view": targets["color"],
@@ -399,7 +480,8 @@ def render(mesh, bodies, uniform, caps, size, edges, background):
 
     def depth_attachment(n):
         return {"view": targets["depth"], "depth_clear_value": 1.0,
-                "depth_load_op": "load" if n else "clear", "depth_store_op": "store"}
+                "depth_load_op": "load" if n else "clear",
+                "depth_store_op": "discard" if n == last else "store"}
 
     def draw_faces(render_pass, pipeline):
         render_pass.set_pipeline(gpu.pipeline(pipeline, cut))
@@ -416,47 +498,40 @@ def render(mesh, bodies, uniform, caps, size, edges, background):
         render_pass.set_vertex_buffer(1, buf.segs[1])
         render_pass.draw(4, buf.n_segs)
 
-    encoder, capped = None, False
-    for n, step in enumerate(steps):
-        if encoder is None or (capped and not isinstance(step, str)):
-            if encoder is not None:
-                device.queue.submit([encoder.finish()])
-            cap = next((s for s in steps[n:] if not isinstance(s, str)), None)
-            if cap is not None:
-                uniform[24:28] = cap[:4]
-                uniform[28:44].reshape(4, 4)[:, :3] = cap[4]
-            device.queue.write_buffer(buf.uniform, 0, uniform)
-            encoder, capped = device.create_command_encoder(), False
-        if isinstance(step, str):
-            scene = encoder.begin_render_pass(color_attachments=[color_attachment(n)],
-                                              depth_stencil_attachment=depth_attachment(n))
-            if step == "opaque":
-                if buf.n_index:
-                    draw_faces(scene, "face")
-                if edges and buf.n_segs:
-                    draw_edges(scene, "edge")
-            else:
-                if buf.n_index:
-                    draw_faces(scene, "ghost_depth")
-                    draw_faces(scene, "ghost")
-                if edges and buf.n_segs:
-                    draw_edges(scene, "ghost_edge")
-            scene.end()
-        else:
-            capped = True
+    for n, (scene, cap) in enumerate(units):
+        if cap is not None:
+            uniform[24:28] = cap[:4]
+            uniform[28:44].reshape(4, 4)[:, :3] = cap[4]
+        device.queue.write_buffer(buf.uniform, 0, uniform)
+        encoder = device.create_command_encoder()
+        if cap is not None:
             tally = encoder.begin_render_pass(color_attachments=[
                 {"view": targets["sums"], "clear_value": (0, 0, 0, 0), "load_op": "clear",
                  "store_op": "store"}])
             if buf.n_index:
                 draw_faces(tally, "sum")
             tally.end()
-            fill = encoder.begin_render_pass(color_attachments=[color_attachment(n)],
-                                             depth_stencil_attachment=depth_attachment(n))
-            fill.set_pipeline(gpu.pipeline("cap"))
-            fill.set_bind_group(0, buf.bind)
-            fill.set_bind_group(1, targets["sums_bind"])
-            fill.draw(4)
-            fill.end()
+        drawing = encoder.begin_render_pass(color_attachments=[color_attachment(n)],
+                                            depth_stencil_attachment=depth_attachment(n))
+        if scene == "opaque":
+            if buf.n_index:
+                draw_faces(drawing, "face")
+            if edges and buf.n_segs:
+                draw_edges(drawing, "edge")
+        elif scene == "ghost":
+            if buf.n_index:
+                draw_faces(drawing, "ghost_depth")
+                draw_faces(drawing, "ghost")
+            if edges and buf.n_segs:
+                draw_edges(drawing, "ghost_edge")
+        if cap is not None:
+            drawing.set_pipeline(gpu.pipeline("cap"))
+            drawing.set_bind_group(0, buf.bind)
+            drawing.set_bind_group(1, targets["sums_bind"])
+            drawing.draw(4)
+        drawing.end()
+        if n != last:
+            device.queue.submit([encoder.finish()])
     encoder.copy_texture_to_buffer(
         {"texture": targets["resolve_texture"]},
         {"buffer": targets["readback"], "bytes_per_row": targets["stride"],

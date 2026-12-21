@@ -4,10 +4,10 @@
     python bench/bench.py --against baseline   # measure and compare with them
     python bench/bench.py --quick              # skip the slow from-scratch loads
     python bench/bench.py --only render        # only tests whose name contains "render"
-    python bench/bench.py --model motor        # only bench/models/motor.step
+    python bench/bench.py --model gearbox      # only the model named gearbox
 
-Every .step file in bench/models is measured. Results are kept in
-bench/results/<name>.json. Three kinds of test:
+Every .step file in examples/ is measured, and any you add to bench/models
+(which is not kept in the repository). Results are kept in bench/results/<name>.json. Three kinds of test:
 
   start   in a fresh process each time: import, a load with nothing cached, a
           load from the disk cache, and the first render (which opens the GPU)
@@ -36,7 +36,7 @@ import zlib
 from pathlib import Path
 
 HERE = Path(__file__).parent
-MODELS = HERE / "models"
+MODELS = (HERE.parent / "examples", HERE / "models")
 RESULTS = HERE / "results"
 SIZE = (1400, 1100)
 ROUNDS = 4            # times the whole list of tests of a model is gone through
@@ -148,7 +148,7 @@ def process_tests(model, wanted, between_rounds):
     other = np.eye(3)[(axis + 2) % 3]
     one = (tuple(center), tuple(across))
     two = [(tuple(center), tuple(across)), (tuple(center), tuple(other))]
-    third = list(range(0, len(parts), 3))
+    third = list(range(1, len(parts), 3))  # none of them, for a model of one part
     camera = zack.Camera.fit(parts, (1.0, -1.3, 0.8))
 
     def test(label, work):
@@ -291,14 +291,14 @@ def main():
     parser.add_argument("--only", metavar="TEXT", action="append", default=[],
                         help="only tests whose name contains TEXT (may be repeated)")
     parser.add_argument("--model", metavar="NAME", action="append", default=[],
-                        help="only this model in bench/models (may be repeated)")
+                        help="only the model with this name (may be repeated)")
     args = parser.parse_args()
 
-    models = sorted(MODELS.glob("*.step")) + sorted(MODELS.glob("*.stp"))
+    models = [m for folder in MODELS for m in sorted(folder.glob("*.st*p"))]
     if args.model:
         models = [m for m in models if m.stem in args.model]
     if not models:
-        sys.exit(f"no matching .step files in {MODELS}")
+        sys.exit("no matching .step files in examples/ or bench/models")
     old = None
     if args.against:
         file = RESULTS / f"{args.against}.json"

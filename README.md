@@ -109,11 +109,11 @@ Pass one camera to several renders to keep the framing fixed while the parts cha
 
 | Call | Result |
 |---|---|
-| `image.save(path)` | Write a PNG |
+| `image.save(path)` | Write a PNG, making its folder if need be |
 | `image.size` | `(width, height)` in pixels |
 | `image.pixels` | The pixels as a NumPy array, height x width x 4, RGBA from 0 to 255 |
 | `zack.Image(pixels)` | An image from an array, for example several renders joined with `np.hstack` |
-| `image.locate(point)` | The pixel `(x, y)` where a point in the model appears |
+| `image.locate(point)` | The pixel `(x, y)` where a point in the model appears. An `(N, 3)` array of points gives an `(N, 2)` array of pixels |
 | `image.text(string, position, color=(0.15, 0.15, 0.15), scale=3)` | Draw a label with its top-left corner at a pixel |
 
 ## Examples
@@ -218,9 +218,43 @@ zack is plain Python. It installs with `pip`, with nothing to compile, on Python
 
 PNG files are written with Python's standard library. build123d is not required; if you already use it, you can pass its objects straight to `zack.load`.
 
+## Examples and tests
+
+`examples/` holds 17 STEP files made for testing zack. `tools/make_examples.py` builds them from scratch with build123d, so their sizes are known exactly.
+
+| File | Size | What it is for |
+|---|---|---|
+| `shapes.step` | 38 KB | Five primitives with exact boxes and one color each |
+| `bracket.step` | 48 KB | One machined part with holes and a fillet |
+| `actuator.step` | 320 KB | A small motor: nested assemblies, repeated parts, parts hidden inside others |
+| `enclosure.step` | 550 KB | A thin-walled box with a lid, vent slots and a board inside |
+| `heatsink.step` | 495 KB | One part with 30 thin fins |
+| `spring.step` | 153 KB | A coil spring: a swept, freeform surface |
+| `bottle.step` | 224 KB | A hollow, turned shape from a spline profile |
+| `pipes.step` | 286 KB | A pipe run: tubes, elbows, bolted flanges |
+| `pcb.step` | 3.0 MB | A circuit board with 180 small components |
+| `plate.step` | 3.9 MB | One part with very many faces: a plate with 1,000 holes |
+| `gearbox.step` | 10.7 MB | A planetary gearbox: toothed gears, ball bearings, a deep tree |
+| `bolts.step` | 12.5 MB | Very many parts: a tray of 400 bolts |
+| `oddities.step` | 70 KB | What real files get wrong: missing names and colors, duplicate names, an open surface |
+| `scales.step` | 36 KB | A 0.2 mm cube, a 2 mm ball and a 2 m beam in one file |
+| `far.step` | 28 KB | A small assembly two thousand kilometers from the origin |
+| `instances.step` | 43 KB | One shape used twelve times over, as CAD systems write it |
+| `loose.step` | 34 KB | Things that are not solids: a lone face, a wire, an open shell |
+
+About 350 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
+
+```bash
+pip install -e ".[dev]"
+```
+
+```bash
+pytest
+```
+
 ## Checking speed
 
-`bench/bench.py` measures loading, rendering and scene edits on every STEP file in `bench/models`, and says what an update made faster or slower.
+`bench/bench.py` measures loading, rendering and scene edits on every STEP file in `examples/`, and says what an update made faster or slower. Put STEP files of your own in `bench/models` to measure them too.
 
 ```bash
 python bench/bench.py --save baseline
@@ -230,4 +264,4 @@ python bench/bench.py --save baseline
 python bench/bench.py --against baseline
 ```
 
-A comparison lists each test with its old and new time, marks the ones that are clearly `SLOWER` or `FASTER`, and marks `PICTURE CHANGED` where an update drew different pixels. `--quick` skips the slow from-scratch loads, and `--model motor` or `--only render` narrows the run.
+A comparison lists each test with its old and new time, marks the ones that are clearly `SLOWER` or `FASTER`, and marks `PICTURE CHANGED` where an update drew different pixels. `--quick` skips the slow from-scratch loads, and `--model gearbox` or `--only render` narrows the run.

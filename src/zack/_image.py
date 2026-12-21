@@ -1,5 +1,6 @@
 """Pixels and PNG writing, with NumPy and zlib only."""
 
+import os
 import struct
 import threading
 import zlib
@@ -45,7 +46,8 @@ class Image:
         return self.pixels if dtype is None else self.pixels.astype(dtype)
 
     def save(self, path):
-        """Write a PNG."""
+        """Write a PNG, making the folder it goes in if need be."""
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         with open(path, "wb") as f:
             f.write(png(self.pixels))
 

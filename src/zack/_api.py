@@ -42,9 +42,16 @@ class _State:
         return new
 
     def box(self, rows, visible_only=False):
+        if len(rows) == 1:  # one part, asked for in a loop over parts: skip the array work
+            i = int(rows[0])
+            if visible_only and not self.visible[i]:
+                return None
+            box = self.model._bounds_of(i, self.matrices[i])
+            return np.array(box) if np.isfinite(box).all() else None
+        rows = np.asarray(rows, np.int64)
         if visible_only:
-            rows = [i for i in rows if self.visible[i]]
-        boxes = np.array([self.model._bounds_of(i, self.matrices[i]) for i in rows]).reshape(-1, 2, 3)
+            rows = rows[self.visible[rows]]
+        boxes = self.model.bounds(self.matrices, rows)
         boxes = boxes[np.isfinite(boxes).all(axis=(1, 2))]
         if not len(boxes):
             return None
@@ -75,6 +82,7 @@ class _Selection:
         box = self._state.box(self._rows)
         if box is None:
             raise ValueError("these parts have no geometry, so they have no box")
+        box.setflags(write=False)
         return box
 
     @property
@@ -90,13 +98,18 @@ class _Selection:
     @property
     def center(self):
         """The center (x, y, z) of the box around this, after `matrix`."""
-        return self._box().mean(axis=0)
+        box = self._box()
+        center = (box[0] + box[1]) / 2
+        center.setflags(write=False)
+        return center
 
     @property
     def size(self):
         """The (x, y, z) extent of the box around this, after `matrix`."""
         box = self._box()
-        return box[1] - box[0]
+        size = box[1] - box[0]
+        size.setflags(write=False)
+        return size
 
 
 class Part(_Selection):
@@ -161,7 +174,9 @@ class Parts(_Selection):
     __slots__ = ()
 
     def __repr__(self):
-        return f"Parts({self.names!r})"
+        names = self.names
+        shown = ", ".join(map(repr, names[:6])) + (", ..." if len(names) > 6 else "")
+        return f"Parts({len(names)}: {shown})"
 
     def __len__(self):
         return len(self._rows)
@@ -219,8 +234,12 @@ class Parts(_Selection):
     def matrix(self, value):
         raw = np.asarray(value, float) if not isinstance(value, str) else None
         if raw is not None and raw.shape == (len(self), 4, 4):
-            for row, m in zip(self._rows, raw):
-                self._state.matrices[row] = core.check_matrix(m, "matrix")
+            # Checked all at once, and all or nothing: one bad row changes no part.
+            if not (np.isfinite(raw).all() and np.allclose(raw[:, 3], (0, 0, 0, 1))):
+                bad = next(k for k, m in enumerate(raw)
+                           if not (np.isfinite(m).all() and np.allclose(m[3], (0, 0, 0, 1))))
+                core.check_matrix(raw[bad], f"matrix {bad} of {len(raw)}")
+            self._state.matrices[self._rows] = raw
         else:
             self._state.matrices[self._rows] = core.check_matrix(
                 value, f"matrix (one 4x4, or one per part: ({len(self)}, 4, 4))")
@@ -233,8 +252,11 @@ class Parts(_Selection):
     def color(self, value):
         raw = np.asarray(value, float) if not isinstance(value, str) else None
         if raw is not None and raw.ndim == 2 and raw.shape == (len(self), 3):
-            for row, c in zip(self._rows, raw):
-                self._state.colors[row] = core.check_color(c, "color")
+            if not (np.isfinite(raw).all() and raw.min() >= 0 and raw.max() <= 1):
+                bad = next(k for k, c in enumerate(raw)
+                           if not (np.isfinite(c).all() and c.min() >= 0 and c.max() <= 1))
+                core.check_color(raw[bad], f"color {bad} of {len(raw)}")
+            self._state.colors[self._rows] = raw
         else:
             self._state.colors[self._rows] = core.check_color(value, "color")
 
@@ -245,8 +267,8 @@ class Parts(_Selection):
     @opacity.setter
     def opacity(self, value):
         if np.ndim(value) == 1 and len(value) == len(self):
-            for row, v in zip(self._rows, value):
-                self._state.opacity[row] = core.check_opacity(float(v), "opacity")
+            checked = [core.check_opacity(float(v), "opacity") for v in value]
+            self._state.opacity[self._rows] = checked
         else:
             self._state.opacity[self._rows] = core.check_opacity(value, "opacity")
 
@@ -279,6 +301,9 @@ def load(source, tolerance=0.05, angle=0.5):
     """The parts of a STEP file or a build123d object.
 
     tolerance is the chord error in mm, angle the radians between facets."""
+    for name, value in (("tolerance", tolerance), ("angle", angle)):
+        if not _core._number(value) or not value > 0 or not np.isfinite(value):
+            raise ValueError(f"{name} must be a positive number, got {value!r}")
     model = core.open_model(source, tolerance, angle)
     return Parts(_State(model), np.arange(len(model)))
 
@@ -311,6 +336,7 @@ class Camera:
 
     def __init__(self, eye, target, up=(0, 0, 1), height=100.0, width=None):
         self.eye, self.target, self.up, self.height, self.width = eye, target, up, height, width
+        core.check_camera(self.eye, self.target, self.up, self.height)
 
     def __setattr__(self, name, value):
         if name in ("eye", "target"):
@@ -370,7 +396,7 @@ class Image(_image.Image):
             pixels = np.asarray(pixels, np.uint8)
         except (TypeError, ValueError):
             pixels = None
-        if pixels is None or pixels.ndim != 3 or pixels.shape[2] not in (3, 4):
+        if pixels is None or pixels.ndim != 3 or pixels.shape[2] not in (3, 4) or pixels.size == 0:
             raise ValueError("pixels must be a (height, width, 3 or 4) array of 0 to 255")
         super().__init__(pixels.copy())
         self.camera = camera
@@ -379,9 +405,23 @@ class Image(_image.Image):
         return f"Image({self.size[0]}x{self.size[1]})"
 
     def locate(self, point):
-        """The pixel (x, y) where a point (x, y, z) in mm appears in this render."""
+        """The pixel (x, y) where a point (x, y, z) in mm appears in this render.
+
+        Several points, as an (N, 3) array, give an (N, 2) array of pixels."""
         if self.camera is None:
             raise ValueError("only an image that zack.render returned can locate points")
+        try:
+            many = np.array(point, float)
+        except (TypeError, ValueError):
+            many = None
+        if many is not None and many.ndim == 2 and many.shape[1] == 3 and np.isfinite(many).all():
+            width, height = self.size
+            eye, target, up, view_height = self.camera._for(self.size)
+            _, upward, right = _core._frame(eye - target, up)
+            scale = height / view_height
+            offset = many - target
+            return np.column_stack([width / 2 + (offset @ right) * scale,
+                                    height / 2 - (offset @ upward) * scale])
         point = core.vector(point, "point")
         width, height = self.size
         eye, target, up, view_height = self.camera._for(self.size)
