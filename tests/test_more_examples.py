@@ -354,4 +354,5 @@ def test_a_robot_actuator_comes_apart_into_its_pieces():
 def test_the_computer_is_the_size_of_its_board():
     parts = load("computer")
     assert np.allclose(parts.find("board").size, (85, 56, 1.6), atol=0.01)
-    assert len(parts) == 9
+    assert len(parts) == 14
+    assert np.allclose(parts.find("header pins").size, (48.9, 3.18, 11.6), atol=0.01)     # 2 x 20 pins, 2.54 mm apart

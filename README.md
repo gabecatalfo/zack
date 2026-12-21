@@ -259,7 +259,7 @@ Every picture in this README is rendered by `tools/make_pictures.py` from these 
 | `turbofan.step` | 1.3 MB | A jet engine: twisted blades, twelve bladed stages, a nacelle to cut away |
 | `radial.step` | 380 KB | A seven-cylinder radial engine with cooling fins and a propeller |
 | `drone.step` | 900 KB | A quadcopter: frame, motors, propellers, battery, camera |
-| `computer.step` | 1.5 MB | A single-board computer: chips, a heatsink, sockets, a 40-pin header |
+| `computer.step` | 5.6 MB | A single-board computer laid out like a Raspberry Pi 5: chips, hollow sockets, a 40-pin header, 220 small components |
 
 About 400 tests load and render them and check names, sizes, colors and pixels, and that the API refuses what it should:
 

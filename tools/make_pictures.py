@@ -88,10 +88,10 @@ def along(keys, count):
     return out
 
 
-def trail(scenes, camera, size, fade=(0.3, 0.6)):
+def trail(scenes, camera, size, fade=(0.3, 0.65)):
     """One picture of a motion: the last scene solid, the earlier ones fading
     back. Each scene is rendered whole, so what stands in front of the robot
-    hides it in every one, and the pictures are blended."""
+    hides it in every one, and each picture is laid over the ones before it."""
     def shot(scene):  # colors multiplied by alpha, which is what blends correctly
         pixels = zack.render(scene, camera=camera, size=size, background=None).pixels / 255.0
         pixels[:, :, :3] *= pixels[:, :, 3:]
@@ -100,7 +100,8 @@ def trail(scenes, camera, size, fade=(0.3, 0.6)):
     still.find("j1", "crate").visible = False
     blend = shot(still)
     for scene, alpha in zip(scenes[:-1], np.linspace(*fade, len(scenes) - 1)):
-        blend += alpha * (shot(scene) - blend)
+        ghost = alpha * shot(scene)
+        blend = ghost + blend * (1 - ghost[:, :, 3:])
     last = shot(scenes[-1])
     moved = (last != shot(still)).any(axis=2)
     blend[moved] = last[moved]
@@ -185,7 +186,7 @@ def gallery():
         ],
         [
             shot(gearbox, VIEW, 0.9),
-            shot(load("computer"), (-0.7, -1.2, 1.0)),
+            shot(load("computer"), (0.8, -1.1, 0.9), 0.9),
             shot(enclosure, VIEW),
         ],
     ])

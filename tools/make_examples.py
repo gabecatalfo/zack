@@ -44,7 +44,7 @@ And four to look at, which make the pictures in the README:
                  nacelle to cut away
   radial.step    a seven-cylinder radial engine with cooling fins and a propeller
   drone.step     a quadcopter: frame, motors, propellers, battery, camera
-  computer.step  a single-board computer: chips, a heatsink, sockets, a pin header
+  computer.step  a single-board computer laid out like a Raspberry Pi 5
 """
 
 import math
@@ -701,45 +701,108 @@ def drone():
 
 
 def computer():
-    """A single-board computer, 85 x 56 mm: a processor under a heatsink,
-    memory, a row of sockets along one edge, and a 40-pin header."""
-    green, black, metal, gold = (0.07, 0.38, 0.22), (0.07, 0.07, 0.08), (0.78, 0.8, 0.83), (0.85, 0.7, 0.25)
+    """A single-board computer laid out like a Raspberry Pi 5, 85 x 56 mm:
+    the processor under its lid, memory, the I/O chip, a shielded radio, two
+    stacks of USB sockets and Ethernet on one edge, power and video on
+    another, a 40-pin header, and a card in the slot underneath."""
+    import random
+    green, black, metal, gold = (0.05, 0.36, 0.2), (0.07, 0.07, 0.08), (0.78, 0.8, 0.83), (0.85, 0.7, 0.25)
+    cream, blue, tan = (0.88, 0.86, 0.8), (0.1, 0.3, 0.75), (0.72, 0.58, 0.4)
+    top = 1.6
+    taken = []                                   # where things stand, so the small parts keep clear
+
+    def block(x, y, sx, sy, sz, z=top):          # a box standing on the board, centered on (x, y)
+        taken.append((x - sx / 2, y - sy / 2, x + sx / 2, y + sy / 2))
+        return Pos(x, y, z + sz / 2) * Box(sx, sy, sz)
+
+    holes = ((3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5))
     plate = Pos(42.5, 28, 0.8) * rounded_box(85, 56, 1.6, 3)
-    for x, y in ((3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)):
-        plate -= Pos(x, y, 0.8) * Cylinder(1.4, 2)
+    for x, y in holes:
+        plate -= Pos(x, y, 0.8) * Cylinder(3, 2)
+        taken.append((x - 3.4, y - 3.4, x + 3.4, y + 3.4))
     board = part(plate, "board", green)
-    sink = Pos(30, 30, 3.1) * Box(16, 16, 3)
-    for k in range(7):
-        sink += Pos(23.2 + 2.27 * k, 30, 8.1) * Box(1.1, 16, 7)
-    heatsink = part(sink, "heatsink", (0.25, 0.27, 0.3))
+    rings = part(fused([Pos(x, y, 0.8) * (Cylinder(3, 1.66) - Cylinder(1.35, 1.66)) for x, y in holes]),
+                 "mounting rings", gold)
+
     chips = group("chips", [
-        part(Pos(30, 30, 2.1) * Box(15, 15, 1), "processor", black),
-        part(Pos(48, 31, 2.2) * Box(11, 13, 1.2), "memory", black),
-        part(Pos(58, 44, 2.1) * Box(6, 6, 1), "network chip", black),
-        part(Pos(15, 44, 2.1) * Box(7, 7, 1), "power chip", black),
-        part(Pos(46, 14, 2.0) * Box(5, 4, 0.8), "usb chip", black),
+        part(block(30, 31, 17, 17, 0.7), "processor base", (0.1, 0.25, 0.18)),
+        part(Pos(30, 31, top + 1.3) * rounded_box(14.5, 14.5, 1.2, 1.5), "processor lid", metal),
+        part(block(46.5, 34, 9, 12, 1.0), "memory", black),
+        part(block(59.5, 34, 10, 10, 0.9), "io controller", black),
+        part(block(58, 16.5, 5, 5, 0.8), "network chip", black),
+        part(block(14, 14.5, 5, 5, 0.8), "power chip", black),
+        part(Pos(13, 40, top + 0.9) * rounded_box(12, 10, 1.8, 1), "radio shield", metal),
+        part(block(40, 21.5, 3.2, 2.5, 0.8), "crystal", metal),
     ])
+    taken.append((7, 35, 19, 45))
+    inductors = part(fused([block(x, y, 4, 4, 2.2) for x, y in ((7.5, 21), (13.5, 21.5), (20, 20.5), (21, 13.5))]),
+                     "inductors", (0.33, 0.34, 0.36))
+
+    # The long edge at x = 85: Ethernet, then two stacks of USB sockets, each hollow with its tongues inside.
+    def usb(y, name, color):
+        shell = block(79.25, y, 17.5, 13.2, 15.6)
+        tongues = []
+        for z in (top + 4.2, top + 11.4):
+            shell -= Pos(83.5, y, z) * Box(10, 11.8, 5.4)
+            tongues.append(Pos(83.2, y, z - 0.9) * Box(8.6, 10.6, 1.7))
+        return [part(shell, name, metal), part(fused(tongues), name + " tongues", color)]
+
+    jack = block(77.35, 10.2, 21.3, 16, 13.6) - Pos(83, 10.2, top + 5.6) * Box(12, 11.7, 8.4) \
+        - Pos(83, 10.2, top + 10.6) * Box(12, 4.2, 2)
+    contacts = fused([Pos(81, 10.2 + 1.02 * (i - 3.5), top + 2.0) * Box(8, 0.45, 0.45) for i in range(8)])
+
+    # The long edge at y = 0: power in, then two video sockets, all hollow.
+    def socket(x, wide, tall, radius):
+        shell = Rot(90, 0, 0) * (rounded_box(wide, tall, 7.4, radius) - Pos(0, 0, 1.5) * rounded_box(wide - 0.7, tall - 0.7, 7.4, radius - 0.3))
+        taken.append((x - wide / 2, -1, x + wide / 2, 6.6))
+        return Pos(x, 2.7, top + tall / 2) * shell
+    def tongue(x, wide, tall):
+        return Pos(x, 2.2, top + tall / 2) * Box(wide, 5, 0.7)
     sockets = group("sockets", [
-        part(Pos(75, 10.5, 8.4) * Box(21, 16, 13.6), "ethernet", metal),
-        part(Pos(76, 29, 9.6) * Box(18, 13.5, 16), "usb 1", metal),
-        part(Pos(76, 46, 9.6) * Box(18, 13.5, 16), "usb 2", metal),
-        part(Pos(11, 2.2, 3.2) * Box(9, 7.5, 3.2), "power in", metal),
-        part(Pos(26, 2.8, 3.1) * Box(7, 7.5, 3), "video 1", metal),
-        part(Pos(39.5, 2.8, 3.1) * Box(7, 7.5, 3), "video 2", metal),
-        part(Pos(54, 4.5, 4.6) * (Box(7, 12, 6) + Pos(0, -7, 0) * Rot(90, 0, 0) * Cylinder(3, 2.5)), "audio", black),
-        part(Pos(4, 28, 2.4) * Box(3, 22, 1.6), "display ribbon", (0.9, 0.9, 0.88)),
-        part(Pos(66, 12, 2.4) * Box(3, 18, 1.6), "camera ribbon", (0.9, 0.9, 0.88)),
+        part(jack, "ethernet", metal), part(contacts, "ethernet contacts", gold),
+        *usb(29.1, "usb 3", blue), *usb(47, "usb 2", black),
+        part(socket(11.2, 8.9, 3.2, 1.4), "power in", metal),
+        part(socket(25.8, 6.5, 3.0, 0.8), "video 1", metal),
+        part(socket(39.2, 6.5, 3.0, 0.8), "video 2", metal),
+        part(fused([tongue(11.2, 6.6, 3.2), tongue(25.8, 4.6, 3.0), tongue(39.2, 4.6, 3.0)]), "tongues", black),
     ])
-    header = part(Pos(32.5, 52.5, 2.85) * Box(51, 5.1, 2.5), "header base", black)
-    pins = part(fused([Pos(8.37 + 2.54 * i, 51.23 + 2.54 * row, 5.6) * Box(0.64, 0.64, 8)
+
+    # Ribbon sockets: two for cameras and displays, one for expansion, each with a latch.
+    ribbons = [block(46.5, 7.8, 3, 12.5, 2.4), block(52.5, 7.8, 3, 12.5, 2.4), block(6.5, 28, 3, 10.5, 2.4)]
+    latches = [Pos(47.6, 7.8, top + 1.5) * Box(1, 13.2, 3), Pos(53.6, 7.8, top + 1.5) * Box(1, 13.2, 3),
+               Pos(5.4, 28, top + 1.5) * Box(1, 11.2, 3)]
+    plugs = group("plugs", [
+        part(fused(ribbons), "ribbon sockets", cream), part(fused(latches), "latches", (0.25, 0.22, 0.2)),
+        part(block(64.5, 44.5, 3.2, 6.2, 3.6), "fan plug", cream),
+        part(block(18.3, 2.6, 3.6, 3.4, 2.8), "clock battery plug", cream),
+        part(block(32.5, 2.6, 4.8, 3.4, 2.8), "serial plug", cream),
+        part(block(64.5, 22.5, 5.2, 5.2, 2.5), "power over ethernet base", black),
+        part(fused([Pos(64.5 + dx, 22.5 + dy, top + 4) * Box(0.64, 0.64, 8) for dx in (-1.27, 1.27) for dy in (-1.27, 1.27)]),
+             "power over ethernet pins", gold),
+    ])
+
+    header = part(block(32.5, 52.5, 50.8, 5.08, 2.54), "header base", black)
+    pins = part(fused([Pos(8.37 + 2.54 * i, 51.23 + 2.54 * row, 4.2) * Box(0.64, 0.64, 11.6)
                        for i in range(20) for row in range(2)]), "header pins", gold)
-    cans = part(fused([Pos(x, y, 4.1) * Cylinder(2.5, 5) for x, y in ((8, 18), (15, 18), (8, 28))]), "capacitors", metal)
-    passives = part(fused([Pos(18 + 3.2 * (i % 9), 14 + 3 * (i // 9), 1.9) * Box(1.6, 0.8, 0.6) for i in range(18)]
-                          + [Pos(52 + 3.2 * (i % 4), 20 + 3 * (i // 4), 1.9) * Box(1.6, 0.8, 0.6) for i in range(8)]),
-                    "passives", (0.72, 0.58, 0.4))
-    leds = group("lights", [part(Pos(2.5, 12, 1.95) * Box(1.6, 0.8, 0.7), "power light", (0.9, 0.15, 0.1)),
-                            part(Pos(2.5, 15, 1.95) * Box(1.6, 0.8, 0.7), "activity light", (0.2, 0.8, 0.3))])
-    return group("computer", [board, heatsink, chips, sockets, header, pins, cans, passives, leds])
+    button = group("power button", [part(block(2.2, 14.5, 3.6, 3.4, 1.6), "button body", metal),
+                                    part(Pos(-0.4, 14.5, top + 0.8) * Box(1.6, 1.8, 1), "button", black)])
+    light = part(block(1.6, 9.5, 1.6, 0.8, 0.7), "status light", (0.2, 0.8, 0.3))
+    slot = part(Pos(7.5, 28, -0.75) * Box(13, 12.4, 1.5) - Pos(6.5, 28, -0.75) * Box(13, 11.2, 0.9), "card slot", metal)
+    card = part(Pos(5, 28, -0.75) * Box(15, 11, 0.8), "card", black)
+
+    # A couple of hundred small capacitors and resistors, wherever there is room.
+    rng, small = random.Random(5), {tan: [], black: []}
+    while sum(map(len, small.values())) < 220:
+        sx, sy = rng.choice(((1.0, 0.5), (0.5, 1.0), (1.6, 0.8), (0.8, 1.6)))
+        x, y = rng.uniform(2, 68), rng.uniform(1.5, 48.5)
+        if all(x + sx / 2 + 0.4 < x0 or x - sx / 2 - 0.4 > x1 or y + sy / 2 + 0.4 < y0 or y - sy / 2 - 0.4 > y1
+               for x0, y0, x1, y1 in taken):
+            small[tan if rng.random() < 0.65 else black].append(block(x, y, sx, sy, min(sx, sy)))
+    capacitors = part(fused(small[tan]), "capacitors", tan)
+    resistors = part(fused(small[black]), "resistors", black)
+
+    return group("computer", [board, rings, chips, inductors, sockets, plugs, header, pins, button, light,
+                              slot, card, capacitors, resistors])
 
 
 if __name__ == "__main__":
