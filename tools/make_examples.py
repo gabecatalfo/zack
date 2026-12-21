@@ -689,11 +689,11 @@ def robot():
                       + [Pos(x + sx * 82, y, 41) * Box(10, 10, 82) for sx in (-1, 1) for y in (-470, -135, 200)])
         return group(label, [part(rollers, "rollers", steel), part(frame, "frame", (0.2, 0.35, 0.6))])
 
-    def tunnel(x, front, label):
+    def tunnel(x, front, tall, label):
         long = front + 720
-        housing = Pos(x, front - long / 2, 108) * Box(204, long, 216)
-        strips = fused([Pos(x - 84 + 21 * k, front + 1, 105) * Box(19, 2, 196) for k in range(9)])
-        band = Pos(x, front + 1, 205) * Box(204, 2, 22)
+        housing = Pos(x, front - long / 2, tall / 2) * Box(204, long, tall)
+        strips = fused([Pos(x - 84 + 21 * k, front + 1, (tall - 20) / 2) * Box(19, 2, tall - 20) for k in range(9)])
+        band = Pos(x, front + 1, tall - 11) * Box(204, 2, 22)
         return group(label, [part(housing, "housing", (0.74, 0.77, 0.81)), part(strips, "curtain", (0.17, 0.18, 0.2)),
                              part(band, "band", yellow)])
 
@@ -703,14 +703,16 @@ def robot():
     stacked = [Pos(dx, 480 + dy, 65 + 72 * level) for dx, dy, level in
                ((-90, -70, 0), (0, -70, 0), (90, -70, 0), (-90, 15, 0), (90, 15, 0), (-90, -70, 1))]
     stack = packages(stacked, "stacked crates")
-    # Crates stand 160 mm apart. The gripper takes one at y = 45 and sets one down at y = -45.
+    # Crates stand 160 mm apart. The gripper takes one at y = 45, and sets them down at
+    # y = -45 in stacks of two. `crate` and `spare crate` are at the origin, to be carried.
     waiting = packages([Pos(520, 45 - 160 * k, 154) for k in (1, 2, 3)], "waiting crates")
-    leaving = packages([Pos(-520, -45 - 160 * k, 154) * Rot(0, 0, 180) for k in (1, 2, 3)], "leaving crates")
-    crate = packages([Pos(0, 0, 0)], "crate")
+    leaving = packages([Pos(-520, -45 - 160 * k, 154 + 71 * level) * Rot(0, 0, 180) for k in (1, 2, 3)
+                        for level in (0, 1)], "leaving crates")
+    crate, spare = packages([Pos(0, 0, 0)], "crate"), packages([Pos(0, 0, 0)], "spare crate")
     cell = group("cell", [floor, conveyor(520, "conveyor"), pallet, stack, waiting,
-                          conveyor(-520, "outfeed"), leaving, tunnel(520, -395, "infeed tunnel"),
-                          tunnel(-520, -440, "outfeed tunnel")])
-    return group("robot", [base, j1, cell, crate])
+                          conveyor(-520, "outfeed"), leaving, tunnel(520, -395, 216, "infeed tunnel"),
+                          tunnel(-520, -440, 290, "outfeed tunnel")])
+    return group("robot", [base, j1, cell, crate, spare])
 
 
 def drone():

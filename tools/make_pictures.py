@@ -50,19 +50,20 @@ def cell(*kept):
     parts = load("robot")
     lines = parts.find("cell/conveyor", "cell/waiting crates", "cell/outfeed", "cell/leaving crates", "cell/*tunnel")
     lines.matrix = zack.rotate("z", -90) @ lines.matrix
-    return parts.find("base", "j1", "crate", *("cell/" + name for name in kept))
+    return parts.find("base", "j1", "crate", *(name[3:] if name.startswith("../") else "cell/" + name for name in kept))
 
 
-def posed(rest, angles):
-    """A copy with the joints turned to (j1, j2, j3, j5) degrees and the crate
-    in the gripper. A joint carries everything after it: its name is a prefix
-    of theirs, so `find` picks them all."""
+def posed(rest, angles, carried="crate"):
+    """A copy with the joints turned to (j1, j2, j3, j5) degrees and a crate
+    in the gripper, upright. A joint carries everything after it: its name is
+    a prefix of theirs, so `find` picks them all."""
     scene = rest.copy()
     j1, j2, j3, j5 = angles
     for (name, axis, origin), degrees in zip(JOINTS, (j5, j3, j2, j1)):
         joint = scene.find(name)
         joint.matrix = zack.rotate(axis, degrees, origin=origin) @ joint.matrix
-    scene["crate"].matrix = scene["j1/j2/j3/j4/j5/j6/flange"].matrix @ zack.translate(458, 45, 465)
+    grip = scene["j1/j2/j3/j4/j5/j6/flange"].matrix @ (458, 45, 465, 1)
+    scene[carried].matrix = zack.translate(*grip[:3]) @ zack.rotate("z", j1)
     return scene
 
 
@@ -126,30 +127,45 @@ def pick_and_place():
 
 def pick_and_place_motion():
     """The same job as an animation that loops without a seam. Crates come
-    down one conveyor and leave on the other, each belt moving on by one crate
-    a cycle, so the last frame leads back into the first."""
-    rest = cell("conveyor", "waiting crates", "infeed tunnel", "outfeed", "leaving crates", "outfeed tunnel")
-    pick, place = reach(45, -520, 154), reach(-45, 520, 154)
-    def lifted(pose, lift):
-        return pose + (0, -lift, -0.2 * lift, 1.2 * lift)
-    out = np.array(along([pick, lifted(pick, 25), lifted(place, 25), place], 400))
+    down one conveyor, and the robot stacks them in twos on the other. The
+    first belt moves on by one crate after each pick and the second by one
+    stack after every other, so the last frame leads back into the first."""
+    rest = cell("conveyor", "waiting crates", "infeed tunnel", "outfeed", "leaving crates", "outfeed tunnel",
+                "../spare crate")
+    pick, low_place, high_place = reach(45, -520, 154), reach(-45, 520, 154), reach(-45, 520, 225)
 
     def ease(t):  # 0 to 1, slow at both ends
         t = min(max(t, 0.0), 1.0)
         return 3 * t * t - 2 * t ** 3
 
-    grip, carry, let_go, back = 6, 64, 6, 52
+    def route(place):  # a short lift, a long swing, a short drop
+        def lifted(pose, lift):
+            return pose + (0, -lift, -0.2 * lift, 1.2 * lift)
+        up, over = lifted(pick, 25), lifted(place, 25)
+        return np.array(along([pick, up], 80) + along([up, over], 240) + along([over, place], 80))
+
+    grip, carry, let_go, back = 4, 34, 4, 28
+    turn = grip + carry + let_go + back                          # frames for one crate
+    routes = [route(low_place), route(high_place)]
+    names, heights = ("crate", "spare crate"), (154, 225)
     scenes = []
-    for frame in range(grip + carry + let_go + back):
-        gone = frame - grip - carry - let_go                     # frames since the arm let go and started back
-        reached = ease((frame - grip) / carry) if gone < 0 else 1 - ease(gone / back)
-        scene = posed(rest, out[round(reached * 399)])
-        fed = 160 * ease((frame - grip - 20) / 60)               # the belt bringing crates, once the arm is clear
-        taken = 160 * ease((gone - 12) / 36)                     # the belt taking them, once the gripper has lifted
+    for frame in range(2 * turn):
+        which, step = divmod(frame, turn)                        # which crate, and how far into its turn
+        gone = step - grip - carry - let_go                      # frames since the arm let go and started back
+        reached = ease((step - grip) / carry) if gone < 0 else 1 - ease(gone / back)
+        angles = routes[which][round(reached * 399)]
+        scene = posed(rest, angles, names[which])
+        fed = 160 * ease((step - grip - 10) / 40)                # the first belt, once the arm has lifted clear
+        taken = 160 * ease((gone - 8) / 20) if which else 0.0    # the second, once a stack of two is let go
         for name, shift in (("cell/waiting crates", fed), ("cell/leaving crates", -taken)):
             scene[name].matrix = zack.translate(shift, 0, 0) @ rest[name].matrix
-        if gone >= 0:                                            # the crate rides away, square on the belt
-            scene["crate"].matrix = zack.translate(-45 - taken, 520, 154) @ zack.rotate("z", 90)
+        for other in range(2):                                   # a crate not in the gripper
+            if other == which and gone < 0:
+                continue
+            placed = other <= which                              # set down already; the other is yet to come
+            scene[names[other]].visible = placed
+            if placed:
+                scene[names[other]].matrix = zack.translate(-45 - taken, 520, heights[other]) @ zack.rotate("z", 90)
         scenes.append(scene)
     low = np.min([scene.low for scene in scenes[::8]], axis=0)
     high = np.max([scene.high for scene in scenes[::8]], axis=0)
